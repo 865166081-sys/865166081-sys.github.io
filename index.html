@@ -14979,56 +14979,125 @@ else init15();
 .jq16-refresh.busy .spin{animation:jq16spin .8s linear infinite}
 .jq16-refresh:active{transform:scale(.95)}
 @keyframes jq16spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.jq16-refresh.busy .spin{animation:none}}
-.jq16-panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,100vw);height:min(900px,100dvh);z-index:156;display:none;flex-direction:column;overflow:hidden;background:#fff7fa;color:#2b2135;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;box-shadow:0 40px 90px rgba(0,0,0,.5)}
+@media(prefers-reduced-motion:reduce){.jq16-refresh.busy .spin{animation:none}.jq16-skel{animation:none!important}}
+
+/* ---- 查他的手机（优化版） ---- */
+.jq16-panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,100vw);height:min(900px,100dvh);z-index:156;display:none;flex-direction:column;overflow:hidden;background:linear-gradient(180deg,#fff0f5 0,#fff7fa 180px,#fdfaff 100%);color:#2b2135;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;box-shadow:0 40px 90px rgba(0,0,0,.5)}
 .jq16-panel.open{display:flex}
-.jq16-head{flex:0 0 auto;padding:52px 18px 0;background:rgba(255,247,250,.95)}
-.jq16-head .row{display:flex;align-items:center;gap:10px}
-.jq16-head h2{margin:0;font-size:20px;font-weight:900;flex:1}
-.jq16-head h2 small{display:block;font-size:12.5px;font-weight:600;color:#b08aa0;margin-top:2px}
-.jq16-x{width:38px;height:38px;border:0;border-radius:999px;background:#ffe3ee;font-size:16px;cursor:pointer;font-family:inherit;color:#2b2135;flex:0 0 auto}
-.jq16-tabs{display:flex;gap:7px;overflow-x:auto;padding:14px 0 12px;scrollbar-width:none}
+.jq16-head{flex:0 0 auto;padding:54px 18px 0}
+.jq16-head .row{display:flex;align-items:center;gap:11px}
+.jq16-ava{width:52px;height:52px;border-radius:999px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:27px;overflow:hidden;box-shadow:0 6px 16px rgba(194,37,92,.18);border:2px solid #fff}
+.jq16-ava img{width:100%;height:100%;object-fit:cover;display:block}
+.jq16-head h2{margin:0;font-size:20px;font-weight:900;flex:1;min-width:0;line-height:1.25}
+.jq16-head h2 .nm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jq16-head h2 small{display:block;font-size:12.5px;font-weight:600;color:#b08aa0;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jq16-x{width:38px;height:38px;border:0;border-radius:999px;background:rgba(255,255,255,.85);font-size:17px;cursor:pointer;font-family:inherit;color:#2b2135;flex:0 0 auto;box-shadow:0 3px 10px rgba(194,37,92,.12);display:flex;align-items:center;justify-content:center}
+.jq16-x:active{transform:scale(.93)}
+.jq16-x:disabled{opacity:.55}
+.jq16-x .spin{display:inline-block}
+.jq16-x.busy .spin{animation:jq16spin .8s linear infinite}
+.jq16-status{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;margin-left:108px;min-height:26px;align-items:center}
+.jq16-status span{background:rgba(255,255,255,.78);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;color:#8a6a7d}
+.jq16-leads{display:flex;gap:7px;overflow-x:auto;padding:12px 0 0;scrollbar-width:none}
+.jq16-leads::-webkit-scrollbar{display:none}
+.jq16-leads button{flex:0 0 auto;border:1.5px solid #ffd3e2;background:#fff;color:#c2255c;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;min-height:36px}
+.jq16-leads button.on{background:#2b2135;border-color:#2b2135;color:#fff}
+.jq16-tabs{display:flex;gap:7px;overflow-x:auto;padding:14px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .jq16-tabs::-webkit-scrollbar{display:none}
-.jq16-tabs button{flex:0 0 auto;border:1.5px solid #ffd3e2;background:#fff;color:#c2255c;border-radius:999px;padding:9px 15px;font-size:13.5px;font-weight:900;cursor:pointer;font-family:inherit;min-height:38px}
+.jq16-tabs button{flex:0 0 auto;border:1.5px solid #ffd3e2;background:#fff;color:#c2255c;border-radius:999px;padding:9px 14px;font-size:13.5px;font-weight:900;cursor:pointer;font-family:inherit;min-height:38px;display:flex;align-items:center;gap:5px}
 .jq16-tabs button.on{background:#ff5f8f;border-color:#ff5f8f;color:#fff}
-.jq16-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 18px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.jq16-tabs .cnt{font-size:11px;font-weight:900;background:#ffe3ee;color:#c2255c;border-radius:999px;padding:1px 7px}
+.jq16-tabs button.on .cnt{background:rgba(255,255,255,.3);color:#fff}
+.jq16-tools{display:flex;gap:8px;padding:2px 0 12px;align-items:center}
+.jq16-search{flex:1;min-width:0;border:1.5px solid #ffd3e2;background:#fff;border-radius:999px;padding:10px 15px;font-size:14px;font-family:inherit;color:#2b2135;outline:none;min-height:40px;box-sizing:border-box}
+.jq16-search:focus{border-color:#ff5f8f}
+.jq16-mine{flex:0 0 auto;border:1.5px solid #ffd3e2;background:#fff;color:#c2255c;border-radius:999px;padding:9px 13px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;min-height:40px}
+.jq16-mine.on{background:#ff5f8f;border-color:#ff5f8f;color:#fff}
+.jq16-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 18px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .jq16-card{background:#fff;border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 2px 12px rgba(194,37,92,.07)}
+.jq16-card h3{margin:0 0 10px;font-size:15px;font-weight:900}
 .jq16-item{display:flex;gap:12px;padding:12px 0;border-top:.5px solid rgba(0,0,0,.06);align-items:flex-start}
-.jq16-item:first-child{border-top:0;padding-top:2px}
+.jq16-item:first-of-type{border-top:0;padding-top:2px}
 .jq16-ic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:21px;flex:0 0 auto}
-.jq16-item b{font-size:15px;display:block;line-height:1.45}
-.jq16-item small{color:#a08aa5;font-size:12.5px;display:block;margin-top:3px;line-height:1.55}
-.jq16-price{margin-left:auto;font-weight:900;color:#c2255c;white-space:nowrap;font-size:14.5px}
+.jq16-item b{font-size:15px;display:block;line-height:1.45;word-break:break-word}
+.jq16-item small{color:#a08aa5;font-size:12.5px;display:block;margin-top:3px;line-height:1.55;word-break:break-word}
+.jq16-price{margin-left:auto;font-weight:900;color:#c2255c;white-space:nowrap;font-size:14.5px;text-align:right}
+.jq16-chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:900;vertical-align:1px;margin-left:6px;white-space:nowrap}
+.jq16-chip.pink{background:#ffe3ee;color:#c2255c}
+.jq16-chip.green{background:#e6fcf5;color:#0a8a5f}
+.jq16-chip.gray{background:#f1f3f5;color:#868e96}
+.jq16-chip.dark{background:#2b2135;color:#fff}
+.jq16-del{text-decoration:line-through;text-decoration-color:rgba(194,37,92,.55);opacity:.72}
+.jq16-ask{margin-top:8px;border:0;border-radius:999px;background:#fff0f5;color:#c2255c;font-size:12.5px;font-weight:900;padding:7px 13px;cursor:pointer;font-family:inherit;min-height:32px}
+.jq16-ask:active{transform:scale(.96)}
+.jq16-ask.done{background:#f1f3f5;color:#a08aa5;cursor:default}
 .jq16-chat-bub{max-width:82%;padding:10px 14px;border-radius:19px;font-size:14.5px;line-height:1.6;margin:5px 0;white-space:pre-wrap;word-break:break-word}
 .jq16-chat-bub.him{background:#fee500;color:#3a1d1d;margin-left:auto;border-bottom-right-radius:6px}
 .jq16-chat-bub.friend{background:#f2f2f7;color:#222;border-bottom-left-radius:6px}
-.jq16-diary{font-size:15px;line-height:1.85;color:#3d2b3a;white-space:pre-wrap}
+.jq16-chat-bub.deleted{background:#fff;border:1.5px dashed #e5c3d4;color:#b08aa0;font-size:13px}
+.jq16-diary{font-size:15px;line-height:1.85;color:#3d2b3a;white-space:pre-wrap;word-break:break-word}
 .jq16-btn{border:0;border-radius:999px;padding:13px 20px;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit;background:#ff5f8f;color:#fff;width:100%;min-height:48px}
 .jq16-btn:disabled{opacity:.5}
 .jq16-btn.ghost{background:#ffe3ee;color:#c2255c}
 .jq16-muted{color:#a08aa5;font-size:13px;line-height:1.65;margin:0}
 .jq16-check-btn{display:block;width:100%;margin-top:12px;border:0;border-radius:999px;padding:14px;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit;background:#2b2135;color:#fff}
+.jq16-hl{display:flex;gap:12px;width:100%;text-align:left;border:0;background:#fff7fa;border-radius:16px;padding:13px 14px;margin-bottom:9px;cursor:pointer;font-family:inherit;color:#2b2135;align-items:flex-start;box-sizing:border-box}
+.jq16-hl:active{transform:scale(.985)}
+.jq16-hl .tag{flex:0 0 auto;font-size:11.5px;font-weight:900;color:#fff;background:#ff5f8f;border-radius:999px;padding:3px 10px;margin-top:1px}
+.jq16-hl b{font-size:14.5px;line-height:1.55;display:block;word-break:break-word}
+.jq16-hl small{color:#a08aa5;font-size:12.5px;display:block;margin-top:2px;line-height:1.5;word-break:break-word}
+.jq16-widgets{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+.jq16-widget{background:#2b2135;color:#fff;border-radius:18px;padding:13px 12px;min-height:86px;box-sizing:border-box}
+.jq16-widget .wic{font-size:19px}
+.jq16-widget b{display:block;font-size:13.5px;line-height:1.45;margin-top:6px;word-break:break-word}
+.jq16-widget small{display:block;color:rgba(255,255,255,.62);font-size:11.5px;line-height:1.45;margin-top:2px;word-break:break-word}
+.jq16-banner{display:flex;align-items:center;gap:10px;background:#fff3d6;border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:13.5px;font-weight:700;color:#7a5a12}
+.jq16-banner button{margin-left:auto;flex:0 0 auto;border:0;border-radius:999px;background:#2b2135;color:#fff;font-size:12.5px;font-weight:900;padding:8px 13px;cursor:pointer;font-family:inherit}
+.jq16-progress{background:#fff;border-radius:16px;padding:13px 15px;margin-bottom:12px;box-shadow:0 2px 12px rgba(194,37,92,.07)}
+.jq16-progress .bar{height:7px;border-radius:999px;background:#ffe3ee;overflow:hidden;margin-top:9px}
+.jq16-progress .bar i{display:block;height:100%;width:38%;border-radius:999px;background:#ff5f8f;animation:jq16slide 1.1s ease-in-out infinite alternate}
+@keyframes jq16slide{from{transform:translateX(-30%)}to{transform:translateX(190%)}}
+@media(prefers-reduced-motion:reduce){.jq16-progress .bar i{animation:none}}
+.jq16-skel{height:74px;border-radius:20px;margin-bottom:12px;background:linear-gradient(100deg,#fff 30%,#ffeef4 50%,#fff 70%);background-size:200% 100%;animation:jq16skel 1.2s linear infinite}
+@keyframes jq16skel{to{background-position:-200% 0}}
+.jq16-hist{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:11px 0;border-top:.5px solid rgba(0,0,0,.06);cursor:pointer;font-family:inherit;color:#2b2135;box-sizing:border-box}
+.jq16-hist:first-of-type{border-top:0}
+.jq16-hist b{font-size:14px;display:block;line-height:1.5;word-break:break-word}
+.jq16-hist small{color:#a08aa5;font-size:12.5px;display:block;margin-top:2px}
+.jq16-empty{text-align:center;padding:30px 10px}
+.jq16-empty .big{font-size:38px}
 </style>
 <script>
 (function(){
 "use strict";
-/* ===== 第十六层：情侣空间查手机（没在一起也能查）+ 每 app 右上角反复刷新 ===== */
+/* ===== 第十六层：情侣空间查手机（没在一起也能查）+ 每 app 右上角反复刷新 =====
+   查手机优化：多男主切换 / 概览发现+小组件 / 每条证据单独拿去问他 /
+   只看和我有关 / 搜索过滤 / 刷新不丢旧记录（历史存档）/ 刷新进度 /
+   备忘录 / 已删除痕迹 / API 防重复 + 失败提示 / 本地记录轮换不重样 */
 function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
-function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function uid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36)}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function pad(n){return String(n).padStart(2,"0")}
 function B(){return window.__juqing||null}
 function gs(){var b=B();try{return b?b.getState():null}catch(e){return null}}
-function lead(){var s=gs();if(!s||!s.characters||!s.characters.length)return null;
- return s.characters.find(function(c){return c.role==="男主"})||s.characters[0]}
+function leads(){
+ var s=gs();if(!s||!s.characters||!s.characters.length)return [];
+ var m=s.characters.filter(function(c){return c.role==="男主"});
+ return m.length?m:[s.characters[0]];
+}
+function lead(){
+ var list=leads();if(!list.length)return null;
+ var sel=store().selectedId;
+ return list.find(function(c){return c.id===sel})||list[0];
+}
 function meName(){var s=gs();return (s&&s.me&&s.me.name)||"她"}
 function apiOn(){var b=B();if(!b)return false;try{return typeof b.apiOn==="function"?!!b.apiOn():!!b.apiOn}catch(e){return false}}
 async function callApi(messages,timeoutMs){
  var b=B();if(!b||!apiOn())return null;
  try{
-  var r=await Promise.race([b.callApi(messages),new Promise(function(res){setTimeout(function(){res(null)},timeoutMs||40000)})]);
+  var r=await Promise.race([b.callApi(messages),new Promise(function(res){setTimeout(function(){res(null)},timeoutMs||45000)})]);
   return r&&r.ok&&r.text?r.text.trim():null;
  }catch(e){return null}
 }
@@ -15038,8 +15107,8 @@ function toast16(msg){
  el.textContent=msg;el.style.display="block";
  setTimeout(function(){el.style.display="none"},4200);
 }
-function storyBrief(){
- var s=gs(),c=lead(),parts=[];
+function storyBrief(c){
+ var s=gs(),parts=[];
  if(c)parts.push("男主「"+c.name+"」"+(c.personality?"，性格："+c.personality:"")+(c.relationship?"，和她的关系："+c.relationship:"")+(c.job?"，职业："+c.job:"")+(c.together?"，已经在一起":"，还没正式在一起"));
  parts.push("女主「"+meName()+"」");
  if(s&&s.mainline&&s.mainline.paragraphs&&s.mainline.paragraphs.length)
@@ -15051,195 +15120,534 @@ function storyBrief(){
  return parts.join("。");
 }
 
-/* ---------- 查手机数据 ---------- */
-var CHECK_KEY="jq16-phone-check-v1";
-function localCheck(c){
+/* ---------- 查手机数据（v2：按男主存 + 历史 + 已问过） ---------- */
+var CHECK_KEY="jq16-phone-check-v2",OLD_KEY="jq16-phone-check-v1";
+var storeCache=null;
+function store(){
+ if(storeCache)return storeCache;
+ var d=lsGet(CHECK_KEY,null);
+ if(!d||typeof d!=="object")d={byChar:{},asked:{},selectedId:null};
+ if(!d.byChar)d.byChar={};if(!d.asked)d.asked={};
+ /* 迁移旧版单人缓存 */
+ var old=lsGet(OLD_KEY,null);
+ if(old&&old.charId&&old.data&&!d.byChar[old.charId]){
+  d.byChar[old.charId]={round:old.round||0,ts:old.ts||Date.now(),data:normalizeCheck(old.data),history:[],count:1};
+ }
+ storeCache=d;return d;
+}
+function saveStore(){lsSet(CHECK_KEY,store())}
+function entry(c){var d=store();return c?d.byChar[c.id]||null:null}
+function hashOf(s){var h=0;s=String(s||"");for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
+function evKey(cat,text){return cat+":"+hashOf(text).toString(36)}
+function askedList(c){var d=store();return (c&&d.asked[c.id])||[]}
+function isAsked(c,cat,text){return askedList(c).indexOf(evKey(cat,text))>=0}
+function markAsked(c,cat,text){
+ var d=store();if(!d.asked[c.id])d.asked[c.id]=[];
+ var k=evKey(cat,text);
+ if(d.asked[c.id].indexOf(k)<0){d.asked[c.id].push(k);d.asked[c.id]=d.asked[c.id].slice(-80);saveStore()}
+}
+
+function localCheck(c,seed){
  var s=gs(),me=meName();
  var friends=(s&&s.characters||[]).filter(function(x){return x.id!==c.id&&x.name});
  var f1=friends[0]?friends[0].name:"队友",f2=friends[1]?friends[1].name:"朋友";
  var scene=(s&&s.scene&&s.scene.name)||"汉江边";
+ var v=((seed||0)%3+3)%3;
+ var sets=[
+  {
+   purchases:[
+    {item:"草莓牛奶 6 盒装",price:"₩9,800",when:"昨天 23:12",note:"备注：多买一盒，某人喜欢",shop:"便利店",status:"已签收",aboutMe:true},
+    {item:"小熊挂件（粉色）",price:"₩18,000",when:"前天 21:40",note:"还没送出去，在包里放了两天",shop:"文创店",status:"还没送出",aboutMe:true},
+    {item:"润喉糖 + 蒸汽眼罩",price:"₩12,500",when:"3 天前",note:"练习室常备",shop:"药妆店",status:"已签收"},
+    {item:"电影票 2 张（周末场）",price:"₩30,000",when:"上周",note:"座位选了靠边的位置，退改签看了三次",shop:"CGV",status:"待使用",aboutMe:true},
+    {item:"新耳机",price:"₩189,000",when:"上周",note:"旧的其实还能用",shop:"电子城",status:"已签收"}
+   ],
+   searches:[
+    {q:me+" 좋아하는 거",zh:me+"喜欢的东西",when:"昨晚 23:48",aboutMe:true},
+    {q:"한강 데이트 코스",zh:"汉江约会路线",when:"昨晚 23:51",aboutMe:true},
+    {q:"여자친구 선물 추천",zh:"女朋友礼物推荐",when:"前天 00:17",aboutMe:true},
+    {q:scene+" 맛집",zh:scene+"美食店",when:"前天 19:02"},
+    {q:"고백 타이밍",zh:"告白的时机",when:"3 天前 01:26",deleted:true,aboutMe:true},
+    {q:"딸기우유 편의점",zh:"便利店草莓牛奶",when:"3 天前"}
+   ],
+   notes:[
+    {title:"她喜欢的",text:"草莓牛奶、靠窗的位置、不要太甜。\n她笑的时候眼睛会弯。",when:"置顶",pinned:true,aboutMe:true},
+    {title:"下次见面",text:"挂件带上。别又忘了。\n提前十分钟到。",when:"昨天",aboutMe:true},
+    {title:"练习清单",text:"新编舞第二段、录音补录、高音部分再练。",when:"3 天前"}
+   ],
+   diary:[
+    {date:"昨天",mood:"🌙",text:"练习到很晚。路过便利店，草莓牛奶只剩一盒，还是买了。\n她今天笑起来的样子，在脑子里回放了好几遍。",aboutMe:true},
+    {date:"前天",mood:"🧸",text:"挂件买了，放在包里。好几次想拿出来，又收回去。\n下次见面，一定要送出去。",aboutMe:true},
+    {date:"上周",mood:"🌇",text:"搜了半天约会路线。"+scene+"的晚霞应该很好看。\n希望她会喜欢。",aboutMe:true}
+   ],
+   browsing:[
+    {site:"YouTube",title:"自己的舞台直拍复盘",when:"昨晚 22:31",dur:"看了 18 分钟"},
+    {site:"Naver",title:"汉江夜市营业时间",when:"昨晚 23:05",dur:"看了 4 分钟",aboutMe:true},
+    {site:"MissAV",title:"视频页（深夜浏览）",when:"前天 01:12",dur:"无痕模式",incognito:true},
+    {site:"YouTube",title:"草莓牛奶测评：哪家便利店最好喝",when:"前天 20:44",dur:"看了 9 分钟",aboutMe:true},
+    {site:"MissAV",title:"视频页（深夜浏览）",when:"3 天前 00:58",dur:"无痕模式",incognito:true},
+    {site:"Naver",title:"圣水洞快闪店预约",when:"3 天前",dur:"看了 6 分钟"}
+   ],
+   widgets:{alarm:"07:30 练习别迟到",music:"循环：一首慢歌",order:"挂件还没送出"}
+  },
+  {
+   purchases:[
+    {item:"暖手宝（小熊造型）",price:"₩14,900",when:"今天 09:20",note:"她手总是凉的",shop:"生活馆",status:"配送中",aboutMe:true},
+    {item:"她同款手机壳",price:"₩22,000",when:"昨天 22:03",note:"假装是随便买的",shop:"手机配件店",status:"已签收",aboutMe:true},
+    {item:"蛋白棒一箱",price:"₩31,000",when:"昨天",note:"经纪人说要控制",shop:"超市",status:"已签收"},
+    {item:"花店预订：小雏菊一束",price:"₩35,000",when:"前天 18:44",note:"备注：不要太隆重，像顺手买的",shop:"花店",status:"待取花",aboutMe:true},
+    {item:"黑胶唱片",price:"₩58,000",when:"上周",note:"想放给她听",shop:"唱片店",status:"已签收",aboutMe:true}
+   ],
+   searches:[
+    {q:"손 차가운 여자 선물",zh:"手凉的女生送什么",when:"今天 09:02",aboutMe:true},
+    {q:me+" 인스타",zh:"搜了"+me+"的 IG",when:"昨晚 23:57",deleted:true,aboutMe:true},
+    {q:"서울 야경 좋은 곳",zh:"首尔看夜景的好地方",when:"昨天 21:16",aboutMe:true},
+    {q:"연습실 근처 카페",zh:"练习室附近的咖啡店",when:"昨天"},
+    {q:"썸 타는 사이 거리",zh:"暧昧期该保持什么距离",when:"前天 00:41",aboutMe:true},
+    {q:"데이지 꽃말",zh:"小雏菊的花语",when:"前天 18:30",aboutMe:true}
+   ],
+   notes:[
+    {title:"别说漏嘴",text:"花是「顺手买的」。\n手机壳是「随便挑的」。\n……她要是看出来，就承认。",when:"置顶",pinned:true,aboutMe:true},
+    {title:"她提过的事",text:"想去看夜景、不喜欢人多的地方、讨厌等太久。",when:"昨天",aboutMe:true},
+    {title:"行程",text:"周四录制、周五练习、周末空出来。",when:"2 天前"}
+   ],
+   diary:[
+    {date:"今天",mood:"☀️",text:"暖手宝下单了。理由都想好了：天冷。\n其实就是想让她手暖一点。",aboutMe:true},
+    {date:"昨天",mood:"📱",text:"又点开她的 IG 看了半天。\n最新那张照片，存了。别被发现。",aboutMe:true},
+    {date:"前天",mood:"🌼",text:"花语查了，是「藏在心底的爱」。\n……选得真准。",aboutMe:true}
+   ],
+   browsing:[
+    {site:"Instagram",title:"她的最新帖子（看了很久）",when:"昨晚 23:57",dur:"停留 12 分钟",aboutMe:true},
+    {site:"YouTube",title:"首尔夜景延时摄影",when:"昨天 21:40",dur:"看了 7 分钟",aboutMe:true},
+    {site:"Naver",title:"小雏菊花语",when:"前天 18:31",dur:"看了 3 分钟",aboutMe:true},
+    {site:"MissAV",title:"视频页（深夜浏览）",when:"前天 01:47",dur:"无痕模式",incognito:true},
+    {site:"YouTube",title:"编舞教程慢放版",when:"3 天前",dur:"看了 22 分钟"},
+    {site:"Naver",title:scene+"天气",when:"3 天前",dur:"看了 2 分钟"}
+   ],
+   widgets:{alarm:"08:00 先发消息",music:"循环：她歌单的歌",order:"暖手宝配送中"}
+  },
+  {
+   purchases:[
+    {item:"双人份年糕外卖（备注：少辣）",price:"₩19,500",when:"昨晚 20:15",note:"她不能吃太辣",shop:"外卖",status:"已送达",aboutMe:true},
+    {item:"拍立得相纸 20 张",price:"₩16,000",when:"昨天 15:32",note:"想和她拍一张",shop:"文具店",status:"已签收",aboutMe:true},
+    {item:"感冒药 + 维生素",price:"₩11,000",when:"前天",note:"她昨天打喷嚏了",shop:"药店",status:"已签收",aboutMe:true},
+    {item:"新鞋",price:"₩129,000",when:"上周",note:"舞台备用",shop:"鞋店",status:"已签收"},
+    {item:"情侣款手链（还没拆）",price:"₩46,000",when:"上周",note:"盒子藏在抽屉最里面",shop:"饰品店",status:"还没送出",aboutMe:true}
+   ],
+   searches:[
+    {q:"매운 거 못 먹는 사람 메뉴",zh:"不能吃辣的人吃什么",when:"昨晚 19:58",aboutMe:true},
+    {q:"커플 팔찌 의미",zh:"情侣手链的含义",when:"上周 23:20",deleted:true,aboutMe:true},
+    {q:"폴라로이드 잘 찍는 법",zh:"拍立得怎么拍好看",when:"昨天 15:10",aboutMe:true},
+    {q:"감기 빨리 낫는 법",zh:"感冒怎么好得快",when:"前天 09:12",aboutMe:true},
+    {q:"무대 의상 관리",zh:"舞台服装保养",when:"3 天前"},
+    {q:scene+" 주차",zh:scene+"停车场",when:"3 天前"}
+   ],
+   notes:[
+    {title:"抽屉里",text:"手链在最里面。\n等一个不刻意的时机。",when:"置顶",pinned:true,aboutMe:true},
+    {title:"她的小习惯",text:"吃辣会脸红、拍照喜欢比耶、困了话变少。",when:"昨天",aboutMe:true},
+    {title:"待办",text:"补相纸、约练习室、给妈妈回电话。",when:"4 天前"}
+   ],
+   diary:[
+    {date:"昨晚",mood:"🍲",text:"年糕点了少辣。她吃得很开心。\n记住：以后都少辣。",aboutMe:true},
+    {date:"昨天",mood:"📸",text:"相纸买了。想拍一张只有我们两个的。\n贴在手机壳后面那种。",aboutMe:true},
+    {date:"上周",mood:"💫",text:"手链买回来就藏起来了。\n每次打开抽屉都看一眼。",aboutMe:true}
+   ],
+   browsing:[
+    {site:"YouTube",title:"拍立得拍照技巧",when:"昨天 15:22",dur:"看了 11 分钟",aboutMe:true},
+    {site:"Naver",title:"感冒吃什么好得快",when:"前天 09:15",dur:"看了 5 分钟",aboutMe:true},
+    {site:"MissAV",title:"视频页（深夜浏览）",when:"前天 00:36",dur:"无痕模式",incognito:true},
+    {site:"Instagram",title:"情侣手链穿搭帖",when:"上周 23:26",dur:"停留 6 分钟",aboutMe:true},
+    {site:"YouTube",title:"演唱会饭拍合集",when:"上周",dur:"看了 31 分钟"},
+    {site:"Naver",title:"年糕店评分",when:"昨晚 19:50",dur:"看了 3 分钟"}
+   ],
+   widgets:{alarm:"07:00 带相纸",music:"循环：深夜歌单",order:"手链还没送出"}
+  }
+ ];
+ var d=sets[v];
+ d.chats=[
+  {who:f1,when:"昨晚 23:40",pinned:true,lines:[
+   {from:"friend",text:"你最近怎么老看手机"},
+   {from:"him",text:"没什么"},
+   {from:"friend",text:"是"+me+"吧，你耳朵都红了"},
+   {from:"him",text:"……别在她面前乱说",aboutMe:true},
+   {from:"him",text:"（撤回了一条消息）",deleted:true},
+   {from:"friend",text:"行行行，我什么都不知道（才怪）"}]},
+  {who:f2,when:"前天 21:05",lines:[
+   {from:"him",text:"问你个事，送女生礼物送什么不显得刻意"},
+   {from:"friend",text:"给"+me+"的？日常能用的吧"},
+   {from:"him",text:"已经买了。还没敢送"},
+   {from:"friend",text:"你也有今天哈哈哈"}]}
+ ];
+ return d;
+}
+function normalizeCheck(j){
+ function arr(x,n){return Array.isArray(x)?x.slice(0,n):[]}
+ function str(x,n){return String(x==null?"":x).slice(0,n)}
+ var w=(j&&j.widgets)||{};
  return {
-  purchases:[
-   {item:"草莓牛奶 6 盒装",price:"₩9,800",when:"昨天 23:12",note:"备注：多买一盒，某人喜欢"},
-   {item:"小熊挂件（粉色）",price:"₩18,000",when:"前天 21:40",note:"还没送出去，在包里放了两天"},
-   {item:"润喉糖 + 蒸汽眼罩",price:"₩12,500",when:"3 天前",note:"练习室常备"},
-   {item:"电影票 2 张（周末场）",price:"₩30,000",when:"上周",note:"座位选了靠边的位置，退改签看了三次"},
-   {item:"新耳机",price:"₩189,000",when:"上周",note:"旧的其实还能用"}
-  ],
-  searches:[
-   {q:me+" 좋아하는 거",zh:me+"喜欢的东西",when:"昨晚 23:48"},
-   {q:"한강 데이트 코스",zh:"汉江约会路线",when:"昨晚 23:51"},
-   {q:"여자친구 선물 추천",zh:"女朋友礼物推荐",when:"前天 00:17"},
-   {q:scene+" 맛집",zh:scene+"美食店",when:"前天 19:02"},
-   {q:"고백 타이밍",zh:"告白的时机",when:"3 天前 01:26"},
-   {q:"딸기우유 편의점",zh:"便利店草莓牛奶",when:"3 天前"}
-  ],
-  chats:[
-   {who:f1,lines:[
-    {from:"friend",text:"你最近怎么老看手机"},
-    {from:"him",text:"没什么"},
-    {from:"friend",text:"是"+me+"吧，你耳朵都红了"},
-    {from:"him",text:"……别在她面前乱说"},
-    {from:"friend",text:"行行行，我什么都不知道（才怪）"}]},
-   {who:f2,lines:[
-    {from:"him",text:"问你个事，送女生礼物送什么不显得刻意"},
-    {from:"friend",text:"给"+me+"的？挂件吧，日常能带"},
-    {from:"him",text:"已经买了。还没敢送"},
-    {from:"friend",text:"你也有今天哈哈哈"}]}
-  ],
-  diary:[
-   {date:"昨天",text:"练习到很晚。路过便利店，草莓牛奶只剩一盒，还是买了。\n她今天笑起来的样子，在脑子里回放了好几遍。"},
-   {date:"前天",text:"挂件买了，放在包里。好几次想拿出来，又收回去。\n下次见面，一定要送出去。"},
-   {date:"上周",text:"搜了半天约会路线。"+scene+"的晚霞应该很好看。\n希望她会喜欢。"}
-  ],
-  browsing:[
-   {site:"YouTube",title:"ENHYPEN 直拍合集（自己的舞台复盘）",when:"昨晚 22:31"},
-   {site:"Naver",title:"汉江夜市营业时间",when:"昨晚 23:05"},
-   {site:"MissAV",title:"视频页（深夜浏览）",when:"前天 01:12"},
-   {site:"YouTube",title:"草莓牛奶测评：哪家便利店最好喝",when:"前天 20:44"},
-   {site:"MissAV",title:"视频页（深夜浏览）",when:"3 天前 00:58"},
-   {site:"Naver",title:"圣水洞快闪店预约",when:"3 天前"}
-  ]
+  purchases:arr(j.purchases,6).map(function(p){return {item:str(p.item,60),price:str(p.price,24),when:str(p.when,24),note:str(p.note,90),shop:str(p.shop,24),status:str(p.status,16),aboutMe:!!p.aboutMe}}),
+  searches:arr(j.searches,8).map(function(p){return {q:str(p.q,60),zh:str(p.zh,60),when:str(p.when,24),deleted:!!p.deleted,aboutMe:!!p.aboutMe}}),
+  chats:arr(j.chats,3).map(function(ch){return {who:str(ch.who,20)||"朋友",when:str(ch.when,24),pinned:!!ch.pinned,
+   lines:arr(ch.lines,7).map(function(l){return {from:l.from==="him"?"him":"friend",text:str(l.text,130),deleted:!!l.deleted,aboutMe:!!l.aboutMe}})}}),
+  diary:arr(j.diary,4).map(function(d){return {date:str(d.date,20),mood:str(d.mood,8),text:str(d.text,420),aboutMe:d.aboutMe!==false}}),
+  notes:arr(j.notes,4).map(function(n){return {title:str(n.title,40),text:str(n.text,300),when:str(n.when,20),pinned:!!n.pinned,aboutMe:!!n.aboutMe}}),
+  browsing:arr(j.browsing,8).map(function(p){return {site:str(p.site,24),title:str(p.title,80),when:str(p.when,24),dur:str(p.dur,24),incognito:!!p.incognito,aboutMe:!!p.aboutMe}}),
+  widgets:{alarm:str(w.alarm,40),music:str(w.music,40),order:str(w.order,40)}
  };
 }
-async function genCheck(c){
+function headlines(data){
+ if(!data)return [];
+ var out=[];
+ (data.purchases||[]).forEach(function(p){out.push(p.item)});
+ (data.searches||[]).forEach(function(p){out.push(p.zh||p.q)});
+ (data.notes||[]).forEach(function(n){out.push(n.title)});
+ return out.filter(Boolean).slice(0,14);
+}
+async function genCheck(c,prevData,seed){
  if(apiOn()){
+  var prev=headlines(prevData);
   var out=await callApi([
-   {role:"system",content:"你负责生成剧情小手机里「查男主手机」看到的内容，全部与主线剧情有关，藏着他对她的在意。"+storyBrief()+
-    "。只输出 JSON，不要解释。浏览记录只写网站和标题，不写露骨内容；MissAV 的条目只写 site 和大概时间，title 写「视频页（深夜浏览）」这类含蓄说法。"},
-   {role:"user",content:"生成他最近的手机记录，JSON 格式：{\"purchases\":[{\"item\":\"买了什么\",\"price\":\"价格\",\"when\":\"时间\",\"note\":\"备注/小心思\"}],"+
-    "\"searches\":[{\"q\":\"Naver 搜索词（韩文为主）\",\"zh\":\"中文意思\",\"when\":\"时间\"}],"+
-    "\"chats\":[{\"who\":\"朋友名字\",\"lines\":[{\"from\":\"him或friend\",\"text\":\"一句话\"}]}],"+
-    "\"diary\":[{\"date\":\"日期\",\"text\":\"日记，2-3 句\"}],"+
-    "\"browsing\":[{\"site\":\"网站名（含 YouTube/Naver/MissAV）\",\"title\":\"标题\",\"when\":\"时间\"}]}。"+
-    "purchases 5 条、searches 6 条、chats 2 组每组 4-5 句、diary 3 篇、browsing 6 条。内容贴合主线最近发生的事和他对她的心思，不要提 AI。"}],45000);
+   {role:"system",content:"你负责生成剧情小手机里「查男主手机」看到的内容，全部与主线剧情有关，藏着他对她的在意，像真的翻到一个人的手机：有日常、有小心思、也有删掉又被恢复的痕迹。"+storyBrief(c)+
+    "。只输出 JSON，不要解释。浏览记录只写网站和标题，不写露骨内容；MissAV 的条目只写 site 和大概时间，title 写「视频页（深夜浏览）」这类含蓄说法，incognito 为 true。"+
+    (prev.length?"这次不要重复上次查到的这些："+prev.join("、")+"。":"")},
+   {role:"user",content:"生成他最近的手机记录，JSON 格式：{\"purchases\":[{\"item\":\"买了什么\",\"price\":\"价格\",\"when\":\"时间\",\"note\":\"备注/小心思\",\"shop\":\"在哪买的\",\"status\":\"已签收/配送中/还没送出等\",\"aboutMe\":true或false}],"+
+    "\"searches\":[{\"q\":\"Naver 搜索词（韩文为主）\",\"zh\":\"中文意思\",\"when\":\"时间\",\"deleted\":true或false,\"aboutMe\":true或false}],"+
+    "\"chats\":[{\"who\":\"朋友名字\",\"when\":\"时间\",\"pinned\":true或false,\"lines\":[{\"from\":\"him或friend\",\"text\":\"一句话\",\"deleted\":true或false}]}],"+
+    "\"diary\":[{\"date\":\"日期\",\"mood\":\"一个 emoji\",\"text\":\"日记，2-3 句\",\"aboutMe\":true或false}],"+
+    "\"notes\":[{\"title\":\"备忘录标题\",\"text\":\"备忘录内容，1-3 行\",\"when\":\"时间\",\"pinned\":true或false,\"aboutMe\":true或false}],"+
+    "\"browsing\":[{\"site\":\"网站名（含 YouTube/Naver/Instagram/MissAV）\",\"title\":\"标题\",\"when\":\"时间\",\"dur\":\"看了多久/无痕模式\",\"incognito\":true或false,\"aboutMe\":true或false}],"+
+    "\"widgets\":{\"alarm\":\"他的闹钟，如 07:30 · 备注\",\"music\":\"最近循环的歌\",\"order\":\"一个待办/订单状态\"}}。"+
+    "purchases 5 条、searches 6 条（其中 1 条 deleted）、chats 2 组每组 4-6 句（可含 1 条 deleted 的撤回消息）、diary 3 篇、notes 3 条（1 条 pinned）、browsing 6 条。aboutMe 表示这条和女主有关，大部分应该是 true。内容贴合主线最近发生的事和他对她的心思，不要提 AI。"}],50000);
   if(out){
    try{
     var a=out.indexOf("{"),b=out.lastIndexOf("}");
     var j=JSON.parse(out.slice(a,b+1));
-    if(j&&Array.isArray(j.purchases)&&Array.isArray(j.searches))return normalizeCheck(j);
+    if(j&&Array.isArray(j.purchases)&&Array.isArray(j.searches)&&j.purchases.length)
+     return {data:normalizeCheck(j),source:"api"};
    }catch(e){}
   }
+  return {data:localCheck(c,seed),source:"fallback"};
  }
- return localCheck(c);
+ return {data:localCheck(c,seed),source:"local"};
 }
-function normalizeCheck(j){
- function arr(x,n){return Array.isArray(x)?x.slice(0,n):[]}
- return {
-  purchases:arr(j.purchases,6).map(function(p){return {item:String(p.item||"").slice(0,60),price:String(p.price||"").slice(0,24),when:String(p.when||"").slice(0,24),note:String(p.note||"").slice(0,80)}}),
-  searches:arr(j.searches,8).map(function(p){return {q:String(p.q||"").slice(0,60),zh:String(p.zh||"").slice(0,60),when:String(p.when||"").slice(0,24)}}),
-  chats:arr(j.chats,3).map(function(ch){return {who:String(ch.who||"朋友").slice(0,20),
-   lines:arr(ch.lines,6).map(function(l){return {from:l.from==="him"?"him":"friend",text:String(l.text||"").slice(0,120)}})}}),
-  diary:arr(j.diary,4).map(function(d){return {date:String(d.date||"").slice(0,20),text:String(d.text||"").slice(0,400)}}),
-  browsing:arr(j.browsing,8).map(function(p){return {site:String(p.site||"").slice(0,24),title:String(p.title||"").slice(0,80),when:String(p.when||"").slice(0,24)}})
- };
+
+/* ---------- 面板 ---------- */
+var checkPanel=null,checkTab="overview",checkBusy=false,busyStage="",stageTimer=null;
+var checkQuery="",onlyMine=false,viewHist=-1;
+var STAGES=["正在翻他的购物记录…","正在看搜索记录…","正在偷看和朋友的聊天…","正在翻日记和备忘录…","正在查浏览记录…"];
+var CHECK_TABS=[["overview","💗 概览"],["purchases","🛍️ 最近买的"],["searches","🔎 Naver 搜索"],["chats","💬 和朋友聊天"],["diary","📔 日记"],["notes","📝 备忘录"],["browsing","🌐 浏览记录"]];
+function tabCount(data,key){
+ if(!data||key==="overview")return 0;
+ var a=data[key];return Array.isArray(a)?a.length:0;
 }
-var checkPanel=null,checkTab="purchases",checkBusy=false;
+function currentData(c){
+ var e=entry(c);if(!e)return null;
+ if(viewHist>=0&&e.history&&e.history[viewHist])return e.history[viewHist].data;
+ return e.data||null;
+}
 function openCheck(){
+ var list=leads();
+ if(!list.length){toast16("先去联系人建男主角色卡");return}
  var c=lead();
- if(!c){toast16("先去联系人建男主角色卡");return}
  if(!checkPanel){
   checkPanel=document.createElement("div");checkPanel.className="jq16-panel";
-  checkPanel.setAttribute("role","dialog");checkPanel.setAttribute("aria-label","查他的手机");
+  checkPanel.setAttribute("role","dialog");checkPanel.setAttribute("aria-modal","true");
+  checkPanel.setAttribute("aria-label","查他的手机");
   document.body.appendChild(checkPanel);
+  document.addEventListener("keydown",function(ev){
+   if(ev.key==="Escape"&&checkPanel.classList.contains("open"))closeCheck();
+  });
  }
+ viewHist=-1;checkQuery="";onlyMine=false;
  checkPanel.classList.add("open");
  renderCheck();
  var s=gs(),round=s&&s.mainline?s.mainline.round||0:0;
- var cache=lsGet(CHECK_KEY,null);
- if(!cache||cache.charId!==c.id||cache.round!==round)refreshCheck(false);
+ var e=entry(c);
+ if(!e||e.round!==round)refreshCheck(false);
 }
 function closeCheck(){if(checkPanel)checkPanel.classList.remove("open")}
 async function refreshCheck(manual){
  var c=lead();if(!c||checkBusy)return;
- checkBusy=true;renderCheck();
- var data=await genCheck(c);
- var s=gs();
- lsSet(CHECK_KEY,{charId:c.id,round:s&&s.mainline?s.mainline.round||0:0,ts:Date.now(),data:data});
- checkBusy=false;renderCheck();
- if(manual)toast16("📱 刷新好啦，又有新发现");
-}
-var CHECK_TABS=[["purchases","🛍️ 最近买的"],["searches","🔎 Naver 搜索"],["chats","💬 和朋友聊天"],["diary","📔 日记"],["browsing","🌐 浏览记录"]];
-function renderCheck(){
- if(!checkPanel)return;
- var c=lead(),cache=lsGet(CHECK_KEY,null);
- var data=cache&&c&&cache.charId===c.id?cache.data:null;
- var body="";
- if(checkBusy&&!data)body='<div class="jq16-card"><p class="jq16-muted" style="text-align:center;padding:26px 0">正在翻他的手机…</p></div>';
- else if(!data)body='<div class="jq16-card"><p class="jq16-muted" style="text-align:center;padding:26px 0">还没查过，点右上角刷新看看</p></div>';
- else if(checkTab==="purchases"){
-  body='<div class="jq16-card">'+data.purchases.map(function(p){
-   return '<div class="jq16-item"><span class="jq16-ic" style="background:#ffe3ee">🛍️</span>'+
-    '<span style="flex:1;min-width:0"><b>'+esc(p.item)+'</b><small>'+esc(p.when)+(p.note?" · "+esc(p.note):"")+'</small></span>'+
-    '<span class="jq16-price">'+esc(p.price)+'</span></div>';
-  }).join("")+'</div>';
- }else if(checkTab==="searches"){
-  body='<div class="jq16-card"><p class="jq16-muted" style="margin-bottom:8px"><b style="color:#03c75a">N</b> Naver 搜索记录</p>'+
-  data.searches.map(function(p){
-   return '<div class="jq16-item"><span class="jq16-ic" style="background:#e6fcf5">🔎</span>'+
-    '<span style="flex:1;min-width:0"><b>'+esc(p.q)+'</b><small>'+(p.zh?esc(p.zh)+" · ":"")+esc(p.when)+'</small></span></div>';
-  }).join("")+'</div>';
- }else if(checkTab==="chats"){
-  body=data.chats.map(function(ch){
-   return '<div class="jq16-card"><p class="jq16-muted" style="margin-bottom:8px">💬 和 <b style="color:#2b2135">'+esc(ch.who)+'</b> 的聊天</p>'+
-    ch.lines.map(function(l){
-     return '<div style="display:flex"><div class="jq16-chat-bub '+l.from+'">'+esc(l.text)+'</div></div>';
-    }).join("")+'</div>';
-  }).join("");
- }else if(checkTab==="diary"){
-  body=data.diary.map(function(d){
-   return '<div class="jq16-card"><p class="jq16-muted" style="margin-bottom:8px">📔 '+esc(d.date)+'</p>'+
-    '<p class="jq16-diary" style="margin:0">'+esc(d.text)+'</p></div>';
-  }).join("");
- }else{
-  body='<div class="jq16-card">'+data.browsing.map(function(p){
-   var ic=p.site==="YouTube"?"▶️":p.site==="Naver"?"🟢":"🌐";
-   var bg=p.site==="YouTube"?"#ffe3e3":p.site==="Naver"?"#e6fcf5":"#f1f3f5";
-   return '<div class="jq16-item"><span class="jq16-ic" style="background:'+bg+'">'+ic+'</span>'+
-    '<span style="flex:1;min-width:0"><b>'+esc(p.title)+'</b><small>'+esc(p.site)+' · '+esc(p.when)+'</small></span></div>';
-  }).join("")+'</div>';
+ checkBusy=true;viewHist=-1;
+ var si=0;busyStage=STAGES[0];
+ clearInterval(stageTimer);
+ stageTimer=setInterval(function(){si=(si+1)%STAGES.length;busyStage=STAGES[si];renderCheck(true)},1600);
+ renderCheck(true);
+ var e=entry(c),prev=e?e.data:null,seed=(e?e.count||0:0)+1;
+ var res=await genCheck(c,prev,seed);
+ clearInterval(stageTimer);checkBusy=false;busyStage="";
+ var s=gs(),d=store();
+ var old=d.byChar[c.id];
+ var history=old&&old.history?old.history.slice():[];
+ if(old&&old.data)history.unshift({ts:old.ts||Date.now(),round:old.round||0,data:old.data});
+ d.byChar[c.id]={round:s&&s.mainline?s.mainline.round||0:0,ts:Date.now(),data:res.data,
+  history:history.slice(0,5),count:seed};
+ saveStore();
+ renderCheck(true);
+ if(manual){
+  if(res.source==="api")toast16("📱 刷新好啦，又有新发现");
+  else if(res.source==="fallback")toast16("API 没回话，先给你看本地记录，旧的存进历史啦");
+  else toast16("📱 又翻了一遍，有新发现");
  }
+}
+function relevant(text,flag){
+ if(flag)return true;
+ var me=meName();
+ if(text&&me&&text.indexOf(me)>=0)return true;
+ return /她|女朋友|礼物|约会|告白|草莓|喜欢|心动|想见|送给|情侣|暧昧/.test(text||"");
+}
+function matchQ(text){
+ if(!checkQuery)return true;
+ return (text||"").toLowerCase().indexOf(checkQuery.toLowerCase())>=0;
+}
+function keep(itemText,flag){
+ if(onlyMine&&!relevant(itemText,flag))return false;
+ return matchQ(itemText);
+}
+function askBtn(c,cat,headline){
+ var done=isAsked(c,cat,headline);
+ return '<button type="button" class="jq16-ask'+(done?" done":"")+'" data-ask-cat="'+cat+'" data-ask-text="'+esc(headline)+'"'+(done?" disabled":"")+'>'+
+  (done?"已拿这条问过他 ✓":"拿这条去问他 ›")+"</button>";
+}
+function emptyCard(msg){
+ return '<div class="jq16-card jq16-empty"><div class="big">🫥</div><p class="jq16-muted" style="margin-top:8px">'+esc(msg)+"</p></div>";
+}
+function highlights(data,c){
+ var out=[];
+ var p=(data.purchases||[]).find(function(x){return x.aboutMe})||(data.purchases||[])[0];
+ if(p)out.push({tag:"购物",tab:"purchases",title:p.item,sub:(p.note||p.when||"")});
+ var s=(data.searches||[]).find(function(x){return x.deleted})||(data.searches||[]).find(function(x){return x.aboutMe})||(data.searches||[])[0];
+ if(s)out.push({tag:s.deleted?"删掉的搜索":"搜索",tab:"searches",title:s.zh||s.q,sub:s.q+" · "+s.when});
+ var n=(data.notes||[]).find(function(x){return x.pinned})||(data.notes||[])[0];
+ if(n)out.push({tag:"备忘录",tab:"notes",title:n.title,sub:(n.text||"").split("\n")[0]});
+ var d=(data.diary||[])[0];
+ if(d)out.push({tag:"日记",tab:"diary",title:(d.text||"").split("\n")[0],sub:d.date+(d.mood?" · "+d.mood:"")});
+ var ch=(data.chats||[])[0];
+ if(ch){
+  var line=ch.lines.filter(function(l){return l.from==="him"&&!l.deleted}).pop();
+  if(line)out.push({tag:"聊天",tab:"chats",title:"他跟"+ch.who+"说：「"+line.text+"」",sub:ch.when||""});
+ }
+ return out.filter(function(h){return keep(h.title+" "+h.sub,true)});
+}
+function fmtTs(ts){
+ var d=new Date(ts);
+ return (d.getMonth()+1)+"月"+d.getDate()+"日 "+pad(d.getHours())+":"+pad(d.getMinutes());
+}
+function renderBody(c,data){
+ var body="";
+ var e=entry(c);
+ if(checkBusy){
+  body+='<div class="jq16-progress"><b style="font-size:14px">📱 '+esc(busyStage||"正在翻他的手机…")+'</b><div class="bar"><i></i></div></div>';
+  if(!data)body+='<div class="jq16-skel"></div><div class="jq16-skel"></div><div class="jq16-skel"></div>';
+ }
+ if(viewHist>=0&&e&&e.history&&e.history[viewHist]){
+  body+='<div class="jq16-banner"><span>🕰️ 正在看 '+fmtTs(e.history[viewHist].ts)+' 查到的</span>'+
+   '<button type="button" id="jq16-back-latest">回到最新</button></div>';
+ }
+ if(!data){
+  if(!checkBusy)body+=emptyCard("还没查过，点右上角 ⟳ 翻翻看");
+  return body;
+ }
+ if(checkTab==="overview"){
+  var w=data.widgets||{};
+  var pending=(data.purchases||[]).filter(function(p){return /配送|待|还没送出/.test(p.status||"")}).length;
+  body+='<div class="jq16-widgets">'+
+   '<div class="jq16-widget"><span class="wic">⏰</span><b>'+esc(w.alarm||"07:30 · 练习")+'</b><small>他的闹钟</small></div>'+
+   '<div class="jq16-widget"><span class="wic">🎧</span><b>'+esc(w.music||"最近循环：一首慢歌")+'</b><small>最近在听</small></div>'+
+   '<div class="jq16-widget"><span class="wic">📦</span><b>'+esc(w.order||(pending?pending+" 件还没到/没送出":"都处理完啦"))+'</b><small>订单与待办</small></div></div>';
+  var hl=highlights(data,c);
+  body+='<div class="jq16-card"><h3>💗 最近发现</h3>'+
+   (hl.length?hl.map(function(h){
+    return '<button type="button" class="jq16-hl" data-goto-tab="'+h.tab+'"><span class="tag">'+esc(h.tag)+'</span>'+
+     '<span style="flex:1;min-width:0"><b>'+esc(h.title)+'</b>'+(h.sub?'<small>'+esc(h.sub)+'</small>':"")+"</span><span aria-hidden=\"true\">›</span></button>";
+   }).join(""):'<p class="jq16-muted">没翻到相关的，换个词试试</p>')+"</div>";
+  if(e&&e.history&&e.history.length&&viewHist<0){
+   body+='<div class="jq16-card"><h3>🕰️ 以前查到的</h3>'+e.history.map(function(h,i){
+    var head=headlines(h.data)[0]||"手机记录";
+    return '<button type="button" class="jq16-hist" data-hist="'+i+'"><span style="flex:1;min-width:0"><b>'+esc(head)+'</b><small>'+fmtTs(h.ts)+' 查到 · 点开看</small></span><span aria-hidden="true">›</span></button>';
+   }).join("")+"</div>";
+  }
+ }else if(checkTab==="purchases"){
+  var list=data.purchases.filter(function(p){return keep(p.item+" "+p.note+" "+p.shop,p.aboutMe)});
+  body+=list.length?'<div class="jq16-card">'+list.map(function(p){
+   var chip=p.status?'<span class="jq16-chip '+(/还没送出|待/.test(p.status)?"pink":/配送/.test(p.status)?"dark":"green")+'">'+esc(p.status)+"</span>":"";
+   return '<div class="jq16-item"><span class="jq16-ic" style="background:#ffe3ee">🛍️</span>'+
+    '<span style="flex:1;min-width:0"><b>'+esc(p.item)+chip+'</b><small>'+esc(p.when)+(p.shop?" · "+esc(p.shop):"")+(p.note?" · "+esc(p.note):"")+"</small>"+
+    askBtn(c,"purchases",p.item)+"</span>"+
+    '<span class="jq16-price">'+esc(p.price)+"</span></div>";
+  }).join("")+"</div>":emptyCard(onlyMine?"购物记录里没有和你有关的":"没翻到相关的购物记录");
+ }else if(checkTab==="searches"){
+  var sl=data.searches.filter(function(p){return keep(p.q+" "+p.zh,p.aboutMe)});
+  body+=sl.length?'<div class="jq16-card"><p class="jq16-muted" style="margin-bottom:8px"><b style="color:#03c75a">N</b> Naver 搜索记录</p>'+
+  sl.map(function(p){
+   return '<div class="jq16-item"><span class="jq16-ic" style="background:#e6fcf5">🔎</span>'+
+    '<span style="flex:1;min-width:0"><b class="'+(p.deleted?"jq16-del":"")+'">'+esc(p.q)+
+    (p.deleted?'<span class="jq16-chip gray">已删除 · 已恢复</span>':"")+"</b><small>"+(p.zh?esc(p.zh)+" · ":"")+esc(p.when)+"</small>"+
+    askBtn(c,"searches",p.zh||p.q)+"</span></div>";
+  }).join("")+"</div>":emptyCard(onlyMine?"搜索记录里没有和你有关的":"没翻到相关的搜索记录");
+ }else if(checkTab==="chats"){
+  var cl=data.chats.filter(function(ch){
+   return keep(ch.who+" "+ch.lines.map(function(l){return l.text}).join(" "),
+    ch.lines.some(function(l){return relevant(l.text,l.aboutMe)}));
+  });
+  body+=cl.length?cl.map(function(ch){
+   return '<div class="jq16-card"><p class="jq16-muted" style="margin-bottom:8px">💬 和 <b style="color:#2b2135">'+esc(ch.who)+"</b> 的聊天"+
+    (ch.pinned?'<span class="jq16-chip pink">置顶</span>':"")+(ch.when?" · "+esc(ch.when):"")+"</p>"+
+    ch.lines.map(function(l){
+     if(l.deleted)return '<div style="display:flex"><div class="jq16-chat-bub deleted" style="margin-left:auto">'+esc(l.text)+"</div></div>";
+     return '<div style="display:flex"><div class="jq16-chat-bub '+l.from+'">'+esc(l.text)+"</div></div>";
+    }).join("")+askBtn(c,"chats",ch.who)+"</div>";
+  }).join(""):emptyCard("没翻到相关的聊天");
+ }else if(checkTab==="diary"){
+  var dl=data.diary.filter(function(d){return keep(d.text,d.aboutMe)});
+  body+=dl.length?dl.map(function(d){
+   return '<div class="jq16-card"><p class="jq16-muted" style="margin-bottom:8px">📔 '+esc(d.date)+(d.mood?" · "+esc(d.mood):"")+"</p>"+
+    '<p class="jq16-diary" style="margin:0">'+esc(d.text)+"</p>"+
+    askBtn(c,"diary",(d.text||"").split("\n")[0])+"</div>";
+  }).join(""):emptyCard("没翻到相关的日记");
+ }else if(checkTab==="notes"){
+  var nl=(data.notes||[]).filter(function(n){return keep(n.title+" "+n.text,n.aboutMe)});
+  body+=nl.length?nl.map(function(n){
+   return '<div class="jq16-card"><p class="jq16-muted" style="margin-bottom:6px">📝 '+esc(n.when||"备忘录")+
+    (n.pinned?'<span class="jq16-chip pink">置顶</span>':"")+"</p>"+
+    '<h3 style="margin-bottom:6px">'+esc(n.title)+"</h3>"+
+    '<p class="jq16-diary" style="margin:0">'+esc(n.text)+"</p>"+
+    askBtn(c,"notes",n.title)+"</div>";
+  }).join(""):emptyCard(onlyMine?"备忘录里没有和你有关的":"还没翻到备忘录，刷新再看看");
+ }else{
+  var bl=data.browsing.filter(function(p){return keep(p.site+" "+p.title,p.aboutMe)});
+  body+=bl.length?'<div class="jq16-card">'+bl.map(function(p){
+   var ic=p.site==="YouTube"?"▶️":p.site==="Naver"?"🟢":p.site==="Instagram"?"📷":"🌐";
+   var bg=p.site==="YouTube"?"#ffe3e3":p.site==="Naver"?"#e6fcf5":p.site==="Instagram"?"#ffe3ee":"#f1f3f5";
+   return '<div class="jq16-item"><span class="jq16-ic" style="background:'+bg+'">'+ic+"</span>"+
+    '<span style="flex:1;min-width:0"><b>'+esc(p.title)+
+    (p.incognito?'<span class="jq16-chip dark">无痕</span>':"")+"</b><small>"+esc(p.site)+" · "+esc(p.when)+(p.dur?" · "+esc(p.dur):"")+"</small>"+
+    askBtn(c,"browsing",p.title)+"</span></div>";
+  }).join("")+"</div>":emptyCard(onlyMine?"浏览记录里没有和你有关的":"没翻到相关的浏览记录");
+ }
+ body+='<button type="button" class="jq16-btn" id="jq16-confront"'+(checkBusy?" disabled":"")+'>拿着证据去问他 💬</button>'+
+  '<p class="jq16-muted" style="text-align:center;margin-top:11px">内容跟主线走；点右上角 ⟳ 重新查，旧记录会存进「以前查到的」</p>';
+ return body;
+}
+function renderCheck(keepScroll){
+ if(!checkPanel)return;
+ var c=lead(),list=leads(),data=c?currentData(c):null;
+ var oldBody=checkPanel.querySelector(".jq16-body");
+ var scrollTop=keepScroll&&oldBody?oldBody.scrollTop:0;
+ var searchEl=checkPanel.querySelector("#jq16-search");
+ var searchFocus=searchEl&&document.activeElement===searchEl;
+ var h=c?hashOf(c.id+(entry(c)?entry(c).round:0)):0;
+ var battery=58+(h%38);
+ var unlock=pad(21+(h%3))+":"+pad(h%60);
+ var s=gs(),scene=s&&s.scene&&s.scene.name?s.scene.name:"";
+ var ava=c&&c.avatarImg?'<img src="'+esc(c.avatarImg)+'" alt="">':esc((c&&c.emoji)||"💗");
  checkPanel.innerHTML=
  '<div class="jq16-head"><div class="row">'+
  '<button type="button" class="jq16-x" id="jq16-back" aria-label="返回情侣空间">‹</button>'+
- '<h2>📱 '+(c?esc(c.name):"他")+'的手机<small>情侣空间 · 查手机'+(c&&!c.together?"（没在一起也能查）":"")+'</small></h2>'+
- '<button type="button" class="jq16-x" id="jq16-refresh" aria-label="刷新查手机" '+(checkBusy?"disabled":"")+'>⟳</button></div>'+
+ '<span class="jq16-ava" style="background:'+esc((c&&c.color)||"#ffe3ee")+'">'+ava+"</span>"+
+ '<h2><span class="nm">'+(c?esc(c.name):"他")+'的手机</span><small>'+(c&&!c.together?"查手机 · 没在一起也能查":"情侣空间 · 查手机")+"</small></h2>"+
+ '<button type="button" class="jq16-x'+(checkBusy?" busy":"")+'" id="jq16-refresh" aria-label="重新查他的手机" '+(checkBusy?"disabled":"")+"><span class=\"spin\">⟳</span></button></div>"+
+ '<div class="jq16-status"><span>🔓 '+unlock+" 解锁 · 🔋 "+battery+"%</span>"+
+ (scene?'<span>📍 '+esc(scene)+"</span>":"")+
+ (c&&c.relationship?'<span>💗 '+esc(c.relationship)+"</span>":"")+"</div>"+
+ (list.length>1?'<div class="jq16-leads" role="tablist" aria-label="选择查谁的手机">'+list.map(function(x){
+   return '<button type="button" role="tab" aria-selected="'+(c&&x.id===c.id)+'" data-lead-id="'+esc(x.id)+'" class="'+(c&&x.id===c.id?"on":"")+'">'+esc(x.emoji||"💗")+" "+esc(x.name)+"</button>";
+  }).join("")+"</div>":"")+
  '<div class="jq16-tabs" role="tablist">'+CHECK_TABS.map(function(t){
-   return '<button type="button" role="tab" data-check-tab="'+t[0]+'" class="'+(checkTab===t[0]?"on":"")+'">'+t[1]+'</button>';
-  }).join("")+'</div></div>'+
- '<div class="jq16-body">'+body+
- '<button type="button" class="jq16-btn" id="jq16-confront">拿着证据去问他 💬</button>'+
- '<p class="jq16-muted" style="text-align:center;margin-top:11px">内容跟主线走；点右上角 ⟳ 重新查（连上 API 用你的 API 生成）</p>'+
- '</div>';
+   var n=tabCount(data,t[0]);
+   return '<button type="button" role="tab" aria-selected="'+(checkTab===t[0])+'" data-check-tab="'+t[0]+'" class="'+(checkTab===t[0]?"on":"")+'">'+t[1]+(n?'<span class="cnt">'+n+"</span>":"")+"</button>";
+  }).join("")+"</div>"+
+ '<div class="jq16-tools"><input class="jq16-search" id="jq16-search" type="search" placeholder="在他的手机里搜…" value="'+esc(checkQuery)+'" aria-label="在他的手机里搜索">'+
+ '<button type="button" class="jq16-mine'+(onlyMine?" on":"")+'" id="jq16-mine" aria-pressed="'+onlyMine+'">💗 只看和我有关</button></div></div>'+
+ '<div class="jq16-body">'+renderBody(c,data)+"</div>";
+ var bodyEl=checkPanel.querySelector(".jq16-body");
+ if(bodyEl)bodyEl.scrollTop=scrollTop;
+ var onTab=checkPanel.querySelector('[data-check-tab="'+checkTab+'"]');
+ if(onTab&&onTab.scrollIntoView)try{onTab.scrollIntoView({block:"nearest",inline:"center"})}catch(e){}
  checkPanel.querySelector("#jq16-back").addEventListener("click",closeCheck);
  checkPanel.querySelector("#jq16-refresh").addEventListener("click",function(){refreshCheck(true)});
  checkPanel.querySelectorAll("[data-check-tab]").forEach(function(b){
   b.addEventListener("click",function(){checkTab=b.getAttribute("data-check-tab");renderCheck()});
  });
- checkPanel.querySelector("#jq16-confront").addEventListener("click",confront);
+ checkPanel.querySelectorAll("[data-lead-id]").forEach(function(b){
+  b.addEventListener("click",function(){
+   store().selectedId=b.getAttribute("data-lead-id");saveStore();
+   viewHist=-1;renderCheck();
+   var nc=lead(),st=gs(),round=st&&st.mainline?st.mainline.round||0:0;
+   var e=entry(nc);
+   if(!e||e.round!==round)refreshCheck(false);
+  });
+ });
+ var input=checkPanel.querySelector("#jq16-search");
+ input.addEventListener("input",function(){checkQuery=input.value.trim();renderCheck(true)});
+ if(searchFocus){input.focus();try{input.setSelectionRange(input.value.length,input.value.length)}catch(e){}}
+ checkPanel.querySelector("#jq16-mine").addEventListener("click",function(){onlyMine=!onlyMine;renderCheck(true)});
+ checkPanel.querySelectorAll("[data-goto-tab]").forEach(function(b){
+  b.addEventListener("click",function(){checkTab=b.getAttribute("data-goto-tab");renderCheck()});
+ });
+ checkPanel.querySelectorAll("[data-hist]").forEach(function(b){
+  b.addEventListener("click",function(){viewHist=parseInt(b.getAttribute("data-hist"),10);checkTab="overview";renderCheck()});
+ });
+ var backLatest=checkPanel.querySelector("#jq16-back-latest");
+ if(backLatest)backLatest.addEventListener("click",function(){viewHist=-1;renderCheck()});
+ checkPanel.querySelectorAll("[data-ask-cat]").forEach(function(b){
+  b.addEventListener("click",function(){confront(b.getAttribute("data-ask-cat"),b.getAttribute("data-ask-text"))});
+ });
+ var confrontBtn=checkPanel.querySelector("#jq16-confront");
+ if(confrontBtn)confrontBtn.addEventListener("click",function(){confront(null,null)});
 }
-async function confront(){
+var ASK_TEXT={
+ purchases:function(t){return "你买了「"+t+"」？是给谁的，老实交代"},
+ searches:function(t){return "我看到你搜「"+t+"」了……老实交代"},
+ chats:function(t){return "你跟"+t+"聊天还聊到我了？我都看到了"},
+ diary:function(t){return "你日记里写「"+t+"」……我看到了"},
+ notes:function(t){return "你备忘录里记的「"+t+"」，是什么意思"},
+ browsing:function(t){return "你的浏览记录我看了哦，「"+t+"」"}
+};
+var ASK_REPLY={
+ purchases:["……被你发现了。是给你买的，本来想找个自然点的时机。","咳，买都买了。你要是不喜欢，我再换一个。"],
+ searches:["那个搜索记录你别截图。……好吧，是我搜的，想多了解你一点。","……你查得还挺仔细。那我也不装了，就是在意你。"],
+ chats:["他跟你说什么了？……好吧，我确实跟他提过你。不止一次。","聊天记录你都翻了？那我藏的那点心思，你应该都懂了。"],
+ diary:["日记你也看了……那写都写了，我就不收回了。","……那是我没敢当面说的话。现在你知道了。"],
+ notes:["备忘录你都翻到了。记下来是怕忘，关于你的事我不想忘。","……被发现了。那以后我当面记给你看。"],
+ browsing:["浏览记录这种东西你也查……行吧，我认。","咳，看都看了。那你应该知道我最近都在想什么了。"],
+ generic:["……你都看到了？那我也不装了，就是想对你好。","查都查了，那我就不藏了。都是因为你。"]
+};
+async function confront(cat,headline){
  var c=lead(),b=B();if(!c)return;
- var cache=lsGet(CHECK_KEY,null),data=cache&&cache.data;
- var clue=data&&data.searches&&data.searches[0]?data.searches[0].zh||data.searches[0].q:"";
- var myText=clue?("我看到你搜「"+clue+"」了……老实交代"):"我查你手机了，老实交代";
+ var myText;
+ if(cat&&headline&&ASK_TEXT[cat])myText=ASK_TEXT[cat](headline);
+ else{
+  var data=currentData(c),clues=[];
+  if(data){
+   if(data.searches&&data.searches[0])clues.push("搜「"+(data.searches[0].zh||data.searches[0].q)+"」");
+   if(data.purchases&&data.purchases[0])clues.push("买了「"+data.purchases[0].item+"」");
+   if(data.notes&&data.notes[0])clues.push("备忘录还记着「"+data.notes[0].title+"」");
+  }
+  myText=clues.length?("我查你手机了。你"+clues.join("，还")+"……老实交代"):"我查你手机了，老实交代";
+ }
+ var firstTime=!isAsked(c,cat||"generic",headline||myText);
+ markAsked(c,cat||"generic",headline||myText);
  var upd=b&&b.update;
  if(upd)upd(function(st){return Object.assign({},st,{chat:(st.chat||[]).concat([
   {id:uid(),charId:c.id,from:"me",text:myText,time:pad(new Date().getHours())+":"+pad(new Date().getMinutes()),ts:Date.now(),read:true}])})});
  closeCheck();
+ /* 关掉情侣空间邀请框，不然它会挡住 KKT */
+ document.querySelectorAll(".jq5-panel.open").forEach(function(pn){
+  if(pn.querySelector(".jq5-couple-card"))pn.classList.remove("open");
+ });
  if(b)b.openApp("kkt");
  toast16("💬 去 KKT 问他啦");
  var reply=null;
  if(apiOn()){
   reply=await callApi([
-   {role:"system",content:"你扮演男主「"+c.name+"」。"+storyBrief()+"。她刚查了你的手机，拿着证据来问你。你有点心虚又有点开心，嘴硬但藏不住，1-2 句。不要提 AI。只输出回复。"},
+   {role:"system",content:"你扮演男主「"+c.name+"」。"+storyBrief(c)+"。她刚查了你的手机，拿着这条证据来问你。你有点心虚又有点开心，嘴硬但藏不住，针对这条证据回应，1-2 句。不要提 AI。只输出回复。"},
    {role:"user",content:myText}],30000);
  }
- if(!reply)reply=pick(["……你都看到了？那我也不装了，就是想对你好。",
-  "咳，那个搜索记录你别截图。……好吧，是我搜的。",
-  "查都查了，那礼物我就不藏了，下次见面给你。"]);
+ if(!reply)reply=pick(ASK_REPLY[cat]||ASK_REPLY.generic);
  setTimeout(function(){
-  if(b&&b.appendLeadChat)b.appendLeadChat(c.id,[reply],{affection:2,intimacy:2},"查手机");
+  if(b&&b.appendLeadChat)b.appendLeadChat(c.id,[reply],
+   firstTime?{affection:2,intimacy:2}:{affection:0,intimacy:0},"查手机");
  },1600);
 }
 /* 情侣空间入口注入查手机按钮（邀请页 + 原生情侣空间都加） */
