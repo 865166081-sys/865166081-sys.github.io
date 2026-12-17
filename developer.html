@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Developer Club</title><style>*{box-sizing:border-box}body{margin:0;background:#eee9e4;color:#29272a;font:15px/1.6 system-ui,sans-serif}main{max-width:720px;margin:24px auto;padding:16px}header{background:#252427 url('assets/v105-lace.svg') repeat-x center bottom/90px 25px;color:white;padding:26px 24px 40px;border-radius:18px}h1{font:32px Georgia,serif;margin:8px 0}small{letter-spacing:.12em}section{background:#fffdfb;border:1px solid #d7d0cb;border-radius:14px;padding:18px;margin:14px 0}label{display:block;margin:10px 0}input,select,button{font:inherit;padding:10px;border:1px solid #c8c0bc;border-radius:8px;width:100%;background:white;color:#29272a}button{cursor:pointer;background:#29272a;color:white;margin:5px 0}button:disabled{opacity:.5}a{color:inherit}#status{white-space:pre-wrap;overflow-wrap:anywhere;color:#813f4c}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eee9e4;padding:12px}article{border-top:1px solid #ddd;padding:12px 0}article button{width:auto;margin:4px} [hidden]{display:none!important}</style></head><body><main><header><small>୨୧ NOIR · PRIVATE STUDIO</small><h1>Developer Club</h1><a href="index.html">返回小手机</a></header><section id="login"><p>请输入管理员单独发放的授权码。普通玩家不需要登录。</p><label>专属登录码<input id="code" type="password" autocomplete="off"></label><button id="activate">验证并登录</button></section><section id="panel" hidden><h2 id="identity"></h2><p id="expiry"></p><p>已通过服务端授权。当前开发者中心仅提供身份验证和授权状态，尚未绑定额外调试工具。</p><button id="check">重新验证授权</button><button id="logout">退出登录</button></section><p><a href="owner.html">管理员入口</a></p><p id="status" role="status"></p></main><script src="auth-config.js"></script><script>
+const cfg=window.NOIR_AUTH||{}, $=id=>document.getElementById(id);
+function msg(t){$('status').textContent=t}
+function ready(){if(!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(cfg.url||"")||!cfg.anonKey)throw Error("尚未连接授权服务，请管理员配置 auth-config.js");}
+async function request(path,body,token){
+ ready();const r=await fetch(cfg.url.replace(/\/$/,"")+path,{method:"POST",headers:{"Content-Type":"application/json","apikey":cfg.anonKey,...(token?{Authorization:"Bearer "+token}:cfg.anonKey.startsWith("eyJ")?{Authorization:"Bearer "+cfg.anonKey}:{})},body:JSON.stringify(body)});
+ const data=await r.json();if(!r.ok)throw Error(data.message||data.msg||data.error_description||"验证失败");return data;
+}
+const rpc=(name,body,token)=>request("/rest/v1/rpc/"+name,body,token);
+function action(id,fn){$(id).onclick=async()=>{const b=$(id);b.disabled=true;try{msg("");await fn()}catch(e){msg(e.message||"操作失败")}finally{b.disabled=false}}}
+function text(tag,value){const n=document.createElement(tag);n.textContent=value;return n}
+
+let device,token;
+function clear(){token="";sessionStorage.removeItem("noir-session");$('panel').hidden=true;$('login').hidden=false}
+function show(r){$('identity').textContent=r.label+" · "+r.role;$('expiry').textContent=r.expires_at?"有效至 "+new Date(r.expires_at).toLocaleString():"永久授权";$('panel').hidden=false;$('login').hidden=true}
+async function check(){try{show(await rpc("noir_verify",{p_token:token,p_device:device}))}catch(e){clear();throw e}}
+action("activate",async()=>{const r=await rpc("noir_activate",{p_code:$('code').value.trim(),p_device:device});$('code').value="";token=r.token;sessionStorage.setItem("noir-session",token);show(r)});
+action("check",check);action("logout",async()=>clear());
+try{device=localStorage.getItem("noir-device");if(!device){device=crypto.randomUUID();localStorage.setItem("noir-device",device)}token=sessionStorage.getItem("noir-session");if(token)check().catch(e=>msg(e.message));}catch(e){msg("请通过 HTTPS 打开，并允许浏览器存储")}
+setInterval(()=>{if(token)check().catch(e=>msg(e.message))},60000);
+</script></body></html>

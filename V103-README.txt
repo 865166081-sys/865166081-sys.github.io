@@ -1,0 +1,1 @@
+v103: shared-listening wallpaper only; original desktop restored. Ordinary scripts: separate WVS community data and fictional card wallet. Artist scripts: shared story memory. Browser interaction testing pending.

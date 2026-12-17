@@ -1,0 +1,1 @@
+INS-inspired WeChat and couple space. New per-pair wish list, date planner, photo album and anniversary. Local records only; no automatic AI story events. Browser QA pending.

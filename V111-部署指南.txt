@@ -1,0 +1,27 @@
+V111 · NOIR OWNER STUDIO — GitHub Pages + Supabase 部署指南
+
+一、GitHub Pages
+1. 解压本 ZIP。创建 GitHub 仓库，将 index.html、assets 和其他文件上传到仓库根目录，保持目录结构。不要上传个人存档、API 密钥、管理员密码。
+2. Settings → Pages → Build and deployment → Deploy from a branch → main / (root) → Save。
+3. 发布后使用 GitHub 提供的 HTTPS 网址。免费个人账号通常需公开仓库才能使用 Pages；公开仓库的源码和素材可被他人下载。不要公开无权分发的素材。若不希望公开源码，先确认你的 GitHub 套餐或选择其他托管方案。
+
+二、Supabase
+1. 创建项目，打开 SQL Editor，运行 supabase-auth.sql 全文。
+2. Authentication → Users → Add user，创建你自己的管理员邮箱和强密码。关闭不需要的公开注册。
+3. 复制该用户 UUID，在 SQL Editor 单独执行：
+   insert into noir_private.owners(id) values ('替换成你的用户UUID');
+4. 在项目设置/API Keys 找到 Project URL 和 publishable key（或旧版 anon key）。
+5. 修改 auth-config.js，例如：
+   window.NOIR_AUTH={url:"https://你的项目ID.supabase.co",anonKey:"你的publishable或anon key"};
+   仅使用公开客户端 key，绝对不要填写 service_role 或 secret key。
+6. 将修改后的 auth-config.js 提交 GitHub，等待 Pages 更新。
+
+三、授权
+打开网站的 owner.html，以管理员邮箱密码登录。生成授权码，填写备注、有效天数、设备数和角色。复制完整码并私下发给对应开发者。完整码只显示一次，数据库保存哈希。开发者打开 developer.html（或模拟器中的开发者授权中心），输入码登录。
+撤销、重置、解绑设备均由后台完成，已有会话在下次验证时失效（开发者页面每分钟验证一次）。重新启用已过期的码不会延长有效期，需新建授权。
+设备限制是浏览器本地随机 ID，不是硬件绑定；清理浏览器数据可能需要管理员解绑。角色 developer/tester 目前仅作为服务端身份标签，没有绑定原模拟器调试权限。普通玩家仍可直接打开 index.html。纯静态源码无法靠授权系统防复制、破解或强制全站访问控制。若要保护付费功能，应把敏感操作放在服务端并逐次校验。
+管理员会话仅在页面内存中，刷新需重新登录；开发者会话在 sessionStorage 中。未配置服务时不提供假登录。
+SQL 使用 pgcrypto（Supabase 默认 extensions schema）；若项目已有扩展在其他 schema，需调整 SQL 中的 extensions 引用。建议上线前在测试项目验证所有授权操作，并启用管理员 MFA/适当限流及审计；当前版本未实现自定义限流或 MFA 界面。
+
+四、检查
+保留 V110 原有功能和素材，模拟器增加开发者入口。未连接实际 Supabase 项目，未发布 GitHub，未进行 SQL 执行、浏览器交互或真实授权端到端测试。JS 语法及 ZIP 完整性检查通过。升级前备份旧存档。
