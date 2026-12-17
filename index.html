@@ -6635,7 +6635,11 @@ var DM_CITIES={
    {id:"oliveyoung",name:"Olive Young",local:"올리브영",emoji:"💄",lat:37.5635,lng:126.9850,station:"明洞站 6号出口",scene:"首尔 · Olive Young",ambience:"cafe",cost:120,
     desc:"彩妆货架一排挨一排，口红、唇釉、面膜，他推着小篮子陪你慢慢挑。",
     paras:["Olive Young 的彩妆货架一眼望不到头，粉粉嫩嫩的唇釉排得整整齐齐。他推着小篮子跟在你身后，你拿起一支，他就认真看色号：这个……和你今天的腮红很配。","你在手背上试了三个颜色，举到他面前让他选。他盯着看了半天，耳尖有点红：都好看。要不……都买？篮子最后装得满满的，全是你的。"],
-    options:["让他帮你挑口红色号","试一支新唇釉给他看","买一对情侣面膜"]}
+    options:["让他帮你挑口红色号","试一支新唇釉给他看","买一对情侣面膜"]},
+   {id:"cheonggye",name:"清溪川",local:"청계천",emoji:"🏮",lat:37.5695,lng:126.9780,station:"光化门站 5号出口",scene:"首尔 · 清溪川",ambience:"night",cost:0,
+    desc:"溪水穿过市中心，两岸挂满彩灯，晚上来散步最有味道。",
+    paras:["溪水在脚下轻轻流，两岸的彩灯一盏接一盏亮起来，整条清溪川都变得暖暖的。","他牵着你的手沿着溪边慢慢走，走到一半停下来看水里的灯影，说今晚的溪水比白天好看。"],
+    options:["沿着溪边慢慢散步","看夜晚的彩灯","在溪边拍一张合照"]}
   ]},
  tokyo:{label:"🇯🇵 日本·东京",bounds:{latMin:35.60,latMax:35.73,lngMin:139.68,lngMax:139.80},riverTop:"72%",scale:"东京 · 隅田川",
   places:[
@@ -6749,8 +6753,18 @@ var DM_CITIES={
    {id:"windchime",name:"神社风铃祭",local:"風鈴まつり",emoji:"🎐",lat:35.0210,lng:135.7620,station:"京都站转巴士",scene:"京都 · 神社风铃祭",ambience:"wind",cost:0,
     desc:"几百只玻璃风铃挂在老树下，风一吹，整条回廊都在响。",
     paras:["回廊上挂满了玻璃风铃，绿的、粉的、透明的，纸签在风里轻轻晃。风一吹，几百只风铃一起响起来，清清脆脆的，像下了一场看不见的雨。他站在你身边，难得安静了好一会儿。","你伸手碰了碰一只粉色的风铃，它叮铃响了一声。他小声说：听说风铃响的时候许愿，愿望会顺着风传到神明那里。你闭上眼睛，他也跟着闭上，两个人站在风铃下面，谁都没说话。"],
-    options:["在风铃下许个愿","听一会儿风铃声","买一只小风铃带回家"]}
-  ]}
+    options:["在风铃下许个愿","听一会儿风铃声","买一只小风铃带回家"]},
+   {id:"japanesegarden",name:"日式庭院",local:"日本庭園",emoji:"🍁",lat:35.0116,lng:135.7681,station:"祇园四条站",scene:"京都 · 日式庭院",ambience:"wind",cost:50,
+    desc:"红栏杆、白砂石、池塘木桥，京都最安静的一角。",
+    paras:["穿过红栏杆，池塘边的木桥安安静静的，锦鲤在水里慢慢游，连风都是轻的。","你们坐在池塘边的木栏杆上，看锦鲤游过来又游过去，他说这里比外面安静一百倍。"],
+    options:["在木桥上拍一张合照","沿着回廊慢慢散步","坐在池塘边看锦鲤"]}
+  ]},
+ jeju:{label:"🇰🇷 济州岛",bounds:{latMin:33.20,latMax:33.60,lngMin:126.10,lngMax:127.00},riverTop:"80%",scale:"济州 · 汉拿山",places:[
+   {id:"jeju-seongsan",name:"城山日出峰",local:"성산일출봉",emoji:"🌋",lat:33.4586,lng:126.9423,station:"城山日出峰入口巴士站",scene:"济州 · 城山日出峰",ambience:"wind",cost:60,
+    desc:"火山口边的楼梯一路爬上海边悬崖，黑沙滩和蓝海一眼望到底。",
+    paras:["沿着火山口边的楼梯一级一级往上爬，风越来越大，海也越来越近，爬到顶上整个海岸都在脚下。","你们在黑沙滩边坐下来看海，他捡了一块圆圆的石头放进你手心，说这是今天爬上来的奖励。"],
+    options:["爬上山顶看日出","沿着海岸楼梯慢慢走","在黑沙滩拍一张合照"]}
+ ]}
 };
 var dmCity="seoul",dmSel=null,dmStage="",dmZoom=1;
 function dmStageOf(c){
@@ -6847,7 +6861,7 @@ var DM_JAPAN_PHOTOS=[
  ["Hello Kitty纪念品店","assets/japan-hello-kitty-shop.jpg"],
  ["三丽鸥彩虹乐园小船","assets/japan-sanrio-puroland-boat.jpg"],["神社风铃祭","assets/japan-shrine-wind-chimes.jpg"],
  ["三丽鸥彩虹乐园大厅","assets/japan-sanrio-puroland-hall.jpg"],["迪士尼海洋美人鱼礁湖","assets/japan-disneysea-mermaid.jpg"],
- ["原宿竹下通","assets/japan-harajuku-takeshita.jpg"],["涩谷MEGA唐吉诃德","assets/japan-shibuya-donki.jpg"]];
+ ["原宿竹下通","assets/japan-harajuku-takeshita.jpg"],["涩谷MEGA唐吉诃德","assets/japan-shibuya-donki.jpg"],["大阪城","assets/osaka-castle.jpg"],["樱花宝塔","assets/osaka-cherry-pagoda.jpg"],["日式庭院池塘","assets/osaka-garden-pond.jpg"],["日式庭院回廊","assets/osaka-garden-courtyard.jpg"]];
 /* 宝宝 2026-12-17 给的韩国约会照片（截图黑边已切掉）：韩国约会图库 + 首尔地点默认封面，主线场景图库里也有同一批 */
 var DM_KOREA_PHOTOS=[
  ["巷子里的咖啡馆","assets/korea-cafe-1.jpg"],["咖啡甜点","assets/korea-cafe-2.jpg"],
@@ -6857,14 +6871,14 @@ var DM_KOREA_PHOTOS=[
  ["乐园摩天轮","assets/korea-park-ferris.jpg"],
  ["北村韩屋·韩服樱花","assets/korea-bukchon-hanbok.jpg"],["湖边樱花","assets/korea-sakura-lake.jpg"],
  ["森林小铁轨","assets/korea-sakura-rail.jpg"],["Olive Young彩妆货架","assets/korea-oliveyoung-shelf.jpg"],
- ["Olive Young店门口","assets/korea-oliveyoung-store.jpg"]];
+ ["Olive Young店门口","assets/korea-oliveyoung-store.jpg"],["汉江日落","assets/korea-hangang-sunset.jpg"],["清溪川夜景","assets/korea-cheonggye-night.jpg"],["清溪川白天","assets/korea-cheonggye-day.jpg"],["首尔夜街道","assets/korea-night-street.jpg"],["城山日出峰","assets/korea-jeju-coast.jpg"],["明洞街景日落","assets/korea-bus-sunset.jpg"],["南山首尔塔夜景","assets/korea-nseoultower.jpg"],["清溪川石桥彩灯","assets/korea-cheonggye-bridge.jpg"],["延南洞樱花街道","assets/korea-cherry-street.jpg"],["南山同心锁夜景","assets/korea-locks-nightview.jpg"]];
 var DM_DEFAULT_IMGS={
  "map:cafealley":"assets/korea-cafe-1.jpg","map:bbq":"assets/korea-bbq-1.jpg","map:lotte":"assets/korea-park-castle.jpg",
- "map:bukchon":"assets/korea-bukchon-hanbok.jpg","map:sakurapark":"assets/korea-sakura-lake.jpg","map:oliveyoung":"assets/korea-oliveyoung-store.jpg",
+ "map:bukchon":"assets/korea-bukchon-hanbok.jpg","map:sakurapark":"assets/korea-sakura-lake.jpg","map:oliveyoung":"assets/korea-oliveyoung-store.jpg","map:cheonggye":"assets/korea-cheonggye-night.jpg","map:yeonnam":"assets/korea-cherry-street.jpg","map:namsan":"assets/korea-nseoultower.jpg","map:myeongdong":"assets/korea-bus-sunset.jpg","map:hanriver":"assets/korea-hangang-sunset.jpg","map:itaewon":"assets/korea-night-street.jpg","map:jeju-seongsan":"assets/korea-jeju-coast.jpg",
  "map:shibuya":"assets/japan-shibuya-train.jpg","map:harajuku":"assets/japan-harajuku-takeshita.jpg",
  "map:asakusa":"assets/japan-shrine-ema.jpg","map:akihabara":"assets/japan-neon-street.jpg",
  "map:skytree":"assets/japan-tokyo-tower-night.jpg","map:roppongi":"assets/japan-tokyo-tower-night.jpg",
- "map:dotonbori":"assets/japan-neon-street.jpg","map:kiyomizu":"assets/japan-shrine-ema.jpg",
+ "map:dotonbori":"assets/japan-neon-street.jpg","map:kiyomizu":"assets/japan-shrine-ema.jpg","map:osakacastle":"assets/osaka-castle.jpg","map:japanesegarden":"assets/osaka-garden-pond.jpg",
  "map:fushimi":"assets/japan-shrine-ema.jpg","map:nishiki":"assets/japan-kyoto-taiyaki-stall.jpg",
  "map:nara":"assets/japan-nara-deer.jpg","map:odaiba":"assets/japan-tokyo-tower-night.jpg",
  "map:shinjuku":"assets/japan-strawberry-cake.jpg","map:arashiyama":"assets/japan-kimono-shop.jpg",
@@ -6945,6 +6959,34 @@ DM_DEFAULT_IMGS["map-act:oliveyoung:试一支新唇釉给他看"]="assets/korea-
 DM_DEFAULT_IMGS["map-act:oliveyoung:买一对情侣面膜"]="assets/korea-oliveyoung-shelf.jpg";
 DM_DEFAULT_IMGS["map-act:oliveyoung:买纪念品"]="assets/korea-oliveyoung-shelf.jpg";
 DM_DEFAULT_IMGS["map-act:oliveyoung:拍照打卡"]="assets/korea-oliveyoung-store.jpg";
+/* 2026-12-18 大阪·韩国约会照片补丁 */
+DM_DEFAULT_IMGS["map-act:osakacastle:在樱花树下拍照"]="assets/osaka-cherry-pagoda.jpg";
+DM_DEFAULT_IMGS["map-act:osakacastle:拍照打卡"]="assets/osaka-castle.jpg";
+DM_DEFAULT_IMGS["map-act:japanesegarden:在木桥上拍一张合照"]="assets/osaka-garden-pond.jpg";
+DM_DEFAULT_IMGS["map-act:japanesegarden:沿着回廊慢慢散步"]="assets/osaka-garden-courtyard.jpg";
+DM_DEFAULT_IMGS["map-act:japanesegarden:坐在池塘边看锦鲤"]="assets/osaka-garden-pond.jpg";
+DM_DEFAULT_IMGS["map-act:japanesegarden:拍照打卡"]="assets/osaka-garden-pond.jpg";
+DM_DEFAULT_IMGS["map-act:japanesegarden:慢慢散步聊天"]="assets/osaka-garden-courtyard.jpg";
+DM_DEFAULT_IMGS["map-act:hanriver:靠在他肩膀上看日落"]="assets/korea-hangang-sunset.jpg";
+DM_DEFAULT_IMGS["map-act:hanriver:拍照打卡"]="assets/korea-hangang-sunset.jpg";
+DM_DEFAULT_IMGS["map-act:itaewon:在屋顶拍一张夜景合照"]="assets/korea-night-street.jpg";
+DM_DEFAULT_IMGS["map-act:itaewon:拍照打卡"]="assets/korea-night-street.jpg";
+DM_DEFAULT_IMGS["map-act:cheonggye:沿着溪边慢慢散步"]="assets/korea-cheonggye-day.jpg";
+DM_DEFAULT_IMGS["map-act:cheonggye:看夜晚的彩灯"]="assets/korea-cheonggye-night.jpg";
+DM_DEFAULT_IMGS["map-act:cheonggye:在溪边拍一张合照"]="assets/korea-cheonggye-day.jpg";
+DM_DEFAULT_IMGS["map-act:cheonggye:拍照打卡"]="assets/korea-cheonggye-bridge.jpg";
+DM_DEFAULT_IMGS["map-act:cheonggye:慢慢散步聊天"]="assets/korea-cheonggye-day.jpg";
+DM_DEFAULT_IMGS["map-act:jeju-seongsan:爬上山顶看日出"]="assets/korea-jeju-coast.jpg";
+DM_DEFAULT_IMGS["map-act:jeju-seongsan:沿着海岸楼梯慢慢走"]="assets/korea-jeju-coast.jpg";
+DM_DEFAULT_IMGS["map-act:jeju-seongsan:在黑沙滩拍一张合照"]="assets/korea-jeju-coast.jpg";
+DM_DEFAULT_IMGS["map-act:jeju-seongsan:拍照打卡"]="assets/korea-jeju-coast.jpg";
+DM_DEFAULT_IMGS["map-act:jeju-seongsan:慢慢散步聊天"]="assets/korea-jeju-coast.jpg";
+DM_DEFAULT_IMGS["map-act:jeju-seongsan:看夜景"]="assets/korea-jeju-coast.jpg";
+/* 2026-12-18 大阪·韩国约会照片补丁 */
+DM_DEFAULT_IMGS["map-act:namsan:和他一起把锁挂上去"]="assets/korea-locks-nightview.jpg";
+DM_DEFAULT_IMGS["map-act:namsan:靠在他肩膀上看夜景"]="assets/korea-locks-nightview.jpg";
+DM_DEFAULT_IMGS["map-act:namsan:拍照打卡"]="assets/korea-locks-nightview.jpg";
+DM_DEFAULT_IMGS["map-act:namsan:看夜景"]="assets/korea-locks-nightview.jpg";
 function dmIsJapan(p){
  return DM_CITIES.tokyo.places.some(function(x){return x.id===p.id})||
         DM_CITIES.kansai.places.some(function(x){return x.id===p.id});
@@ -33731,7 +33773,7 @@ function annotateAddr53(){
 
 /* ================= 3. 约会地图打开加东西 ================= */
 var MAP_KEY53="jq53-map-places-v1";
-var CITY_LABEL53={seoul:"🇰🇷 首尔",tokyo:"🇯🇵 日本·东京",kansai:"🇯🇵 日本·大阪·京都"};
+var CITY_LABEL53={seoul:"🇰🇷 首尔",tokyo:"🇯🇵 日本·东京",kansai:"🇯🇵 日本·大阪·京都",jeju:"🇰🇷 济州岛"};
 function mapPlaces53(){var d=lsGet(MAP_KEY53,null);return Array.isArray(d)?d:[]}
 function saveMapPlaces53(list){lsSet(MAP_KEY53,list)}
 function placeholders53(){var d=lsGet("jq6-placeholders",null);return d&&typeof d==="object"?d:{}}
@@ -33746,6 +33788,7 @@ function currentCity53(panel){
  var t=on?on.textContent:"";
  if(t.indexOf("东京")>=0)return "tokyo";
  if(t.indexOf("大阪")>=0||t.indexOf("京都")>=0)return "kansai";
+ if(t.indexOf("济州")>=0)return "jeju";
  return "seoul";
 }
 function openPlaceForm53(city){
@@ -36695,7 +36738,7 @@ else init62();
 })();
 </script>
 
-<!-- 第六十三层：Interpark 航空（买机票，跟随主线剧情；男主可帮买，机票信息进邮件） -->
+<!-- 第六十三层：航旅纵横（买机票，跟随主线剧情；男主可帮买，机票信息进邮件） -->
 <style>
 .jq63-panel{position:fixed;inset:0;width:100vw;height:100dvh;z-index:150;display:none;background:#f4f6fa}
 .jq63-panel.open{display:flex}
@@ -36704,11 +36747,11 @@ else init62();
 .jq63-top{display:flex;align-items:center;gap:10px}
 .jq63-back{width:38px;height:38px;border:0;border-radius:50%;background:#f0f3f9;font-size:22px;cursor:pointer;color:#14213d}
 .jq63-logo{font-size:21px;font-weight:900;letter-spacing:-.02em;color:#14213d}
-.jq63-logo b{color:#ff3b5c}
+.jq63-logo b{color:#40B34E}
 .jq63-logo small{display:block;font-size:11px;font-weight:700;color:#8a94a8;letter-spacing:.14em}
 .jq63-tabs{display:flex;gap:22px;margin-top:14px}
 .jq63-tabs button{border:0;background:none;font:inherit;font-size:15.5px;font-weight:700;color:#8a94a8;padding:8px 2px;cursor:pointer;border-bottom:3px solid transparent}
-.jq63-tabs button.on{color:#14213d;border-bottom-color:#ff3b5c}
+.jq63-tabs button.on{color:#14213d;border-bottom-color:#40B34E}
 .jq63-body{flex:1;min-height:0;overflow-y:auto;padding:14px max(16px,calc((100vw - 640px)/2)) calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .jq63-story{background:linear-gradient(135deg,#14213d,#27406e);color:#fff;border-radius:18px;padding:16px;margin-bottom:14px}
 .jq63-story b{font-size:15.5px}
@@ -36718,31 +36761,31 @@ else init62();
 .jq63-city{flex:1;min-width:0}
 .jq63-city label{font-size:11.5px;font-weight:700;color:#8a94a8;letter-spacing:.08em}
 .jq63-city select{width:100%;border:0;background:none;font:inherit;font-size:18px;font-weight:900;color:#14213d;padding:4px 0;outline:none}
-.jq63-swap{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:1.5px solid #e6eaf2;background:#fff;font-size:17px;cursor:pointer;color:#ff3b5c}
+.jq63-swap{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:1.5px solid #e6eaf2;background:#fff;font-size:17px;cursor:pointer;color:#40B34E}
 .jq63-row{display:flex;gap:10px;margin-top:12px}
 .jq63-row .jq63-field:first-child{flex:1.35}
 .jq63-field{flex:1;min-width:0}
 .jq63-field label{font-size:11.5px;font-weight:700;color:#8a94a8;letter-spacing:.08em;display:block;margin-bottom:5px}
 .jq63-field input,.jq63-field select{width:100%;box-sizing:border-box;border:1.5px solid #e6eaf2;border-radius:12px;padding:11px 12px;font:inherit;font-size:14.5px;color:#14213d;background:#fff;outline:none}
-.jq63-search{width:100%;border:0;border-radius:14px;background:#ff3b5c;color:#fff;font:inherit;font-size:16.5px;font-weight:800;padding:15px;margin-top:16px;cursor:pointer}
+.jq63-search{width:100%;border:0;border-radius:14px;background:#40B34E;color:#fff;font:inherit;font-size:16.5px;font-weight:800;padding:15px;margin-top:16px;cursor:pointer}
 .jq63-search:active{filter:brightness(.94)}
 .jq63-flight{display:block;width:100%;text-align:left;border:0;background:#fff;border-radius:18px;padding:16px;margin-bottom:11px;cursor:pointer;font-family:inherit;color:#14213d;box-shadow:0 2px 10px rgba(20,33,61,.05)}
 .jq63-flight .air{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800}
-.jq63-tag{font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;background:#fff0f3;color:#ff3b5c}
+.jq63-tag{font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;background:#fff0f3;color:#40B34E}
 .jq63-tag.blue{background:#eef3ff;color:#3b6fe0}
 .jq63-times{display:flex;align-items:center;gap:12px;margin-top:12px}
 .jq63-times .t{font-size:23px;font-weight:900}
 .jq63-times .c{font-size:12px;color:#8a94a8;font-weight:700}
 .jq63-line{flex:1;text-align:center;color:#b9c2d4;font-size:11.5px;font-weight:700}
-.jq63-line i{display:block;height:2px;background:linear-gradient(90deg,#dbe2ef,#ff3b5c,#dbe2ef);border-radius:2px;margin:4px 0}
+.jq63-line i{display:block;height:2px;background:linear-gradient(90deg,#dbe2ef,#40B34E,#dbe2ef);border-radius:2px;margin:4px 0}
 .jq63-price{display:flex;align-items:baseline;gap:8px;margin-top:12px;border-top:1px dashed #e6eaf2;padding-top:11px}
-.jq63-price b{font-size:19px;color:#ff3b5c}
+.jq63-price b{font-size:19px;color:#40B34E}
 .jq63-price small{color:#8a94a8;font-weight:700}
 .jq63-price .left{margin-left:auto;font-size:12px;font-weight:800;color:#f08c00}
 .jq63-seats{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:12px}
 .jq63-seat{border:1.5px solid #dbe2ef;background:#fff;border-radius:9px;padding:9px 0;font:inherit;font-size:12px;font-weight:800;color:#3b6fe0;cursor:pointer}
 .jq63-seat.occ{background:#eef1f6;color:#b9c2d4;border-color:#eef1f6;cursor:not-allowed}
-.jq63-seat.on{background:#ff3b5c;border-color:#ff3b5c;color:#fff}
+.jq63-seat.on{background:#40B34E;border-color:#40B34E;color:#fff}
 .jq63-aisle{display:flex;align-items:center;justify-content:center;color:#c3cbdb;font-size:11px}
 .jq63-seg{display:flex;background:#eef1f6;border-radius:13px;padding:4px;gap:4px}
 .jq63-seg button{flex:1;border:0;background:none;font:inherit;font-size:14px;font-weight:800;color:#8a94a8;padding:10px 4px;border-radius:10px;cursor:pointer}
@@ -36754,7 +36797,7 @@ else init62();
 .jq63-h3{font-size:16px;font-weight:900;margin:4px 0 12px}
 </style>
 <script>
-/* ===== 第六十三层：Interpark 航空买机票（跟随主线剧情） ===== */
+/* ===== 第六十三层：航旅纵横买机票（跟随主线剧情） ===== */
 (function(){
 "use strict";
 function B(){return window.__juqing||null}
@@ -36841,7 +36884,7 @@ function open(){
  form.to=storyDest(s);form.from=form.to==="ICN"?"GMP":"ICN";
  if(!panel){
   panel=document.createElement("div");panel.className="jq63-panel";
-  panel.setAttribute("role","dialog");panel.setAttribute("aria-label","Interpark 航空");
+  panel.setAttribute("role","dialog");panel.setAttribute("aria-label","航旅纵横");
   document.body.appendChild(panel);
  }
  view="search";selFlight=null;selSeat="";
@@ -36851,7 +36894,7 @@ function close(){if(panel)panel.classList.remove("open")}
 function head(){
  return '<div class="jq63-head"><div class="jq63-top">'+
   '<button type="button" class="jq63-back" id="jq63-close" aria-label="返回桌面">‹</button>'+
-  '<div class="jq63-logo">Interpark<b> 항공</b><small>AIR · 항공권 예약</small></div></div>'+
+  '<div class="jq63-logo">航旅纵横<small>UMETRIP · 机票预订</small></div></div>'+
   '<div class="jq63-tabs">'+
   '<button type="button" data-jq63-tab="search" class="'+(view!=="orders"?"on":"")+'">항공권 예약 订票</button>'+
   '<button type="button" data-jq63-tab="orders" class="'+(view==="orders"?"on":"")+'">내 예약 我的预订</button>'+
@@ -37045,12 +37088,12 @@ function sendTicketMail(o,pmail,him){
   var now=new Date();
   d.mails.unshift({
    id:"jq63-ticket-"+o.pnr,box:"inbox",cat:"主要",unread:true,ts:Date.now(),
-   from:"Interpark 항공",addr:"air@interpark.example.com",
+   from:"航旅纵横",addr:"air@umetrip.example.com",
    toName:o.passenger,toAddr:pmail||"me@example.com",
    timeLabel:now.getFullYear()+"年"+(now.getMonth()+1)+"月"+now.getDate()+"日 "+
     pad(now.getHours())+":"+pad(now.getMinutes()),
-   color:"#ff3b5c",lang:"ko",
-   subject:"[Interpark 항공] 항공권 예약 완료 "+o.from+" → "+o.to+" ("+o.pnr+")",
+   color:"#40B34E",lang:"ko",
+   subject:"[航旅纵横] 항공권 예약 완료 "+o.from+" → "+o.to+" ("+o.pnr+")",
    body:"항공권 예약이 완료되었습니다.\n\n예약번호: "+o.pnr+
     "\n탑승자: "+o.passenger+"\n항공편: "+o.airline+" "+o.flightId+
     "\n구간: "+cityName(o.from)+"("+o.from+") → "+cityName(o.to)+"("+o.to+")"+
@@ -37058,7 +37101,7 @@ function sendTicketMail(o,pmail,him){
     "\n좌석: "+o.seat+" · "+o.cabin+"\n결제 금액: "+fmtWon(o.price)+
     (him?"\n결제자: "+him.name+" 님이 대신 결제하셨습니다.":"")+
     "\n\n출발 2시간 전까지 공항에 도착해 주세요.",
-   subjectZh:"[Interpark 航空] 机票预订完成 "+cityName(o.from)+" → "+cityName(o.to)+"（"+o.pnr+"）",
+   subjectZh:"[航旅纵横] 机票预订完成 "+cityName(o.from)+" → "+cityName(o.to)+"（"+o.pnr+"）",
    bodyZh:"机票预订完成啦。\n\n预订号："+o.pnr+"\n乘机人："+o.passenger+
     "\n航班："+o.airline+" "+o.flightId+
     "\n航段："+cityName(o.from)+"（"+o.from+"）→ "+cityName(o.to)+"（"+o.to+"）"+
@@ -37077,10 +37120,10 @@ function injectIcon(){
  var grid=section.querySelector("div.grid")||section.querySelector("div");
  if(!grid||grid.querySelector('[data-jq63-icon]'))return;
  var btn=document.createElement("button");
- btn.type="button";btn.className="jq-icon-btn";btn.setAttribute("data-jq63-icon","interpark");
- btn.setAttribute("aria-label","打开Interpark航空");
- btn.innerHTML='<span class="jq-ico" style="background:linear-gradient(145deg,#ff3b5c,#ff7a59);color:#fff;font-size:27px">✈️</span>'+
-  '<span class="jq-lab">Interpark航空</span>';
+ btn.type="button";btn.className="jq-icon-btn";btn.setAttribute("data-jq63-icon","umtrip");
+ btn.setAttribute("aria-label","打开航旅纵横");
+ btn.innerHTML='<span class="jq-ico" style="padding:0;background:#40B34E"><img src="assets/umtrip-icon.png" alt="" style="display:block;width:100%;height:100%;object-fit:cover"></span>'+
+  '<span class="jq-lab">航旅纵横</span>';
  btn.addEventListener("click",function(ev){ev.stopPropagation();open()});
  grid.appendChild(btn);
 }
@@ -37575,7 +37618,7 @@ queue();
 window.__jq64OpenLysn=open;
 })();
 </script>
-<!-- 第六十五层：야놀자 酒店（旅行订房，跟 Interpark 机票凑一套，跟随主线剧情；满屏） -->
+<!-- 第六十五层：爱彼迎 酒店（旅行订房，跟航旅纵横机票凑一套，跟随主线剧情；满屏） -->
 <style>
 .jq65-panel{position:fixed;inset:0;width:100vw;height:100dvh;z-index:153;display:none;background:#fff7f9}
 .jq65-panel.open{display:block}
@@ -37583,13 +37626,13 @@ window.__jq64OpenLysn=open;
 .jq65-head{flex:0 0 auto;background:#fff;padding:50px max(16px,calc((100vw - 640px)/2)) 0;border-bottom:1px solid #f1e7ee}
 .jq65-top{display:flex;align-items:center;gap:9px}
 .jq65-back{width:34px;height:34px;border:0;border-radius:50%;background:#fff0f6;font-size:20px;cursor:pointer;color:#1d1b26;flex:0 0 auto}
-.jq65-logo{font-size:20px;font-weight:900;letter-spacing:-.02em;color:#ff2e63}
+.jq65-logo{font-size:20px;font-weight:900;letter-spacing:-.02em;color:#FC395B}
 .jq65-logo small{display:block;font-size:9px;font-weight:800;color:#c2a7b8;letter-spacing:.24em;margin-top:1px}
 .jq65-tabs{display:flex;gap:20px;margin-top:11px}
 .jq65-tabs button{border:0;background:none;font:inherit;font-size:13.5px;font-weight:800;color:#a79cae;padding:7px 2px;cursor:pointer;border-bottom:3px solid transparent}
-.jq65-tabs button.on{color:#1d1b26;border-bottom-color:#ff2e63}
+.jq65-tabs button.on{color:#1d1b26;border-bottom-color:#FC395B}
 .jq65-body{flex:1;min-height:0;overflow-y:auto;padding:12px max(16px,calc((100vw - 640px)/2)) calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-.jq65-story{background:linear-gradient(120deg,#ff2e63,#ff7a59);color:#fff;border-radius:16px;padding:13px 15px;margin-bottom:12px}
+.jq65-story{background:linear-gradient(120deg,#FC395B,#FF5A5F);color:#fff;border-radius:16px;padding:13px 15px;margin-bottom:12px}
 .jq65-story b{font-size:13.5px}
 .jq65-story p{margin:4px 0 0;font-size:12px;line-height:1.6;color:rgba(255,255,255,.9)}
 .jq65-card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px rgba(29,27,38,.05)}
@@ -37602,8 +37645,8 @@ window.__jq64OpenLysn=open;
 .jq65-field input,.jq65-field select{width:100%;box-sizing:border-box;border:1.5px solid #f1e7ee;border-radius:11px;padding:9px 11px;font:inherit;font-size:13px;color:#1d1b26;background:#fff;outline:none}
 .jq65-types{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
 .jq65-types button{border:1.5px solid #f6d3e0;background:#fff;color:#8a7d92;font:inherit;font-size:12px;font-weight:800;border-radius:99px;padding:6px 12px;cursor:pointer}
-.jq65-types button.on{background:#ff2e63;border-color:#ff2e63;color:#fff}
-.jq65-search{width:100%;border:0;border-radius:13px;background:linear-gradient(120deg,#ff2e63,#ff7a59);color:#fff;font:inherit;font-size:14.5px;font-weight:900;padding:13px;margin-top:14px;cursor:pointer}
+.jq65-types button.on{background:#FC395B;border-color:#FC395B;color:#fff}
+.jq65-search{width:100%;border:0;border-radius:13px;background:linear-gradient(120deg,#FC395B,#FF5A5F);color:#fff;font:inherit;font-size:14.5px;font-weight:900;padding:13px;margin-top:14px;cursor:pointer}
 .jq65-search:active{filter:brightness(.94)}
 .jq65-h3{font-size:14px;font-weight:900;margin:2px 0 10px}
 .jq65-hotel{display:block;width:100%;text-align:left;border:0;background:#fff;border-radius:16px;padding:0;margin-bottom:11px;cursor:pointer;font-family:inherit;color:#1d1b26;box-shadow:0 2px 10px rgba(29,27,38,.05);overflow:hidden}
@@ -37613,17 +37656,17 @@ window.__jq64OpenLysn=open;
 .jq65-hotel .zh{font-size:11.5px;color:#a79cae;font-weight:700;margin-top:1px}
 .jq65-hotel .meta{font-size:12px;color:#6f6478;font-weight:700;margin-top:5px}
 .jq65-hotel .meta .star{color:#ffb400}
-.jq65-tag{font-size:10px;font-weight:800;border-radius:99px;padding:2px 7px;background:#fff0f6;color:#ff2e63;margin-right:4px}
+.jq65-tag{font-size:10px;font-weight:800;border-radius:99px;padding:2px 7px;background:#fff0f6;color:#FC395B;margin-right:4px}
 .jq65-tag.grey{background:#f3f0f5;color:#8a7d92}
 .jq65-price{display:flex;align-items:baseline;gap:7px;margin-top:9px;border-top:1px dashed #f1e7ee;padding-top:9px}
-.jq65-price b{font-size:16.5px;color:#ff2e63}
+.jq65-price b{font-size:16.5px;color:#FC395B}
 .jq65-price small{color:#a79cae;font-weight:700;font-size:11.5px}
 .jq65-price .tot{margin-left:auto;font-size:11.5px;font-weight:800;color:#6f6478}
 .jq65-hero{display:block;width:100%;height:205px;object-fit:cover;border-radius:16px;margin-bottom:12px}
 .jq65-room{display:block;width:100%;text-align:left;border:1.5px solid #f1e7ee;background:#fff;border-radius:13px;padding:11px 13px;margin-bottom:8px;cursor:pointer;font-family:inherit;color:#1d1b26}
-.jq65-room.on{border-color:#ff2e63;background:#fff7fa}
+.jq65-room.on{border-color:#FC395B;background:#fff7fa}
 .jq65-room .rn{font-size:13.5px;font-weight:900;display:flex;align-items:baseline;gap:8px}
-.jq65-room .rn b{margin-left:auto;color:#ff2e63;font-size:14.5px}
+.jq65-room .rn b{margin-left:auto;color:#FC395B;font-size:14.5px}
 .jq65-room .rd{font-size:11.5px;color:#a79cae;font-weight:700;margin-top:3px;line-height:1.55}
 .jq65-seg{display:flex;background:#f3f0f5;border-radius:12px;padding:4px;gap:4px}
 .jq65-seg button{flex:1;border:0;background:none;font:inherit;font-size:12.5px;font-weight:800;color:#a79cae;padding:9px 4px;border-radius:9px;cursor:pointer}
@@ -37633,11 +37676,11 @@ window.__jq64OpenLysn=open;
 .jq65-order .pnr{font-size:10.5px;font-weight:800;color:#a79cae;letter-spacing:.1em}
 .jq65-order .nm{font-size:14px;font-weight:900;margin-top:4px}
 .jq65-order .dt{font-size:12px;color:#6f6478;font-weight:700;line-height:1.7;margin-top:3px}
-.jq65-cancel{border:1.5px solid #f6d3e0;background:#fff;color:#ff2e63;font:inherit;font-size:12px;font-weight:800;border-radius:99px;padding:6px 13px;cursor:pointer;margin-top:9px}
+.jq65-cancel{border:1.5px solid #f6d3e0;background:#fff;color:#FC395B;font:inherit;font-size:12px;font-weight:800;border-radius:99px;padding:6px 13px;cursor:pointer;margin-top:9px}
 .jq65-empty{text-align:center;color:#a79cae;font-size:13px;line-height:1.8;padding:40px 20px}
 </style>
 <script>
-/* ===== 第六十五层：야놀자 订房（跟随主线剧情，和机票凑一套） ===== */
+/* ===== 第六十五层：爱彼迎 订房（跟随主线剧情，和机票凑一套） ===== */
 (function(){
 "use strict";
 function B(){return window.__juqing||null}
@@ -37781,7 +37824,7 @@ function open(){
  }
  if(!panel){
   panel=document.createElement("div");panel.className="jq65-panel";
-  panel.setAttribute("role","dialog");panel.setAttribute("aria-label","야놀자 酒店");
+  panel.setAttribute("role","dialog");panel.setAttribute("aria-label","爱彼迎");
   document.body.appendChild(panel);
  }
  view="home";selHotel=null;selRoom=0;
@@ -37791,7 +37834,7 @@ function close(){if(panel)panel.classList.remove("open")}
 function head(){
  return '<div class="jq65-head"><div class="jq65-top">'+
   '<button type="button" class="jq65-back" id="jq65-close" aria-label="返回桌面">‹</button>'+
-  '<div class="jq65-logo">야놀자<small>YANOLJA · 숙소 예약</small></div></div>'+
+  '<div class="jq65-logo">爱彼迎<small>AIRBNB · 民宿预订</small></div></div>'+
   '<div class="jq65-tabs">'+
   '<button type="button" data-jq65-tab="home" class="'+(view!=="orders"?"on":"")+'">숙소 찾기 找住宿</button>'+
   '<button type="button" data-jq65-tab="orders" class="'+(view==="orders"?"on":"")+'">내 예약 我的预订</button>'+
@@ -38000,12 +38043,12 @@ function sendHotelMail(o,gmail,him){
   var now=new Date();
   d.mails.unshift({
    id:"jq65-hotel-"+o.pnr,box:"inbox",cat:"主要",unread:true,ts:Date.now(),
-   from:"야놀자",addr:"stay@yanolja.example.com",
+   from:"爱彼迎",addr:"stay@airbnb.example.com",
    toName:o.guest,toAddr:gmail||"me@example.com",
    timeLabel:now.getFullYear()+"年"+(now.getMonth()+1)+"月"+now.getDate()+"日 "+
     pad(now.getHours())+":"+pad(now.getMinutes()),
-   color:"#ff2e63",lang:"ko",
-   subject:"[야놀자] 숙소 예약 완료 "+o.hotel+" ("+o.pnr+")",
+   color:"#FC395B",lang:"ko",
+   subject:"[爱彼迎] 숙소 예약 완료 "+o.hotel+" ("+o.pnr+")",
    body:"숙소 예약이 완료되었습니다.\n\n예약번호: "+o.pnr+
     "\n숙소: "+o.hotel+" ("+cityKo(o.city)+" "+o.areaZh+")"+
     "\n객실: "+o.room+
@@ -38013,7 +38056,7 @@ function sendHotelMail(o,gmail,him){
     "\n투숙자: "+o.guest+"\n결제 금액: "+fmtWon(o.total)+
     (him?"\n결제자: "+him.name+" 님이 대신 결제하셨습니다.":"")+
     "\n\n체크인 시 신분증을 지참해 주세요.",
-   subjectZh:"[야놀자] 住宿预订完成 "+o.hotel+"（"+o.pnr+"）",
+   subjectZh:"[爱彼迎] 住宿预订完成 "+o.hotel+"（"+o.pnr+"）",
    bodyZh:"住宿预订完成啦。\n\n预订号："+o.pnr+
     "\n住宿："+o.hotel+"（"+cityName(o.city)+" "+o.areaZh+"）"+
     "\n房型："+o.roomZh+
@@ -38032,10 +38075,10 @@ function injectIcon(){
  var grid=section.querySelector("div.grid")||section.querySelector("div");
  if(!grid||grid.querySelector('[data-jq65-icon]'))return;
  var btn=document.createElement("button");
- btn.type="button";btn.className="jq-icon-btn";btn.setAttribute("data-jq65-icon","yanolja");
- btn.setAttribute("aria-label","打开야놀자酒店");
- btn.innerHTML='<span class="jq-ico" style="background:linear-gradient(145deg,#ff2e63,#ff7a59);color:#fff;font-size:26px;font-weight:900">야</span>'+
-  '<span class="jq-lab">야놀자</span>';
+ btn.type="button";btn.className="jq-icon-btn";btn.setAttribute("data-jq65-icon","airbnb");
+ btn.setAttribute("aria-label","打开爱彼迎");
+ btn.innerHTML='<span class="jq-ico" style="padding:0;background:#FC395B"><img src="assets/airbnb-icon.png" alt="" style="display:block;width:100%;height:100%;object-fit:cover"></span>'+
+  '<span class="jq-lab">爱彼迎</span>';
  btn.addEventListener("click",function(ev){ev.stopPropagation();open()});
  grid.appendChild(btn);
 }
@@ -45447,7 +45490,17 @@ sunoo:{name:"金善禹",aliases:["金善禹","善禹","SUNOO","Sunoo"],ava:"asse
 sunghoon:{name:"朴成训",aliases:["朴成训","成训","SUNGHOON","Sunghoon"],ava:"assets/mainline-sunghoon-1.jpg",pos:"50% 26%"},
 jay:{name:"朴综星",aliases:["朴综星","综星","JAY","Jay"],ava:"assets/mainline-jay-4.jpg",pos:"48% 26%"}
 };
-var CATALOG_RAW=[["scene-practice","scene","","练习室","","练习到深夜，整层楼只剩这一间练习室还亮着灯。镜子里映着空荡荡的木地板，他推门进来——"],["jungwon-21","person","jungwon","他在后台镜子前","50% 18%","练完他先去后台，戴着连帽外套站在镜子前，举着手机检查自己的样子——"],["jungwon-22","person","jungwon","他蹲下去系鞋带","50% 30%","出门前他忽然蹲下去系鞋带，宽大的外套把他整个人都罩住了，只露出一个后脑勺——"],["scene-lobby","scene","","公司大堂","","收拾好东西下楼，公司大堂安安静静的，落地窗外是还没睡的城市——"],["jungwon-14","person","jungwon","他站在阳台上看城市","50% 30%","第二天早上，他站在阳台上看城市醒过来，背影被晨光勾出一圈浅浅的边——"],["jungwon-10","person","jungwon","他靠在窗边看着你","50% 22%","上午在咖啡馆，他穿着粉色开衫靠在窗边，阳光落在他脸上，他托着脸看着你——"],["jungwon-11","person","jungwon","他在海边咖啡馆看手机","62% 34%","下午去了海边咖啡馆，他戴着毛线帽和眼镜，低头看着手机，海就在他身后——"],["jungwon-12","person","jungwon","他对着镜子自拍","50% 26%","路过一面镜子，他戴上连帽，举起手机对着镜子自拍，还把你拉到旁边——"],["jungwon-13","person","jungwon","他在凸面镜前自拍","58% 30%","走在街上，他停在路口的凸面镜前，举着手机拍下镜子里的自己——"],["jungwon-5","person","jungwon","他举着饮料等你","50% 14%","第二天，他早早等在路口，手里举着两杯饮料，看见你就笑起来——"],["jungwon-6","person","jungwon","他在海边看日落","50% 32%","傍晚他带你去了海边，站在崖边看日落，风把他的白衬衫吹得轻轻鼓起来——"],["scene-headband","scene","","乐园发箍店","","天黑以后钻进乐园的发箍店，一整面墙都是毛茸茸的耳朵和蝴蝶结——"],["jungwon-7","person","jungwon","他把冰淇淋递到你面前","50% 20%","他举着刚买的冰淇淋凑近你，灯串在他身后亮成一片——"],["jungwon-8","person","jungwon","他站在旋转木马前","50% 36%","旋转木马前，他牵着一串气球，侧头看着满场的灯，眼睛里也映着光——"],["jungwon-9","person","jungwon","他低头捏小熊","50% 16%","路过圣诞小摊，他低头捏了捏圣诞老人怀里的小熊，笑出声来——"],["scene-photobooth","scene","","人生四格照相馆","","出了乐园，街角的人生四格照相馆还亮着粉色的灯，他停下脚步——"],["makeup","item","","他递过来的口红","","回去的路上他拐进 Olive Young，径直走到口红货架前，拿起你念叨了好久的那一支，递到你面前——"],["jungwon-15","person","jungwon","他在天台夕阳下看着你","50% 28%","傍晚他带你上天台，夕阳正好落在他身后，他靠着栏杆，托着下巴看着你——"],["jungwon-16","person","jungwon","他趴在栏杆上看夕阳","56% 32%","他趴在栏杆上看夕阳，侧脸被金色的光描了一圈，安安静静的——"],["jungwon-23","person","jungwon","他戴着棒球帽走在前面","50% 36%","下楼走在街上，他戴着棒球帽走在前面，金色的头发从帽子后面露出来——"],["jungwon-4","person","jungwon","他走在前面的背影","50% 34%","沿着汉江往回走，他背着包走在前面，影子被路灯拉得老长——"],["jungwon-2","person","jungwon","他低头看着手机笑","50% 34%","他低头看着手机笑出声，口罩拉到下巴，江对岸的灯倒映在水里——"],["jungwon-3","person","jungwon","他回头比耶","50% 24%","走到桥边，他忽然回过身，冲你比了个耶，眼睛弯成月牙——"],["jungwon-1","person","jungwon","他在桥上拍夜景","50% 20%","他趴在桥栏上拍夜景，兜帽被江风吹得鼓起来，桥上的灯一盏接一盏——"],["jungwon-18","person","jungwon","他夜里抱着大树","46% 38%","夜里路过一排大树，他忽然跑过去抱住一棵树，路灯把他的影子拉得老长——"],["jungwon-17","person","jungwon","他在墙上比影子","50% 40%","走过一面白墙，他举起手在墙上比影子，影子变成了一只张牙舞爪的小怪兽——"],["jungwon-24","person","jungwon","他蹲着回头冲你笑","68% 36%","他蹲在墙边，影子落在墙上，他回过头冲你笑，眼睛弯弯的——"],["jungwon-19","person","jungwon","他把手伸回来拉你","50% 34%","草地有点滑，他走在前面，忽然把手伸回来，掌心朝着你——"],["jungwon-20","person","jungwon","他递来一颗爱心糖","38% 30%","快到家时他从口袋里摸出一颗爱心形状的糖，捏在指尖递到你面前——"],["scene-living","scene","","夜晚客厅","","回到家，夜晚的客厅只开着一盏落地灯，窗外是深蓝色的夜——"],["scene-bedroom","scene","","夜晚卧室","","夜深了，卧室里只剩床头一盏小灯，被子软软地堆着——"],["scene-bathroom","scene","","浴室","","你去洗漱，浴室的镜子蒙着一层薄薄的水汽，毛巾叠得整整齐齐——"],["scene-bathtub","scene","","浴缸","","浴缸里水声轻轻的，热气慢慢漫上来，一天的疲惫都化开了——"],["niki-11","person","niki","西村力靠在墙边等你","62% 24%","第二天上午，西村力靠在墙边等你，抱着手臂，听见脚步声才抬起眼睛——"],["niki-13","person","niki","西村力在餐桌边切面包","50% 28%","先去吃早餐，他坐在餐桌边切面包，动作慢悠悠的，还把第一片推到你面前——"],["niki-12","person","niki","西村力坐在公交车上","42% 34%","公交车上人有点多，他坐在你前面，只留给你一个后脑勺和耳边的银色耳圈——"],["niki-15","person","niki","西村力穿着骨架卫衣走在前面","42% 34%","下车走进商场，他穿着骨架图案的卫衣走在前面，背影在人群里特别好认——"],["niki-5","person","niki","西村力在店里挑足球","58% 30%","路过运动用品店，他停在足球货架前，拿起一个球掂了掂，眼睛都亮了——"],["niki-19","person","niki","西村力站在模型货架前","58% 34%","又拐进模型店，他站在货架前看得入神，黑色羽绒服的背影一动不动——"],["niki-1","person","niki","西村力在草地上逗小狗","50% 42%","下午去了宠物咖啡馆，他站在草地上，捏着小黄鸭玩具逗脚边的小狗，笑得肩膀都在抖——"],["niki-4","person","niki","西村力弯腰逗小奶猫","50% 42%","屋里还有一只小奶猫，他弯下腰，伸手轻轻逗它，声音都放轻了——"],["niki-2","person","niki","西村力抱着小猫","50% 36%","他把小猫抱到膝盖上，低头看着它，小猫睁着圆眼睛，也一眨不眨地看着你——"],["niki-17","person","niki","西村力抱着小白狗的背影","50% 30%","离开前他抱起一只小白狗往外走，只留给你一个背影，小狗乖乖趴在他肩上——"],["niki-3","person","niki","西村力低头写字","46% 38%","休息时他趴在桌边写字，银色的头发垂下来，写完还用手把纸挡住——"],["niki-14","person","niki","西村力坐在沙发上看相机","50% 26%","他坐在沙发上低头摆弄相机，黑色的连帽外套把他整个人都罩住了——"],["niki-9","person","niki","西村力举起相机","54% 30%","他忽然举起相机对准你，相机带被他咬在嘴边，眼睛直直地看着镜头——"],["niki-6","person","niki","西村力在烤肉店伸手夹菜","50% 34%","晚上吃烤肉，他坐在对面伸手夹菜，侧脸被炉火映得暖暖的——"],["niki-23","person","niki","西村力夹起烤肉递给你","42% 42%","他夹起一块刚烤好的肉，举到你面前晃了晃，眼睛里带着一点得意——"],["niki-7","person","niki","西村力坐在仓库的绿色椅子上","54% 38%","吃完路过一间旧仓库，他坐在绿色椅子上发呆，旁边停着一辆大卡车，夕阳从窗户斜进来——"],["niki-18","person","niki","西村力在镜子前整理头发","50% 30%","他站在镜子前整理头发，镜子里映出他比耶的样子，忽然又冲你招手——"],["niki-20","person","niki","西村力在电玩城玩桌上冰球","50% 46%","钻进电玩城，他站在桌上冰球台对面，戴着口罩，眼睛却笑弯了——"],["niki-21","person","niki","西村力在投篮机前的背影","42% 36%","他又站到投篮机前，只留给你一个背影，霓虹灯在他身边闪个不停——"],["niki-24","person","niki","西村力站在保龄球道前","50% 38%","最后一局保龄球，他站在球道前把手插进头发里，背影看起来有点不服气——"],["niki-8","person","niki","西村力夜里走在桥边","46% 42%","夜里沿着桥边往回走，他穿着黑外套走在前面，路灯的光落在他肩上——"],["niki-22","person","niki","西村力拿着冰淇淋站在路边","52% 46%","路边小店还没关，他买了一杯冰淇淋，低头看着，侧脸被夜色描得很柔和——"],["niki-16","person","niki","西村力提着便利店袋子","50% 40%","快到家时他拐进便利店，提着一大袋东西出来，低着头，帽檐遮住了眼睛——"],["niki-10","person","niki","西村力低头坐在床边","50% 34%","回到屋里，他坐在床边低着头，白T恤被暖黄的灯光照着，声音也慢下来——"],["jake-14","person","jake","沈载伦裹在被子里赖床","56% 30%","第三天早上，你去叫沈载伦起床，他整个人裹在白被子里，只露出一张脸，眼睛还没睁开——"],["jake-1","person","jake","沈载伦坐在后台等你","42% 24%","到了后台，他穿着牛仔外套坐在椅子上等你，听见门响，侧过头看过来——"],["jake-23","person","jake","沈载伦坐在地上看手机","50% 36%","等人的时候他干脆坐在地上，靠着行李箱低头看手机，白衬衫的背影安安静静的——"],["jake-2","person","jake","化妆师给沈载伦弄头发","50% 30%","化妆师过来给他弄头发，他侧着脸乖乖坐着，嘴角还带着一点笑——"],["jake-12","person","jake","沈载伦躺在练习室地板上","50% 50%","练完最后一遍，他直接躺在练习室的木地板上，蜷成一团，帽子都掉在一边——"],["jake-18","person","jake","沈载伦捂着脸笑","48% 30%","休息室里你讲了个冷笑话，他穿着灰卫衣仰起头，捂着脸笑得停不下来——"],["jake-9","person","jake","沈载伦在咖啡馆喝咖啡","62% 36%","上午在街边咖啡馆，他戴着墨镜低头看着咖啡，阳光落在他头发上——"],["jake-5","person","jake","沈载伦在秋天街边伸懒腰","54% 34%","走在秋天的街边，他穿着黑卫衣站在树下，双手举过头顶伸了个懒腰——"],["jake-4","person","jake","沈载伦凑近镜头笑","50% 42%","他忽然凑近镜头，戴着帽子和口罩，眼睛弯弯地笑起来，整张脸占满了画面——"],["jake-15","person","jake","沈载伦蹲下喂小白猫","46% 42%","路过一家漫画咖啡馆，店里有只小白猫，他蹲下来，捏着小零食一点点喂它——"],["jake-13","person","jake","沈载伦在便利店抱着零食","56% 36%","钻进便利店，他抱着几盒零食站在货架前，红帽子反戴着，回头看你——"],["jake-20","person","jake","沈载伦在日料店喝茶","52% 34%","午饭吃日料，他坐在吧台边，捧着小茶杯低头喝茶，只留给你一个侧脸——"],["jake-8","person","jake","沈载伦坐在餐厅对面看着你","44% 44%","晚饭在餐厅，他坐在桌子对面，隔着一桌子的杯子，抬起眼睛直直地看着你——"],["jake-16","person","jake","沈载伦在灯串下听你说话","38% 36%","饭后在夜里的小店坐坐，头顶的灯串一盏盏亮着，他侧过头，认真听你说话——"],["jake-21","person","jake","沈载伦在蓝光下比心","50% 34%","路过电玩城，蓝色的光落在他身上，他举起双手，对着你比了个心——"],["jake-3","person","jake","沈载伦在泳池里回头","42% 62%","回酒店前他去泳池游了一圈，水没到肩膀，他回过头，湿漉漉地冲你笑——"],["jake-11","person","jake","沈载伦递来冰咖啡","42% 46%","深夜场电影，他坐在你旁边，把一大杯冰咖啡递到你面前，杯壁上全是水珠——"],["jake-10","person","jake","沈载伦摊开手等你牵","58% 62%","电影开场，灯暗下来，他把手摊开放在扶手上，掌心朝着你，一动不动地等着——"],["jake-7","person","jake","沈载伦在扶梯上回头","68% 36%","散场乘扶梯下去，他戴着连帽走在前面，忽然回过头，眼睛在帽檐下看着你——"],["jake-17","person","jake","沈载伦在酒店走廊回头","46% 30%","回到酒店走廊，他靠在墙边等你开门，连帽还没摘，回头冲你挑了挑眉——"],["jake-6","person","jake","沈载伦夜里走在街头","46% 34%","你说想再去楼下走走，他陪你走在夜里的街头，黑外套的帽子被风吹得轻轻晃——"],["jake-22","person","jake","沈载伦靠在你肩上睡着","44% 34%","回去的车上，他靠在你肩上睡着了，口罩还没摘，呼吸轻轻的，你举起手比了个耶——"],["jake-19","person","jake","沈载伦抱着小狗贴贴","48% 36%","到家他抱着小狗躺下，闭着眼睛把脸贴在小狗脸边，小狗睁着圆眼睛看着镜头——"],["sunoo-12","person","sunoo","金善禹站在阳台上看城市","50% 34%","第四天早上，金善禹站在阳台上看城市醒过来，金色的头发被晨光照得亮亮的，只留给你一个背影——"],["sunoo-1","person","sunoo","金善禹坐在窗边等你","62% 42%","你收拾的时候，他坐在窗边抱着膝盖等你，条纹毛衣的袖子长长的，下巴搁在手臂上看着你——"],["sunoo-2","person","sunoo","金善禹坐在书桌前写东西","50% 36%","出发前他坐在书桌前写东西，阳光从窗户斜进来，他托着头，写一会儿就停下来想一会儿——"],["sunoo-3","person","sunoo","金善禹靠着冰箱闭眼休息","62% 30%","去厨房拿喝的，他靠在贴满冰箱贴的冰箱边，闭着眼睛休息，灰色连帽外套松松垮垮的——"],["sunoo-4","person","sunoo","金善禹举起手机拍天空","56% 30%","到了拍摄现场附近，他粉色的头发在阳光下特别显眼，站在卡车边举起手机拍天空——"],["sunoo-10","person","sunoo","金善禹站在郊外公路边","50% 36%","郊外的公路边，他穿着白T恤站在路边，手插在口袋里，远处的大风车慢慢转着——"],["sunoo-11","person","sunoo","金善禹在服装店里挑衣服","56% 32%","回城里逛街，他戴着黑色连帽在服装店里挑衣服，低着头翻来翻去，只露出一点侧脸——"],["sunoo-5","person","sunoo","金善禹站在咖啡馆柜台前","56% 36%","路过咖啡馆，他站在柜台前等咖啡，旁边是一大架棒棒糖，他顺手拿了一支递给你——"],["sunoo-15","person","sunoo","金善禹在面包店挑可颂","36% 40%","钻进面包店，他戴着黄色毛线帽站在可颂柜台前，仰着头看菜单，认真的样子有点可爱——"],["sunoo-16","person","sunoo","金善禹推着购物车","50% 30%","又去超市买东西，他推着购物车跟在你后面，低头看着车里的东西，嘴里还念念有词——"],["sunoo-13","person","sunoo","金善禹系着围裙做蛋糕","50% 36%","下午去上烘焙课，他系着围裙低头挤奶油，认真的连呼吸都放轻了，蛋糕在他手里一点点成型——"],["sunoo-6","person","sunoo","金善禹在面馆吃面","50% 38%","晚饭去吃面，他坐在你对面，挑起一筷子面吹了吹，眼睛还盯着碗里——"],["sunoo-8","person","sunoo","金善禹戴着红帽子吃意面","50% 34%","夜里饿了又点了意面，他戴着红色棒球帽低着头，拿着筷子对着面发呆，帽檐把脸都遮住了——"],["sunoo-9","person","sunoo","金善禹夜里抬头看塔","62% 62%","吃完去散步，夜里红色的塔亮着灯，他站在树下仰着头看，侧脸被灯光描得很柔和——"],["sunoo-7","person","sunoo","金善禹靠在江边栏杆上看夜景","50% 52%","沿着江边往回走，他靠在栏杆上看对岸的灯，只剩一个安安静静的剪影——"],["sunoo-14","person","sunoo","金善禹在沙发上睡着","54% 40%","回到家，他在沙发上盖着小毯子睡着了，落日灯在墙上晕出一圈彩虹，你轻轻给他掖了掖毯子——"],["sunghoon-10","person","sunghoon","朴成训坐在镜子前自拍","50% 24%","第五天早上，朴成训坐在镜子前等你，灰色衬衫松松的，他举着手机对着镜子，垂着眼睛不知道在想什么——"],["sunghoon-4","person","sunghoon","朴成训在咖啡馆低头看手机","68% 42%","上午在咖啡馆，他坐在靠窗的位置低头看手机，桌上的马蹄莲开得正好，阳光落在他肩上——"],["sunghoon-6","person","sunghoon","朴成训在美术馆举起手机","54% 38%","他带你去了美术馆，站在白墙前举起手机拍照，黑色的开衫和墙上的画一样安安静静的——"],["sunghoon-19","person","sunghoon","朴成训抬手挡住半张脸","50% 24%","从美术馆出来，他换了件牛仔外套靠在墙边，你举起手机，他抬手挡住半张脸，只露出一双眼睛看着你——"],["sunghoon-14","person","sunghoon","朴成训穿着黄外套开车","45% 28%","下午他开车带你去乐园，穿着黄色的外套握着方向盘，侧脸安安静静的，夕阳从车窗外慢慢退过去——"],["sunghoon-5","person","sunghoon","朴成训戴着猫耳发箍站在乐园里","50% 22%","下午钻进乐园，他穿着制服站在礼品店门口，头上还戴着猫耳发箍，一本正经地看着你——"],["sunghoon-15","person","sunghoon","朴成训站在红色城堡前","62% 28%","天黑以后，乐园里的城堡亮起红色的灯，他穿着制服站在栏杆边，侧过头看着城堡，领带被夜风吹得轻轻晃——"],["sunghoon-16","person","sunghoon","朴成训在抓娃娃机前","42% 30%","出园前他停在抓娃娃机前，橙色的连帽搭在肩上，低着头认真操作摇杆，眼睛一眨不眨地盯着爪子——"],["sunghoon-8","person","sunghoon","朴成训拿着冰淇淋","42% 28%","后台休息区，他站在冰箱前低头看着手里的冰淇淋，白T恤松松垮垮的，头发垂下来遮住眼睛——"],["sunghoon-12","person","sunghoon","朴成训站在泳池里回头","48% 38%","回住处前他去泳池游了一圈，夜里的水是深深的蓝绿色，他站在水里回过头，白T恤湿漉漉地贴在身上——"],["sunghoon-2","person","sunghoon","朴成训站在厨房里等锅开","34% 34%","晚上回住处，他戴着连帽和眼镜站在厨房里，叉着腰盯着灶上的锅，像在跟锅较劲——"],["sunghoon-17","person","sunghoon","朴成训低头吃一口饭","60% 30%","饭菜上桌，他先低头吃了一口饭，筷子停在嘴边，眼睛还盯着桌上的菜，像在认真品味道——"],["sunghoon-1","person","sunghoon","朴成训把筷子递到你面前","50% 26%","他夹起一筷子直接递到你面前，湿漉漉的刘海垂在额前，眼睛直直地看着你——"],["sunghoon-7","person","sunghoon","朴成训隔着冰饮靠在桌边","50% 40%","吃到一半，他隔着桌上的冰饮靠过来，整个人懒懒地趴在桌边，声音也慢下来——"],["sunghoon-18","person","sunghoon","朴成训穿着黑西装坐在窗边","56% 30%","吃完他换了身黑西装，坐在高层的窗边看夜景，手指抵在唇边，不知道在想什么，窗外的灯一盏接一盏——"],["sunghoon-3","person","sunghoon","朴成训站在圣诞树前回头","42% 48%","夜里路过大堂，一棵圣诞树亮得像一整片星星，他站在树前回过头，只留给你一个侧脸——"],["sunghoon-11","person","sunghoon","朴成训夜里靠在桥边栏杆上","58% 40%","回去的路上经过河边的桥，他靠在栏杆上低着头，河对岸的钟楼和一整片夜景倒映在水里，风把他的头发吹得有点乱——"],["sunghoon-13","person","sunghoon","朴成训戴着眼镜侧过头说话","58% 30%","沿着夜路往回走，他戴着眼镜走在你旁边，侧过头小声跟你说话，路灯的光落在他脸上——"],["sunghoon-20","person","sunghoon","朴成训在车里看着后视镜","68% 36%","上了车，车里暗暗的，他坐在驾驶座上看着后视镜，只留给你一个侧脸，镜子里映着一点光——"],["sunghoon-9","person","sunghoon","朴成训在车里看窗外的大教堂","68% 42%","车开起来，他靠在座椅里看着窗外的大教堂，侧脸安安静静的，城市的灯从他眼前慢慢退过去——"],["jay-10","person","jay","朴综星坐在床边低头","42% 42%","第六天早上，你去叫朴综星起床，他坐在床边低着头，刘海垂下来遮住眼睛，耳钉在晨光里闪了一下——"],["jay-6","person","jay","朴综星蹲在吉他盒边","52% 36%","出发前他蹲在练习室的地板上，黑大衣把整个人都罩住了，低头看着打开的吉他盒，不知道在想什么——"],["jay-9","person","jay","朴综星在溪边举起相机","52% 34%","他带你去了溪边，举起相机对着水面拍照，只留给你一个侧脸，耳环轻轻晃着，溪水在石头间慢慢流——"],["jay-15","person","jay","朴综星坐在公园长椅上","62% 38%","走累了在公园长椅上坐坐，他戴着眼镜侧过头看着远处，胳膊搭在椅背上，风把树叶吹得轻轻响——"],["jay-17","person","jay","朴综星在高处举着相机看城市","46% 42%","他又带你上了高处，站在玻璃栏杆边举着相机看整座城市，一只手还抓着自己的头发，只留给你一个背影——"],["jay-12","person","jay","朴综星坐在场馆看台上","50% 52%","下午去场馆踩点，他坐在看台的绿色椅子上，背对着你竖起大拇指，空荡荡的舞台在远处亮着灯——"],["jay-14","person","jay","朴综星走向空荡荡的舞台","48% 50%","他走下看台，穿着蓝外套慢慢走向空荡荡的舞台，穹顶高得像一片天，脚步声在场馆里轻轻回响——"],["jay-11","person","jay","朴综星靠在墙边等你","30% 52%","后台的走廊里，他戴着口罩靠在墙边等你，金色的头发被墙上的灯照得亮亮的，只露出安安静静的侧脸——"],["jay-4","person","jay","朴综星拿着三明治","48% 30%","傍晚钻进夜市，他拿着锡纸包的三明治低头看着，灯牌的光落在他脸上，整个人安安静静的——"],["jay-1","person","jay","朴综星低头倒茶","62% 42%","又拐进一家茶馆，他穿着灰毛衣低头倒茶，茶壶里的水细细地流进小壶里，桌上的抹茶还冒着一点热气——"],["jay-13","person","jay","朴综星在市场里挑牛肉","58% 36%","回住处前先去市场买菜，他站在牛肉柜台前低头挑得认真，侧脸被柜台的灯映得暖暖的——"],["jay-8","person","jay","朴综星在厨房里切土豆","56% 34%","晚上回住处做饭，他穿着格子衬衫站在窗边切土豆，阳光从窗户斜进来，落在他低着的侧脸上——"],["jay-5","person","jay","朴综星系着围裙准备牛排","54% 38%","他系上条纹围裙，戴着手套低头准备牛排，桌上还架着小相机，像在认真拍一支料理视频——"],["jay-3","person","jay","朴综星举起刚烤好的肉串","46% 34%","牛排烤好，他举起一大串刚烤好的肉凑到你面前，热气直往上冒，眼睛从肉串后面看着你——"],["jay-19","person","jay","朴综星在餐厅里看菜单","54% 42%","又去餐厅坐坐，他穿着绿白条纹衫低头看菜单，刘海垂下来遮住眼睛，手指在菜单上慢慢划——"],["jay-7","person","jay","朴综星在餐厅里接电话","54% 42%","他金色的头发在暖光下特别显眼，坐在桌边接电话，坐在桌边接电话，侧过头小声说着什么——"],["jay-18","person","jay","朴综星夜里走在前面","42% 42%","沿着夜路往回走，他穿着绿白条纹衫走在前面，只留给你一个背影，街边的灯一盏接一盏亮着——"],["jay-16","person","jay","朴综星穿着浴袍在窗边喝红酒","68% 56%","回到住处，他换上浴袍坐在窗边，举着红酒杯慢慢喝，窗外是夜里亮着灯的建筑，安安静静的——"],["jay-2","person","jay","朴综星躺在沙发上休息","62% 46%","最后他整个人躺在沙发上，把针织帽拉下来遮住眼睛，只露出嘴巴，声音闷闷的——"]];
+var CATALOG_RAW=[["scene-practice","scene","","练习室","","练习到深夜，整层楼只剩这一间练习室还亮着灯。镜子里映着空荡荡的木地板，他推门进来——"],["jungwon-21","person","jungwon","他在后台镜子前","50% 18%","练完他先去后台，戴着连帽外套站在镜子前，举着手机检查自己的样子——"],["jungwon-22","person","jungwon","他蹲下去系鞋带","50% 30%","出门前他忽然蹲下去系鞋带，宽大的外套把他整个人都罩住了，只露出一个后脑勺——"],["scene-lobby","scene","","公司大堂","","收拾好东西下楼，公司大堂安安静静的，落地窗外是还没睡的城市——"],["jungwon-14","person","jungwon","他站在阳台上看城市","50% 30%","第二天早上，他站在阳台上看城市醒过来，背影被晨光勾出一圈浅浅的边——"],["jungwon-10","person","jungwon","他靠在窗边看着你","50% 22%","上午在咖啡馆，他穿着粉色开衫靠在窗边，阳光落在他脸上，他托着脸看着你——"],["jungwon-11","person","jungwon","他在海边咖啡馆看手机","62% 34%","下午去了海边咖啡馆，他戴着毛线帽和眼镜，低头看着手机，海就在他身后——"],["jungwon-12","person","jungwon","他对着镜子自拍","50% 26%","路过一面镜子，他戴上连帽，举起手机对着镜子自拍，还把你拉到旁边——"],["jungwon-13","person","jungwon","他在凸面镜前自拍","58% 30%","走在街上，他停在路口的凸面镜前，举着手机拍下镜子里的自己——"],["jungwon-5","person","jungwon","他举着饮料等你","50% 14%","第二天，他早早等在路口，手里举着两杯饮料，看见你就笑起来——"],["jungwon-6","person","jungwon","他在海边看日落","50% 32%","傍晚他带你去了海边，站在崖边看日落，风把他的白衬衫吹得轻轻鼓起来——"],["scene-headband","scene","","乐园发箍店","","天黑以后钻进乐园的发箍店，一整面墙都是毛茸茸的耳朵和蝴蝶结——"],["jungwon-7","person","jungwon","他把冰淇淋递到你面前","50% 20%","他举着刚买的冰淇淋凑近你，灯串在他身后亮成一片——"],["jungwon-8","person","jungwon","他站在旋转木马前","50% 36%","旋转木马前，他牵着一串气球，侧头看着满场的灯，眼睛里也映着光——"],["jungwon-9","person","jungwon","他低头捏小熊","50% 16%","路过圣诞小摊，他低头捏了捏圣诞老人怀里的小熊，笑出声来——"],["scene-photobooth","scene","","人生四格照相馆","","出了乐园，街角的人生四格照相馆还亮着粉色的灯，他停下脚步——"],["makeup","item","","他递过来的口红","","回去的路上他拐进 Olive Young，径直走到口红货架前，拿起你念叨了好久的那一支，递到你面前——"],["jungwon-15","person","jungwon","他在天台夕阳下看着你","50% 28%","傍晚他带你上天台，夕阳正好落在他身后，他靠着栏杆，托着下巴看着你——"],["jungwon-16","person","jungwon","他趴在栏杆上看夕阳","56% 32%","他趴在栏杆上看夕阳，侧脸被金色的光描了一圈，安安静静的——"],["jungwon-23","person","jungwon","他戴着棒球帽走在前面","50% 36%","下楼走在街上，他戴着棒球帽走在前面，金色的头发从帽子后面露出来——"],["jungwon-4","person","jungwon","他走在前面的背影","50% 34%","沿着汉江往回走，他背着包走在前面，影子被路灯拉得老长——"],["jungwon-2","person","jungwon","他低头看着手机笑","50% 34%","他低头看着手机笑出声，口罩拉到下巴，江对岸的灯倒映在水里——"],["jungwon-3","person","jungwon","他回头比耶","50% 24%","走到桥边，他忽然回过身，冲你比了个耶，眼睛弯成月牙——"],["jungwon-1","person","jungwon","他在桥上拍夜景","50% 20%","他趴在桥栏上拍夜景，兜帽被江风吹得鼓起来，桥上的灯一盏接一盏——"],["jungwon-18","person","jungwon","他夜里抱着大树","46% 38%","夜里路过一排大树，他忽然跑过去抱住一棵树，路灯把他的影子拉得老长——"],["jungwon-17","person","jungwon","他在墙上比影子","50% 40%","走过一面白墙，他举起手在墙上比影子，影子变成了一只张牙舞爪的小怪兽——"],["jungwon-24","person","jungwon","他蹲着回头冲你笑","68% 36%","他蹲在墙边，影子落在墙上，他回过头冲你笑，眼睛弯弯的——"],["jungwon-19","person","jungwon","他把手伸回来拉你","50% 34%","草地有点滑，他走在前面，忽然把手伸回来，掌心朝着你——"],["jungwon-20","person","jungwon","他递来一颗爱心糖","38% 30%","快到家时他从口袋里摸出一颗爱心形状的糖，捏在指尖递到你面前——"],["scene-living","scene","","夜晚客厅","","回到家，夜晚的客厅只开着一盏落地灯，窗外是深蓝色的夜——"],["scene-bedroom","scene","","夜晚卧室","","夜深了，卧室里只剩床头一盏小灯，被子软软地堆着——"],["scene-bathroom","scene","","浴室","","你去洗漱，浴室的镜子蒙着一层薄薄的水汽，毛巾叠得整整齐齐——"],["scene-bathtub","scene","","浴缸","","浴缸里水声轻轻的，热气慢慢漫上来，一天的疲惫都化开了——"],["niki-11","person","niki","西村力靠在墙边等你","62% 24%","第二天上午，西村力靠在墙边等你，抱着手臂，听见脚步声才抬起眼睛——"],["niki-13","person","niki","西村力在餐桌边切面包","50% 28%","先去吃早餐，他坐在餐桌边切面包，动作慢悠悠的，还把第一片推到你面前——"],["niki-12","person","niki","西村力坐在公交车上","42% 34%","公交车上人有点多，他坐在你前面，只留给你一个后脑勺和耳边的银色耳圈——"],["niki-15","person","niki","西村力穿着骨架卫衣走在前面","42% 34%","下车走进商场，他穿着骨架图案的卫衣走在前面，背影在人群里特别好认——"],["niki-5","person","niki","西村力在店里挑足球","58% 30%","路过运动用品店，他停在足球货架前，拿起一个球掂了掂，眼睛都亮了——"],["niki-19","person","niki","西村力站在模型货架前","58% 34%","又拐进模型店，他站在货架前看得入神，黑色羽绒服的背影一动不动——"],["niki-1","person","niki","西村力在草地上逗小狗","50% 42%","下午去了宠物咖啡馆，他站在草地上，捏着小黄鸭玩具逗脚边的小狗，笑得肩膀都在抖——"],["niki-4","person","niki","西村力弯腰逗小奶猫","50% 42%","屋里还有一只小奶猫，他弯下腰，伸手轻轻逗它，声音都放轻了——"],["niki-2","person","niki","西村力抱着小猫","50% 36%","他把小猫抱到膝盖上，低头看着它，小猫睁着圆眼睛，也一眨不眨地看着你——"],["niki-17","person","niki","西村力抱着小白狗的背影","50% 30%","离开前他抱起一只小白狗往外走，只留给你一个背影，小狗乖乖趴在他肩上——"],["niki-3","person","niki","西村力低头写字","46% 38%","休息时他趴在桌边写字，银色的头发垂下来，写完还用手把纸挡住——"],["niki-14","person","niki","西村力坐在沙发上看相机","50% 26%","他坐在沙发上低头摆弄相机，黑色的连帽外套把他整个人都罩住了——"],["niki-9","person","niki","西村力举起相机","54% 30%","他忽然举起相机对准你，相机带被他咬在嘴边，眼睛直直地看着镜头——"],["niki-6","person","niki","西村力在烤肉店伸手夹菜","50% 34%","晚上吃烤肉，他坐在对面伸手夹菜，侧脸被炉火映得暖暖的——"],["niki-23","person","niki","西村力夹起烤肉递给你","42% 42%","他夹起一块刚烤好的肉，举到你面前晃了晃，眼睛里带着一点得意——"],["niki-7","person","niki","西村力坐在仓库的绿色椅子上","54% 38%","吃完路过一间旧仓库，他坐在绿色椅子上发呆，旁边停着一辆大卡车，夕阳从窗户斜进来——"],["niki-18","person","niki","西村力在镜子前整理头发","50% 30%","他站在镜子前整理头发，镜子里映出他比耶的样子，忽然又冲你招手——"],["niki-20","person","niki","西村力在电玩城玩桌上冰球","50% 46%","钻进电玩城，他站在桌上冰球台对面，戴着口罩，眼睛却笑弯了——"],["niki-21","person","niki","西村力在投篮机前的背影","42% 36%","他又站到投篮机前，只留给你一个背影，霓虹灯在他身边闪个不停——"],["niki-24","person","niki","西村力站在保龄球道前","50% 38%","最后一局保龄球，他站在球道前把手插进头发里，背影看起来有点不服气——"],["niki-8","person","niki","西村力夜里走在桥边","46% 42%","夜里沿着桥边往回走，他穿着黑外套走在前面，路灯的光落在他肩上——"],["niki-22","person","niki","西村力拿着冰淇淋站在路边","52% 46%","路边小店还没关，他买了一杯冰淇淋，低头看着，侧脸被夜色描得很柔和——"],["niki-16","person","niki","西村力提着便利店袋子","50% 40%","快到家时他拐进便利店，提着一大袋东西出来，低着头，帽檐遮住了眼睛——"],["niki-10","person","niki","西村力低头坐在床边","50% 34%","回到屋里，他坐在床边低着头，白T恤被暖黄的灯光照着，声音也慢下来——"],["jake-14","person","jake","沈载伦裹在被子里赖床","56% 30%","第三天早上，你去叫沈载伦起床，他整个人裹在白被子里，只露出一张脸，眼睛还没睁开——"],["jake-1","person","jake","沈载伦坐在后台等你","42% 24%","到了后台，他穿着牛仔外套坐在椅子上等你，听见门响，侧过头看过来——"],["jake-23","person","jake","沈载伦坐在地上看手机","50% 36%","等人的时候他干脆坐在地上，靠着行李箱低头看手机，白衬衫的背影安安静静的——"],["jake-2","person","jake","化妆师给沈载伦弄头发","50% 30%","化妆师过来给他弄头发，他侧着脸乖乖坐着，嘴角还带着一点笑——"],["jake-12","person","jake","沈载伦躺在练习室地板上","50% 50%","练完最后一遍，他直接躺在练习室的木地板上，蜷成一团，帽子都掉在一边——"],["jake-18","person","jake","沈载伦捂着脸笑","48% 30%","休息室里你讲了个冷笑话，他穿着灰卫衣仰起头，捂着脸笑得停不下来——"],["jake-9","person","jake","沈载伦在咖啡馆喝咖啡","62% 36%","上午在街边咖啡馆，他戴着墨镜低头看着咖啡，阳光落在他头发上——"],["jake-5","person","jake","沈载伦在秋天街边伸懒腰","54% 34%","走在秋天的街边，他穿着黑卫衣站在树下，双手举过头顶伸了个懒腰——"],["jake-4","person","jake","沈载伦凑近镜头笑","50% 42%","他忽然凑近镜头，戴着帽子和口罩，眼睛弯弯地笑起来，整张脸占满了画面——"],["jake-15","person","jake","沈载伦蹲下喂小白猫","46% 42%","路过一家漫画咖啡馆，店里有只小白猫，他蹲下来，捏着小零食一点点喂它——"],["jake-13","person","jake","沈载伦在便利店抱着零食","56% 36%","钻进便利店，他抱着几盒零食站在货架前，红帽子反戴着，回头看你——"],["jake-20","person","jake","沈载伦在日料店喝茶","52% 34%","午饭吃日料，他坐在吧台边，捧着小茶杯低头喝茶，只留给你一个侧脸——"],["jake-8","person","jake","沈载伦坐在餐厅对面看着你","44% 44%","晚饭在餐厅，他坐在桌子对面，隔着一桌子的杯子，抬起眼睛直直地看着你——"],["jake-16","person","jake","沈载伦在灯串下听你说话","38% 36%","饭后在夜里的小店坐坐，头顶的灯串一盏盏亮着，他侧过头，认真听你说话——"],["jake-21","person","jake","沈载伦在蓝光下比心","50% 34%","路过电玩城，蓝色的光落在他身上，他举起双手，对着你比了个心——"],["jake-3","person","jake","沈载伦在泳池里回头","42% 62%","回酒店前他去泳池游了一圈，水没到肩膀，他回过头，湿漉漉地冲你笑——"],["jake-11","person","jake","沈载伦递来冰咖啡","42% 46%","深夜场电影，他坐在你旁边，把一大杯冰咖啡递到你面前，杯壁上全是水珠——"],["jake-10","person","jake","沈载伦摊开手等你牵","58% 62%","电影开场，灯暗下来，他把手摊开放在扶手上，掌心朝着你，一动不动地等着——"],["jake-7","person","jake","沈载伦在扶梯上回头","68% 36%","散场乘扶梯下去，他戴着连帽走在前面，忽然回过头，眼睛在帽檐下看着你——"],["jake-17","person","jake","沈载伦在酒店走廊回头","46% 30%","回到酒店走廊，他靠在墙边等你开门，连帽还没摘，回头冲你挑了挑眉——"],["jake-6","person","jake","沈载伦夜里走在街头","46% 34%","你说想再去楼下走走，他陪你走在夜里的街头，黑外套的帽子被风吹得轻轻晃——"],["jake-22","person","jake","沈载伦靠在你肩上睡着","44% 34%","回去的车上，他靠在你肩上睡着了，口罩还没摘，呼吸轻轻的，你举起手比了个耶——"],["jake-19","person","jake","沈载伦抱着小狗贴贴","48% 36%","到家他抱着小狗躺下，闭着眼睛把脸贴在小狗脸边，小狗睁着圆眼睛看着镜头——"],["sunoo-12","person","sunoo","金善禹站在阳台上看城市","50% 34%","第四天早上，金善禹站在阳台上看城市醒过来，金色的头发被晨光照得亮亮的，只留给你一个背影——"],["sunoo-1","person","sunoo","金善禹坐在窗边等你","62% 42%","你收拾的时候，他坐在窗边抱着膝盖等你，条纹毛衣的袖子长长的，下巴搁在手臂上看着你——"],["sunoo-2","person","sunoo","金善禹坐在书桌前写东西","50% 36%","出发前他坐在书桌前写东西，阳光从窗户斜进来，他托着头，写一会儿就停下来想一会儿——"],["sunoo-3","person","sunoo","金善禹靠着冰箱闭眼休息","62% 30%","去厨房拿喝的，他靠在贴满冰箱贴的冰箱边，闭着眼睛休息，灰色连帽外套松松垮垮的——"],["sunoo-4","person","sunoo","金善禹举起手机拍天空","56% 30%","到了拍摄现场附近，他粉色的头发在阳光下特别显眼，站在卡车边举起手机拍天空——"],["sunoo-10","person","sunoo","金善禹站在郊外公路边","50% 36%","郊外的公路边，他穿着白T恤站在路边，手插在口袋里，远处的大风车慢慢转着——"],["sunoo-11","person","sunoo","金善禹在服装店里挑衣服","56% 32%","回城里逛街，他戴着黑色连帽在服装店里挑衣服，低着头翻来翻去，只露出一点侧脸——"],["sunoo-5","person","sunoo","金善禹站在咖啡馆柜台前","56% 36%","路过咖啡馆，他站在柜台前等咖啡，旁边是一大架棒棒糖，他顺手拿了一支递给你——"],["sunoo-15","person","sunoo","金善禹在面包店挑可颂","36% 40%","钻进面包店，他戴着黄色毛线帽站在可颂柜台前，仰着头看菜单，认真的样子有点可爱——"],["sunoo-16","person","sunoo","金善禹推着购物车","50% 30%","又去超市买东西，他推着购物车跟在你后面，低头看着车里的东西，嘴里还念念有词——"],["sunoo-13","person","sunoo","金善禹系着围裙做蛋糕","50% 36%","下午去上烘焙课，他系着围裙低头挤奶油，认真的连呼吸都放轻了，蛋糕在他手里一点点成型——"],["sunoo-6","person","sunoo","金善禹在面馆吃面","50% 38%","晚饭去吃面，他坐在你对面，挑起一筷子面吹了吹，眼睛还盯着碗里——"],["sunoo-8","person","sunoo","金善禹戴着红帽子吃意面","50% 34%","夜里饿了又点了意面，他戴着红色棒球帽低着头，拿着筷子对着面发呆，帽檐把脸都遮住了——"],["sunoo-9","person","sunoo","金善禹夜里抬头看塔","62% 62%","吃完去散步，夜里红色的塔亮着灯，他站在树下仰着头看，侧脸被灯光描得很柔和——"],["sunoo-7","person","sunoo","金善禹靠在江边栏杆上看夜景","50% 52%","沿着江边往回走，他靠在栏杆上看对岸的灯，只剩一个安安静静的剪影——"],["sunoo-14","person","sunoo","金善禹在沙发上睡着","54% 40%","回到家，他在沙发上盖着小毯子睡着了，落日灯在墙上晕出一圈彩虹，你轻轻给他掖了掖毯子——"],["sunghoon-10","person","sunghoon","朴成训坐在镜子前自拍","50% 24%","第五天早上，朴成训坐在镜子前等你，灰色衬衫松松的，他举着手机对着镜子，垂着眼睛不知道在想什么——"],["sunghoon-4","person","sunghoon","朴成训在咖啡馆低头看手机","68% 42%","上午在咖啡馆，他坐在靠窗的位置低头看手机，桌上的马蹄莲开得正好，阳光落在他肩上——"],["sunghoon-6","person","sunghoon","朴成训在美术馆举起手机","54% 38%","他带你去了美术馆，站在白墙前举起手机拍照，黑色的开衫和墙上的画一样安安静静的——"],["sunghoon-19","person","sunghoon","朴成训抬手挡住半张脸","50% 24%","从美术馆出来，他换了件牛仔外套靠在墙边，你举起手机，他抬手挡住半张脸，只露出一双眼睛看着你——"],["sunghoon-14","person","sunghoon","朴成训穿着黄外套开车","45% 28%","下午他开车带你去乐园，穿着黄色的外套握着方向盘，侧脸安安静静的，夕阳从车窗外慢慢退过去——"],["sunghoon-5","person","sunghoon","朴成训戴着猫耳发箍站在乐园里","50% 22%","下午钻进乐园，他穿着制服站在礼品店门口，头上还戴着猫耳发箍，一本正经地看着你——"],["sunghoon-15","person","sunghoon","朴成训站在红色城堡前","62% 28%","天黑以后，乐园里的城堡亮起红色的灯，他穿着制服站在栏杆边，侧过头看着城堡，领带被夜风吹得轻轻晃——"],["sunghoon-16","person","sunghoon","朴成训在抓娃娃机前","42% 30%","出园前他停在抓娃娃机前，橙色的连帽搭在肩上，低着头认真操作摇杆，眼睛一眨不眨地盯着爪子——"],["sunghoon-8","person","sunghoon","朴成训拿着冰淇淋","42% 28%","后台休息区，他站在冰箱前低头看着手里的冰淇淋，白T恤松松垮垮的，头发垂下来遮住眼睛——"],["sunghoon-12","person","sunghoon","朴成训站在泳池里回头","48% 38%","回住处前他去泳池游了一圈，夜里的水是深深的蓝绿色，他站在水里回过头，白T恤湿漉漉地贴在身上——"],["sunghoon-2","person","sunghoon","朴成训站在厨房里等锅开","34% 34%","晚上回住处，他戴着连帽和眼镜站在厨房里，叉着腰盯着灶上的锅，像在跟锅较劲——"],["sunghoon-17","person","sunghoon","朴成训低头吃一口饭","60% 30%","饭菜上桌，他先低头吃了一口饭，筷子停在嘴边，眼睛还盯着桌上的菜，像在认真品味道——"],["sunghoon-1","person","sunghoon","朴成训把筷子递到你面前","50% 26%","他夹起一筷子直接递到你面前，湿漉漉的刘海垂在额前，眼睛直直地看着你——"],["sunghoon-7","person","sunghoon","朴成训隔着冰饮靠在桌边","50% 40%","吃到一半，他隔着桌上的冰饮靠过来，整个人懒懒地趴在桌边，声音也慢下来——"],["sunghoon-18","person","sunghoon","朴成训穿着黑西装坐在窗边","56% 30%","吃完他换了身黑西装，坐在高层的窗边看夜景，手指抵在唇边，不知道在想什么，窗外的灯一盏接一盏——"],["sunghoon-3","person","sunghoon","朴成训站在圣诞树前回头","42% 48%","夜里路过大堂，一棵圣诞树亮得像一整片星星，他站在树前回过头，只留给你一个侧脸——"],["sunghoon-11","person","sunghoon","朴成训夜里靠在桥边栏杆上","58% 40%","回去的路上经过河边的桥，他靠在栏杆上低着头，河对岸的钟楼和一整片夜景倒映在水里，风把他的头发吹得有点乱——"],["sunghoon-13","person","sunghoon","朴成训戴着眼镜侧过头说话","58% 30%","沿着夜路往回走，他戴着眼镜走在你旁边，侧过头小声跟你说话，路灯的光落在他脸上——"],["sunghoon-20","person","sunghoon","朴成训在车里看着后视镜","68% 36%","上了车，车里暗暗的，他坐在驾驶座上看着后视镜，只留给你一个侧脸，镜子里映着一点光——"],["sunghoon-9","person","sunghoon","朴成训在车里看窗外的大教堂","68% 42%","车开起来，他靠在座椅里看着窗外的大教堂，侧脸安安静静的，城市的灯从他眼前慢慢退过去——"],["jay-10","person","jay","朴综星坐在床边低头","42% 42%","第六天早上，你去叫朴综星起床，他坐在床边低着头，刘海垂下来遮住眼睛，耳钉在晨光里闪了一下——"],["jay-6","person","jay","朴综星蹲在吉他盒边","52% 36%","出发前他蹲在练习室的地板上，黑大衣把整个人都罩住了，低头看着打开的吉他盒，不知道在想什么——"],["jay-9","person","jay","朴综星在溪边举起相机","52% 34%","他带你去了溪边，举起相机对着水面拍照，只留给你一个侧脸，耳环轻轻晃着，溪水在石头间慢慢流——"],["jay-15","person","jay","朴综星坐在公园长椅上","62% 38%","走累了在公园长椅上坐坐，他戴着眼镜侧过头看着远处，胳膊搭在椅背上，风把树叶吹得轻轻响——"],["jay-17","person","jay","朴综星在高处举着相机看城市","46% 42%","他又带你上了高处，站在玻璃栏杆边举着相机看整座城市，一只手还抓着自己的头发，只留给你一个背影——"],["jay-12","person","jay","朴综星坐在场馆看台上","50% 52%","下午去场馆踩点，他坐在看台的绿色椅子上，背对着你竖起大拇指，空荡荡的舞台在远处亮着灯——"],["jay-14","person","jay","朴综星走向空荡荡的舞台","48% 50%","他走下看台，穿着蓝外套慢慢走向空荡荡的舞台，穹顶高得像一片天，脚步声在场馆里轻轻回响——"],["jay-11","person","jay","朴综星靠在墙边等你","30% 52%","后台的走廊里，他戴着口罩靠在墙边等你，金色的头发被墙上的灯照得亮亮的，只露出安安静静的侧脸——"],["jay-4","person","jay","朴综星拿着三明治","48% 30%","傍晚钻进夜市，他拿着锡纸包的三明治低头看着，灯牌的光落在他脸上，整个人安安静静的——"],["jay-1","person","jay","朴综星低头倒茶","62% 42%","又拐进一家茶馆，他穿着灰毛衣低头倒茶，茶壶里的水细细地流进小壶里，桌上的抹茶还冒着一点热气——"],["jay-13","person","jay","朴综星在市场里挑牛肉","58% 36%","回住处前先去市场买菜，他站在牛肉柜台前低头挑得认真，侧脸被柜台的灯映得暖暖的——"],["jay-8","person","jay","朴综星在厨房里切土豆","56% 34%","晚上回住处做饭，他穿着格子衬衫站在窗边切土豆，阳光从窗户斜进来，落在他低着的侧脸上——"],["jay-5","person","jay","朴综星系着围裙准备牛排","54% 38%","他系上条纹围裙，戴着手套低头准备牛排，桌上还架着小相机，像在认真拍一支料理视频——"],["jay-3","person","jay","朴综星举起刚烤好的肉串","46% 34%","牛排烤好，他举起一大串刚烤好的肉凑到你面前，热气直往上冒，眼睛从肉串后面看着你——"],["jay-19","person","jay","朴综星在餐厅里看菜单","54% 42%","又去餐厅坐坐，他穿着绿白条纹衫低头看菜单，刘海垂下来遮住眼睛，手指在菜单上慢慢划——"],["jay-7","person","jay","朴综星在餐厅里接电话","54% 42%","他金色的头发在暖光下特别显眼，坐在桌边接电话，坐在桌边接电话，侧过头小声说着什么——"],["jay-18","person","jay","朴综星夜里走在前面","42% 42%","沿着夜路往回走，他穿着绿白条纹衫走在前面，只留给你一个背影，街边的灯一盏接一盏亮着——"],["jay-16","person","jay","朴综星穿着浴袍在窗边喝红酒","68% 56%","回到住处，他换上浴袍坐在窗边，举着红酒杯慢慢喝，窗外是夜里亮着灯的建筑，安安静静的——"],["jay-2","person","jay","朴综星躺在沙发上休息","62% 46%","最后他整个人躺在沙发上，把针织帽拉下来遮住眼睛，只露出嘴巴，声音闷闷的——"],
+["backstage-room","scene","","后台化妆间","","演出前在后台化妆间等他，镜子一圈灯泡都亮着，衣架上挂着演出服，吉他包靠在白沙发边——"],
+["stage-back","scene","","舞台后台","","绕到漆黑的舞台后台，设备箱摞得整整齐齐，脚手架搭到高处，远处舞台的灯正在试光——"],
+["gaming","scene","","一起打游戏","","窝在沙发里一起打游戏，他把手柄塞进你手里，你按错键，他笑得手柄都拿不稳——"],
+["bumper-car","scene","","碰碰车","","坐上碰碰车，他握着方向盘一脸认真，车子一撞，你笑得差点从座位上滑下去——"],
+["bouquet-boy","scene","","他抱着花束","","他抱着一大束花站在门口，花挡住了大半张脸，只露出一双眼睛看着你——"],
+["lipstick","item","","她在柜台前试口红","","路过化妆品柜台，你停下来试口红，手背上抹了好几个色号，粉色的康乃馨就摆在旁边——"],
+["roses-corridor","scene","","粉玫瑰花束","","他扛着超大一束粉玫瑰走在酒店走廊里，另一只手牵着你，花香一路跟到房间门口——"],
+["eiffel-ring","scene","","埃菲尔铁塔下","","夜里的埃菲尔铁塔亮着金色的灯，他牵着你的手站在塔下，戒指在灯光里闪了一下——"],
+["lilies","scene","","百合花束","","他抱着一大束百合花站在你面前，白色的花瓣还带着水珠，香气一下子漫开来——"],
+["cosmetics-haul","scene","","药妆扫货","","药妆店里扫了一篮子化妆品，CANMAKE 堆得满满当当，他提着篮子跟在你身后——"]];
 var CATALOG=CATALOG_RAW.map(function(r){return{id:r[0],kind:r[1],who:r[2],alt:r[3],pos:r[4],narr:r[5],src:"assets/mainline-"+r[0]+".jpg"}});
 var BY_ID={};CATALOG.forEach(function(e){BY_ID[e.id]=e});
 var SAVE_KEY="jq73-mainline-quick-save-v1",DECISION_KEY="jq73-mainline-image-decisions-v1";
@@ -45502,7 +45555,16 @@ var SCENE_KEYS={
 "scene-living":/(夜晚|夜里|晚上|深夜).*客厅|客厅.*(夜晚|夜里|晚上|深夜|落地灯)/,
 "scene-bedroom":/(夜晚|夜里|晚上|深夜).*卧室|卧室.*(夜晚|夜里|晚上|深夜|床头.*灯)|床头.*小灯/,
 "scene-bathroom":/浴室|洗漱.*镜子|镜子.*水汽/,
-"scene-bathtub":/浴缸|泡澡|泡在.*水里/
+"scene-bathtub":/浴缸|泡澡|泡在.*水里/,
+"backstage-room":/化妆间|后台.*化妆|镜子.*灯泡|灯泡.*镜子|演出服/,
+"stage-back":/舞台后台|演唱会.*后台|后台.*脚手架|脚手架|设备箱/,
+"gaming":/打游戏|游戏手柄|PS5|玩游戏机|一起打游戏/,
+"bumper-car":/碰碰车/,
+"bouquet-boy":/花束.*挡|挡住.*脸|抱着.*花束|捧着.*花束|一束花/,
+"roses-corridor":/玫瑰|粉玫瑰|酒店走廊|扛着.*花/,
+"eiffel-ring":/埃菲尔|铁塔|巴黎|求婚/,
+"lilies":/百合|百合花/,
+"cosmetics-haul":/CANMAKE|药妆.*扫|化妆品.*篮|一篮子.*化妆品/
 };
 function decisions(){var d=lsGet(DECISION_KEY,[]);return Array.isArray(d)?d:[]}
 function decisionFor(paras){
