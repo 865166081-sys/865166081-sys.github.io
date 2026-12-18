@@ -39,3 +39,61 @@ html body:has([data-app-view="kkt"]) :is(.jq20-sheet-head h2,.jq20-card h3,.jq20
 html body:has([data-app-view="kkt"]) :is(.jq20-card,.jq20-menu-item,.jq20-sel,.jq20-txt,.jq50-input,.jq9-st-tabs,.jq9-st-x,.jq35-input,.jq50-act .ic){background:#ffffffc9!important;color:#222!important;border-color:#fff!important}
 html body:has([data-app-view="kkt"]) :is(.jq50-btn,.jq20-btn,.jq35-btn,.jq9-st-tab.on){background:#292929!important;color:#fff!important}
 html body:has([data-app-view="kkt"]) :is(.jq50-btn.ghost,.jq20-btn.ghost,.jq35-btn.ghost){background:#e4e4e4!important;color:#222!important}
+
+/* ---- 剧情来电（从「来电功能」更新包里取，只含通话/来电相关规则；微信聊天皮肤本身不动） ---- */
+.wechat-call-dialog{color-scheme:dark;background:#292331;color:#fff1f7;border:1px solid #745267;padding:0;max-width:100%;max-height:100dvh}
+.wechat-call-dialog::backdrop{background:#19111bd1}
+.wechat-call-dialog :is(button,input):focus-visible{outline:2px solid #f8b2cf!important;outline-offset:2px}
+.wechat-call-dialog{width:min(100%,440px);height:min(100dvh,790px);padding:12px 14px calc(13px + env(safe-area-inset-bottom,0px));border-radius:26px;background:radial-gradient(ellipse at 70% 0%,#624659,transparent 55%),#282230;overflow:auto;grid-template-rows:minmax(130px,1fr) minmax(45px,auto) auto auto auto;gap:8px}
+.wechat-call-dialog[open]{display:grid}
+.wechat-call-stage{position:relative;overflow:hidden;isolation:isolate;display:grid;place-items:center;background:repeating-linear-gradient(0deg,#e9adca12 0 24px,transparent 24px 48px),repeating-linear-gradient(90deg,#e9adca13 0 24px,transparent 24px 48px),radial-gradient(ellipse at top,#9a637e,#412f46 73%);border:1px solid #c28ba36b;border-radius:20px}
+.wechat-call-stage:has(.wechat-call-picture)::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(0deg,#221625ef,transparent 70%)}
+.wechat-call-picture{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover}
+.wechat-call-person{display:grid;justify-items:center;align-content:center;gap:5px;max-width:85%;padding:10px;text-shadow:0 1px 8px #211625b3}
+.wechat-call-stage:has(.wechat-call-picture) .wechat-call-person{align-self:end;margin-bottom:10px}
+.wechat-call-person h2{max-width:100%;text-align:center;overflow-wrap:anywhere;font-size:23px;font-weight:760}
+.wechat-call-badge{font-size:11px;border:1px solid #e9b6d087;background:#382a41d9;color:#ffe4ef;border-radius:999px;padding:4px 9px}
+.wechat-call-clock{font-size:13px;font-variant-numeric:tabular-nums}
+.wechat-call-self{position:absolute;top:10px;right:10px;width:71px;height:92px;display:grid;place-items:center;background:#33243bdb;border:1px solid #f6bad1b3;border-radius:14px;overflow:hidden}
+.wechat-call-self video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.wechat-call-self video[hidden]{display:none}
+.wechat-call-self>span:last-child{position:absolute;right:4px;bottom:4px;background:#26182ae6;border-radius:6px;padding:0 4px;font-size:11px}
+.wechat-call-transcript{max-height:min(23dvh,180px);min-height:0;overflow:auto;display:flex;flex-direction:column;gap:5px;padding:2px 1px}
+.wechat-call-transcript p{max-width:90%;align-self:start;background:#47364e;border:1px solid #72536d;border-radius:12px;padding:6px 10px;font-size:14px;overflow-wrap:anywhere}
+.wechat-call-transcript p.is-me{align-self:end;color:#45263b;background:#f5b1cd;border-color:#f7c3d8}
+.wechat-call-transcript small{color:#e8bcd3}
+.wechat-call-form{display:flex;align-items:stretch;gap:7px}
+.wechat-call-form input{flex:1;min-width:0;background:#382d40;color:#fff4fa;border:1px solid #75576e;border-radius:13px;padding:0 9px;font-size:16px}
+.wechat-call-form input::placeholder{color:#d9b8ce}
+.wechat-call-form button{display:grid;place-items:center;min-width:42px;min-height:41px;padding:0 6px;border-radius:12px;background:#49354b;font-size:13px}
+.wechat-call-form button[type="submit"]{background:#f5b2cd;color:#3b263b}
+.wechat-call-form button:disabled{opacity:.6}
+.wechat-call-actions{display:flex;justify-content:center;gap:15px;padding-top:1px}
+.wechat-call-actions button{min-width:68px;display:grid;place-items:center;gap:4px;font-size:11px;color:#f6dbe9}
+.wechat-call-actions button>span{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#49364c;border:1px solid #7b5671}
+.wechat-call-actions button[aria-pressed="true"]>span{background:#f4bfd5;color:#42283d;border-color:#ffd1e4}
+.wechat-call-actions .wechat-hang-up>span{background:#b43868;color:#fff;border-color:#db7298}
+.wechat-call-notice{margin:6px 0 0;font-size:12px;color:#ffc6da}
+.wechat-call-notice:empty{display:none}
+@media(max-width:460px){.wechat-call-dialog{border-radius:0;height:100dvh;border:0}}
+@media(max-height:510px){.wechat-call-dialog{grid-template-rows:minmax(130px,1fr) minmax(35px,auto) auto auto auto}.wechat-call-person :is(img,span):first-child{max-width:54px;max-height:54px}}
+.wechat-call-row{background:linear-gradient(125deg,#493745,#302832);color:#fff3f8;border:1px solid #f5c3d6;border-radius:18px;margin:0 0 8px;display:flex;align-items:center;gap:8px;padding:11px}
+.wechat-call-row strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wechat-call-row .wechat-row-body{gap:2px}
+.wechat-incoming-dialog{color-scheme:dark;width:min(calc(100% - 24px),370px);max-height:calc(100dvh - 24px);padding:27px 20px 23px;color:#fff1f7;background:radial-gradient(ellipse at 50% 0%,#81516f,transparent 65%),#2e2534;border:1px solid #c98ca8;border-radius:25px;text-align:center;overflow:auto}
+.wechat-incoming-dialog::backdrop{background:#19111bd1}
+.wechat-incoming-person{display:grid;justify-items:center;gap:7px}
+.wechat-incoming-person h2{margin:2px 0 0;font-size:23px;overflow-wrap:anywhere}
+.wechat-incoming-person p{margin:0;color:#f6c7df;font-size:13px}
+.wechat-incoming-portrait{display:grid;place-items:center;padding:7px;border-radius:34px;border:1px solid #f7b7d4;box-shadow:0 0 0 5px #ed93bd28;animation:wechat-ringing 2.5s ease-out infinite}
+@keyframes wechat-ringing{0%,30%,100%{box-shadow:0 0 0 5px #ed93bd28}15%{box-shadow:0 0 0 10px #ed93bd50}}
+@media(prefers-reduced-motion:reduce){.wechat-incoming-portrait{animation:none}}
+.wechat-incoming-actions{display:flex;justify-content:center;gap:12px;margin-top:23px}
+.wechat-incoming-actions button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 15px;border:1px solid #a16f89;border-radius:15px;background:#51384e;color:#fff2f8}
+.wechat-incoming-actions button:last-child{background:#f7b3cf;color:#412439}
+.wechat-incoming-actions button:focus-visible{outline:2px solid #ffcce0;outline-offset:3px}
+.wechat-missed-row{text-align:center}
+.wechat-missed-call{display:inline-flex;align-items:center;gap:6px;background:#4c3045;color:#fff3fb;border:1px solid #e5a7c1;border-radius:14px;padding:7px 10px;font-size:12px}
+.wechat-missed-call strong{color:#fcb7d2;margin-left:4px}
+.wechat-call-back{color:#ffbddb;width:fit-content;max-width:100%;text-align:left;font-size:13px;text-decoration:underline;text-underline-offset:2px}
+.wechat-incoming-dialog,.wechat-call-dialog{margin:auto}
