@@ -1,0 +1,41 @@
+/* WeChat · monochrome liquid glass. Scoped to the WeChat app and its sheets. */
+html body [data-phone-root]>div:has([data-app-view="kkt"]),
+html body [data-phone-root]>div>div:has([data-app-view="kkt"]){background:#e6e6e6!important}
+html body [data-phone-root]>div>div:has([data-app-view="kkt"])>[class~="top-0"][class~="z-40"]{color:#303030!important}
+html body [data-phone-root] [data-app-view="kkt"]{
+ --wc-ink:#171717;--wc-muted:#666;--wc-accent:#202020;--wc-line:#ffffffa8;
+ --wc-bg:radial-gradient(ellipse at 12% 4%,#fff 0,transparent 35%),radial-gradient(ellipse at 95% 50%,#b9b9b9 0,transparent 42%),linear-gradient(145deg,#e5e5e5,#f6f6f6 52%,#c9c9c9);
+ background:var(--wc-bg)!important;color:var(--wc-ink)!important
+}
+html body [data-phone-root] [data-app-view="kkt"] :is(.wechat-list,.wechat-room,.wechat-history){background:transparent!important;color:var(--wc-ink)!important}
+html body [data-phone-root] [data-app-view="kkt"] :is(.wechat-list-header,.wechat-room>header){background:transparent!important;background-image:none!important;color:var(--wc-ink)!important;border-color:#ffffff70!important}
+html body [data-phone-root] [data-app-view="kkt"] :is(.wechat-list-header,.wechat-room>header) :is(button,span,h1,svg){color:inherit!important}
+html body [data-phone-root] [data-app-view="kkt"] :is(.wechat-list-header button,.wechat-room .jq20-hbtn){background:linear-gradient(145deg,#ffffffd9,#ffffff73)!important;border:1px solid #fff!important;color:#242424!important;box-shadow:inset 0 1px 1px #fff,0 5px 15px #0000000c!important}
+html body [data-app-view="kkt"] :is(.wechat-search,.wechat-row,.wechat-profile-top,.wechat-profile button,.wechat-empty button){background:linear-gradient(145deg,#ffffffc7,#ffffff70)!important;color:var(--wc-ink)!important;border:1px solid #ffffffbd!important;box-shadow:inset 0 1px 0 #fff9,0 6px 20px #0000000a;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+html body [data-app-view="kkt"] .wechat-row{margin-bottom:7px;border-radius:18px!important}
+html body [data-app-view="kkt"] :is(.wechat-row:hover,.wechat-profile button:hover,.wechat-list-header button:hover){background:#ffffffe0!important}
+html body [data-app-view="kkt"] :is(.wechat-search input,.wechat-row-title strong,.wechat-empty strong){color:#171717!important}
+html body [data-app-view="kkt"] :is(.wechat-row-preview,.wechat-row-title time,.wechat-profile-top div>span,.wechat-empty){color:#666!important}
+html body [data-app-view="kkt"] :is(.wechat-total,.wechat-count){background:#242424!important;color:#fff!important;outline-color:#fff}
+html body [data-app-view="kkt"] .wechat-empty .wechat-mark{color:#555!important}
+html body [data-app-view="kkt"] .wechat-nav{width:calc(100% - 24px);margin:0 12px calc(10px + env(safe-area-inset-bottom,0px));padding:7px 10px;border:1px solid #ffffffd9;border-radius:24px;background:#ffffffa8!important;box-shadow:inset 0 1px 0 #fff,0 10px 30px #00000018;backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px)}
+html body [data-app-view="kkt"] .wechat-nav button{color:#686868!important}
+html body [data-app-view="kkt"] .wechat-nav button[aria-current="page"]{color:#161616!important;background:#ffffffc9!important;--wechat-eye:#fff;box-shadow:inset 0 1px 0 #fff,0 3px 10px #0000000d}
+html body [data-app-view="kkt"] .wechat-nav button:hover{background:#ffffffa6!important}
+html body [data-app-view="kkt"] :is(button,input):focus-visible{outline:2px solid #444!important;outline-offset:2px}
+html body [data-phone-root] [data-app-view="kkt"] .wechat-room .jq20-b-me{background:linear-gradient(145deg,#454545,#252525)!important;color:#fff!important;border:1px solid #ffffff70!important;box-shadow:inset 0 1px 0 #ffffff50,0 5px 16px #0002!important}
+html body [data-phone-root] [data-app-view="kkt"] .wechat-room .jq20-b-lead{background:linear-gradient(145deg,#fffffff2,#ffffffa8)!important;color:#202020!important;border:1px solid #fff!important;box-shadow:inset 0 1px 0 #fff,0 5px 16px #0001!important;backdrop-filter:blur(16px)}
+html body [data-app-view="kkt"] .wechat-room :is(.jq20-msgtime,.jq20-unread1,.wechat-history p){color:#626262!important}
+html body [data-app-view="kkt"] .wechat-room .wechat-history :is([class*="bg-black/20"],[class*="bg-black/25"]){background:#ffffff9c!important;color:#5b5b5b!important}
+html body [data-phone-root] [data-app-view="kkt"] .wechat-room .jq20-inputwrap{background:#ffffffa8!important;border-color:#ffffffb8!important;box-shadow:0 -8px 30px #00000009;backdrop-filter:blur(26px)!important;-webkit-backdrop-filter:blur(26px)!important}
+html body [data-phone-root] [data-app-view="kkt"] .wechat-room #kkt-input{background:#ffffffc9!important;color:#171717!important;border-color:#fff!important;border-radius:16px!important}
+html body [data-app-view="kkt"] .wechat-room #kkt-input::placeholder{color:#777!important}
+html body [data-app-view="kkt"] .wechat-room .jq20-inputwrap form :is(.jq20-plus,.jq20-emoji,.jq20-voice,.jq20-voice-native){background:#ffffffb8!important;color:#333!important;border-color:#fff!important}
+html body [data-app-view="kkt"] .wechat-room .jq20-inputwrap form .jq20-send{background:#242424!important;color:#fff!important}
+html body:has([data-app-view="kkt"]) :is(.jq50-wrap,.jq20-panel){background:#0004}
+html body:has([data-app-view="kkt"]) :is(.jq50-sheet,.jq20-sheet,.jq9-st-sheet,.jq35-sheet){background:#f4f4f4ed!important;color:#222!important;border-color:#fff!important;backdrop-filter:blur(26px)!important;box-shadow:0 4px 34px #0003}
+html body:has([data-app-view="kkt"]) :is(.jq50-sub,.jq20-item .d,.jq9-st-empty,.jq9-st-tab,.jq35-sub){color:#666!important}
+html body:has([data-app-view="kkt"]) :is(.jq20-sheet-head h2,.jq20-card h3,.jq20-item .t,.jq20-back,.jq9-st-x,.jq20-menu-item,.jq9-st-empty b,.jq50-act){color:#222!important}
+html body:has([data-app-view="kkt"]) :is(.jq20-card,.jq20-menu-item,.jq20-sel,.jq20-txt,.jq50-input,.jq9-st-tabs,.jq9-st-x,.jq35-input,.jq50-act .ic){background:#ffffffc9!important;color:#222!important;border-color:#fff!important}
+html body:has([data-app-view="kkt"]) :is(.jq50-btn,.jq20-btn,.jq35-btn,.jq9-st-tab.on){background:#292929!important;color:#fff!important}
+html body:has([data-app-view="kkt"]) :is(.jq50-btn.ghost,.jq20-btn.ghost,.jq35-btn.ghost){background:#e4e4e4!important;color:#222!important}
