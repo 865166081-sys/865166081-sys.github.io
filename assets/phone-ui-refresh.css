@@ -229,7 +229,7 @@
   [data-app-view="meinfo"],[data-app-view="worldbook"],[data-app-view="chatsettings"],
   [data-app-view="contacts"],[data-app-view="taobao"],[data-app-view="youtube"],[data-app-view="couple"],
   .jq-panel,.jq2-panel,.jq3-panel,.jq4-panel,.jq5-panel,.jq6-panel,.jq7-panel,.jq12-panel,
-  .jq13-panel,.jq14-panel,.jq15-panel,.jq16-panel,.jq19-panel,.jq20-panel,.jq32-panel,.jq36-yt,
+  .jq13-panel,.jq14-panel,.jq15-panel,.jq19-panel,.jq20-panel,.jq32-panel,.jq36-yt,
   .jq39-sheet,.jq52-panel,.jq63-panel,.jq64-panel,.jq65-panel,.jq67-panel
 ) {
   --old-paper: #f6f2ed;
@@ -337,10 +337,10 @@
   color: var(--old-ink);
   border-bottom: 1px solid var(--old-line);
 }
-:is(.jq-head,.jq2-head,.jq3-head,.jq4-head,.jq6-head,.jq15-head,.jq16-head) h2 { font-size: 20px !important; font-weight: 780; line-height: 1.2; }
+:is(.jq-head,.jq2-head,.jq3-head,.jq4-head,.jq6-head,.jq15-head) h2 { font-size: 20px !important; font-weight: 780; line-height: 1.2; }
 :is(.jq-head .jq-sub,.jq2-head .jq2-sub,.jq3-head .jq3-sub,.jq4-head .sub,.jq15-head small) { color: var(--old-muted); }
-:is(.jq-body,.jq2-body,.jq3-body,.jq4-body,.jq6-body,.jq15-body,.jq16-body,.jq19-body,.jq32-xhs-body,.jq63-body,.jq65-body) { overscroll-behavior: contain; }
-:is(.jq-panel,.jq2-panel,.jq3-panel,.jq4-panel,.jq6-panel,.jq14-panel,.jq15-panel:not(.jq15-wx),.jq16-panel,.jq19-panel) :is(.jq-card,.jq3-more-card,.jq4-card,.jq6-card,.jq14-card,.jq15-card,.jq16-card,.jq19-card),
+:is(.jq-body,.jq2-body,.jq3-body,.jq4-body,.jq6-body,.jq15-body,.jq19-body,.jq32-xhs-body,.jq63-body,.jq65-body) { overscroll-behavior: contain; }
+:is(.jq-panel,.jq2-panel,.jq3-panel,.jq4-panel,.jq6-panel,.jq14-panel,.jq15-panel:not(.jq15-wx),.jq19-panel) :is(.jq-card,.jq3-more-card,.jq4-card,.jq6-card,.jq14-card,.jq15-card,.jq19-card),
 :is(.jq3-settings-card,.jq6-settings-card,.jq15-settings-card,.jq32-settings-card) {
   background: var(--old-surface,#fffdfa);
   border: 1px solid var(--old-line,#e2d6da);
@@ -354,7 +354,7 @@
   color: var(--old-ink);
   font-size: 16px;
 }
-:is(.jq-panel:not(.api-dark),.jq2-panel,.jq3-panel,.jq4-panel,.jq6-panel,.jq15-panel:not(.jq15-wx),.jq16-panel,.jq19-panel) :is(.jq-btn,.jq2-btn,.jq3-btn,.jq4-btn,.jq6-btn,.jq15-btn,.jq16-btn,.jq19-btn):not(.ghost,.soft,.danger,.warn,.sub) {
+:is(.jq-panel:not(.api-dark),.jq2-panel,.jq3-panel,.jq4-panel,.jq6-panel,.jq15-panel:not(.jq15-wx),.jq19-panel) :is(.jq-btn,.jq2-btn,.jq3-btn,.jq4-btn,.jq6-btn,.jq15-btn,.jq19-btn):not(.ghost,.soft,.danger,.warn,.sub) {
   border-radius: 10px;
   min-height: 39px;
 }
@@ -373,8 +373,6 @@
 .jq7-mail-row .dot:not(.off),.jq7-mail-cat.on,.jq7-to-chip.on { background: var(--old-accent); }
 .jq7-mail-app :is(.jq7-mail-top,.jq7-mail-nav,.jq7-mail-bar) button { min-height: 42px; color: var(--old-accent); }
 .jq7-mail-bar { background: var(--old-surface); border-top: 1px solid var(--old-line); }
-.jq16-panel .jq16-head,.jq16-panel .jq16-pager { background: var(--old-surface); border-bottom: 1px solid var(--old-line); }
-.jq16-panel .jq16-page-btn { border-radius: 10px; background: var(--old-accent); color: var(--old-on-accent); }
 .jq-panel.api-dark :is(.jq-head,.jq-body) { border-color: var(--old-line); }
 .jq-panel.api-dark .jq-api-row { border-color: var(--old-line); }
 
@@ -438,7 +436,7 @@
 /* 焦点提示只应用于上面翻新的旧版界面。 */
 :where(
   [data-app-view="meinfo"],[data-app-view="worldbook"],[data-app-view="chatsettings"],[data-app-view="contacts"],[data-app-view="taobao"],[data-app-view="youtube"],[data-app-view="couple"],
-  .jq-panel,.jq2-panel,.jq3-panel,.jq4-panel,.jq5-panel,.jq6-panel,.jq7-panel,.jq12-panel,.jq13-panel,.jq14-panel,.jq15-panel,.jq16-panel,.jq19-panel,.jq20-panel,.jq32-panel,.jq36-yt,.jq39-sheet,.jq52-panel,.jq63-panel,.jq64-panel,.jq65-panel,.jq67-panel
+  .jq-panel,.jq2-panel,.jq3-panel,.jq4-panel,.jq5-panel,.jq6-panel,.jq7-panel,.jq12-panel,.jq13-panel,.jq14-panel,.jq15-panel,.jq19-panel,.jq20-panel,.jq32-panel,.jq36-yt,.jq39-sheet,.jq52-panel,.jq63-panel,.jq64-panel,.jq65-panel,.jq67-panel
 ) :is(button,input,textarea,select,summary):focus-visible {
   outline: 2px solid var(--old-accent);
   outline-offset: 2px;
