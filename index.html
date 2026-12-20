@@ -31282,7 +31282,7 @@ function renderMusicList(){
  var sig=queue.list.map(function(t){return t.preview}).join("|")+"#"+curPrev;
  if(sig===musicListSig)return;
  musicListSig=sig;
- musicListEl.innerHTML='<div class="jq39-music-list-h">歌单 · ENHYPEN + 二代女团恋爱歌</div>'+queue.list.map(function(t,i){
+ musicListEl.innerHTML='<div class="jq39-music-list-h">歌单 · ENHYPEN</div>'+queue.list.map(function(t,i){
   var on=t.preview===curPrev;
   return '<button type="button" class="jq39-music-row'+(on?" on":"")+'" data-music-idx="'+i+'"><span class="jq39-music-row-t"><b>'+esc(t.title||"未命名")+'</b><small>'+esc(t.artist||"")+'</small></span><span class="jq39-music-row-s">'+(on?"♪ 播放中":"")+'</span></button>';
  }).join("");
