@@ -329,17 +329,17 @@ function pick(options,done){
  var header=document.createElement("div");
  header.style.cssText="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px";
  var title=document.createElement("strong");title.textContent=options.title||"本地图集";
- var close=document.createElement("button");close.type="button";close.textContent="关闭";
+ var close=document.createElement("button");close.type="button";close.textContent="✕";close.style.cssText="width:32px;height:32px;flex:0 0 32px;border-radius:999px;border:0;background:#f3e8ec;color:#5b2436;font-size:15px;font-weight:700;cursor:pointer";
  header.append(title,close);dlg.append(header);
  var search=document.createElement("input");search.placeholder="搜索人物、场景或文件名";
  search.style.cssText="width:100%;box-sizing:border-box;padding:9px;border:1px solid #aaa;border-radius:9px;margin-bottom:8px";
  dlg.append(search);
- var toggle=document.createElement("button");toggle.type="button";toggle.style.cssText="margin-bottom:8px;padding:5px 10px";
+ var toggle=document.createElement("button");toggle.type="button";toggle.style.cssText="margin-bottom:10px;padding:6px 14px;border-radius:999px;border:1px solid #ecc9d8;background:#fff0f5;color:#8e3c64;font-weight:700;cursor:pointer";
  var wanted=personName(options.character);
  var only=!!wanted&&portraits.some(function(f){return f.person===wanted});
  dlg.append(toggle);
  var grid=document.createElement("div");
- grid.style.cssText="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:auto;height:calc(100% - 105px);align-content:start";
+ grid.style.cssText="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;overflow:auto;height:calc(100% - 105px);align-content:start";
  dlg.append(grid);
  var limit=60;
  function render(){
@@ -349,13 +349,13 @@ function pick(options,done){
   var selected=files.filter(function(f){return (!options.kind||f.kind===options.kind)&&(!only||(!wanted?f.kind==="portrait":f.person===wanted))&&(!q||(f.name+" "+f.src+" "+(f.tags||"")).toLowerCase().indexOf(q)>=0)});
   selected.slice(0,limit).forEach(function(f){
    var b=document.createElement("button");b.type="button";b.title=f.name;
-   b.style.cssText="border:1px solid #ddd;border-radius:9px;overflow:hidden;background:#fff;padding:3px;color:#222;text-align:left;font:11px system-ui;cursor:pointer";
-   var img=document.createElement("img");img.loading="lazy";img.src=f.src;img.alt=f.name;img.style.cssText="width:100%;height:94px;object-fit:cover;border-radius:6px;display:block";
-   var t=document.createElement("div");t.textContent=f.name;t.style.cssText="padding:4px;overflow-wrap:anywhere";
+   b.style.cssText="border:1px solid #e6d9de;border-radius:12px;overflow:hidden;background:#fff;padding:4px;color:#222;text-align:left;font:11px system-ui;cursor:pointer;box-shadow:0 2px 8px rgba(60,30,50,.06)";
+   var img=document.createElement("img");img.loading="lazy";img.src=f.src;img.alt=f.name;img.style.cssText="width:100%;aspect-ratio:2/3;object-fit:cover;object-position:center 24%;border-radius:8px;display:block";
+   var t=document.createElement("div");t.style.cssText="padding:5px 2px 2px;overflow-wrap:anywhere;pointer-events:none";var tp=document.createElement("div");tp.textContent=f.person||"";tp.style.cssText="font-size:11px;font-weight:700;color:#3a2b33;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";var tn=document.createElement("div");tn.textContent=f.name;tn.style.cssText="font-size:10px;color:#8a7a82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";t.append(tp,tn);
    img.style.pointerEvents="none";t.style.pointerEvents="none";var picked=false;var choose=function(){if(picked)return;picked=true;dlg.close();if(done)done(f)};b.onclick=function(){choose()};b.addEventListener("pointerup",function(){choose()});b.append(img,t);grid.append(b);
   });
   if(!selected.length){var empty=document.createElement("p");empty.textContent="没有找到对应图片。";grid.append(empty)}
-  if(selected.length>limit){var more=document.createElement("button");more.type="button";more.textContent="显示更多";more.onclick=function(){limit+=60;render()};grid.append(more)}
+  if(selected.length>limit){var more=document.createElement("button");more.type="button";more.textContent="显示更多";more.style.cssText="grid-column:1/-1;padding:10px;border-radius:999px;border:1px solid #e5d5dd;background:#fff0f5;color:#8e3c64;font-weight:700;cursor:pointer";more.onclick=function(){limit+=60;render()};grid.append(more)}
  }
  search.oninput=function(){limit=60;render()};
  toggle.onclick=function(){only=!only;limit=60;render()};
@@ -3295,7 +3295,13 @@ var mlParaSpeaker=function(t){
   names.push(c.name);
   (mlAlias[c.name]||[]).forEach(function(al){if(al&&String(al).length>=2&&/^[\u4e00-\u9fff]+$/.test(al))names.push(al)});
  });
- var best=null,bestIdx=Infinity;
+ /* v69 误判修复：原来只取“最早出现的名字+说话动词”。正文先写“朴综星叹了口气/笑了笑”，
+    后面才是“梁祯元开口道：「……」”时，台词会被算到先提到的朴综星头上，立绘先显示错的人。
+    现在优先取离引号最近的那个归属（引号前 ≤10 字，或紧跟在引号后 ≤10 字）；引号里的提及不算归属；
+    没引号、或没人挨着引号时，沿用原来的“最早出现”规则。 */
+ var quotes=[],qm,qre=/[「“][^「”]*[」”]/g;
+ while((qm=qre.exec(txt))!==null)quotes.push([qm.index,qm.index+qm[0].length]);
+ var best=null,bestD=Infinity,bestIdx=Infinity;
  names.forEach(function(nm){
   var esc=nm.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
   var re=new RegExp(esc+"([^，。；\"”「」]{0,8})("+ML_SPEAK_VERBS+")","g");
@@ -3306,10 +3312,34 @@ var mlParaSpeaker=function(t){
    var prevCh=verbStart>0?txt.charAt(verbStart-1):"";
    if(verb==="说"&&prevCh==="听")continue;
    if(verb==="道"&&prevCh==="知")continue;
-   if(m.index<bestIdx){bestIdx=m.index;best=nm;}
-   break;
+   var verbEnd=verbStart+verb.length,d=Infinity,inside=false;
+   for(var qi=0;qi<quotes.length;qi++){
+    var qs=quotes[qi][0],qe=quotes[qi][1];
+    if(verbStart>=qs&&verbEnd<=qe){inside=true;break;}
+    if(verbEnd<=qs)d=Math.min(d,qs-verbEnd);
+    else if(verbStart>=qe)d=Math.min(d,verbStart-qe);
+   }
+   if(inside||d>10)d=Infinity;
+   if(d<bestD||(d===bestD&&m.index<bestIdx)){bestD=d;bestIdx=m.index;best=nm;}
   }
  });
+ if(bestD===Infinity){
+  best=null;bestIdx=Infinity;
+  names.forEach(function(nm){
+   var esc=nm.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+   var re=new RegExp(esc+"([^，。；\"”「」]{0,8})("+ML_SPEAK_VERBS+")","g");
+   var m;
+   while((m=re.exec(txt))!==null){
+    var gap=m[1]||"",verb=m[2]||"";
+    var verbStart=m.index+nm.length+gap.length;
+    var prevCh=verbStart>0?txt.charAt(verbStart-1):"";
+    if(verb==="说"&&prevCh==="听")continue;
+    if(verb==="道"&&prevCh==="知")continue;
+    if(m.index<bestIdx){bestIdx=m.index;best=nm;}
+    break;
+   }
+  });
+ }
  return best?mlCastByName(best):null;
 };
 var mlRoundLeadChar=ge.leadName?(mlCastByName(ge.leadName)||a):a;
@@ -3353,7 +3383,7 @@ var mlSpeaker=(mlSpeakers.sp||[])[mlPara]||null;
 var mlSpeakerMe=!!(mlSpeakers.me&&mlSpeakers.me[mlPara]);
 var mlSpeakerName=mlSpeaker?mlSpeaker.name:"";
 var mlAccent2=ML_ACCENT[mlSpeakerName]||(mlSpeaker&&mlSpeaker.color)||mlAccent;
-var mlReroll=function(){var who=mlSpeakerName||a.name;window.__localImages.pick({title:"更换照片",character:who},function(f){var lib=window.__localImages;if(lib.applyStoryPortraitNow&&lib.applyStoryPortraitNow(e.activeScriptId,who,ge.round,f)){var pick=lib.storyPortrait(e.activeScriptId,who,ge.round,ge.location,(mlParas[mlPara]||"")+" "+(ge.location||""));mlPortRef.current=pick;mlSetPort(pick);window.__juqing?.showToast?.("已换好照片");}else if(lib.queueStoryPortrait(e.activeScriptId,who,ge.round,f))window.__juqing?.showToast?.("已为下一回合选好照片");});};
+var mlReroll=function(){var who=mlSpeakerName||a.name;window.__localImages.pick({title:"更换照片",character:who},function(f){var lib=window.__localImages;if(lib.applyStoryPortraitNow&&lib.applyStoryPortraitNow(e.activeScriptId,who,ge.round,f)){var pick=lib.storyPortrait(e.activeScriptId,who,ge.round,ge.location,(mlParas[mlPara]||"")+" "+(ge.location||""));mlPortRef.current=pick;setTimeout(function(){mlSetPort(pick)},0);window.__juqing?.showToast?.("已换好照片");}else if(lib.queueStoryPortrait(e.activeScriptId,who,ge.round,f))window.__juqing?.showToast?.("已为下一回合选好照片");else window.__juqing?.showToast?.("这张是"+(f.person||"别人")+"的照片，和当前说话人"+who+"对不上，换不了哦");});};
 var mlSceneBg=function(){
  if(K.bgImg)return K.bgImg;
  var txt=(ge.paragraphs||[]).join(" ");
@@ -3505,38 +3535,63 @@ ra.useEffect(function(){
 },[ge.round,mlSpeakerName,mlPara]);
 ra.useEffect(function(){if(mlParas[mlPara])mlTypePara(mlPara);},[mlPara,ge.round,mlParas]);
 ra.useEffect(function(){var el=mlBoxRef.current;if(el)el.scrollTop=el.scrollHeight;},[mlTyped,mlShowOpts]); /* v57: 选项出现时布局会挤对话框，跟着滚到底，最后一行不被截 */
-return F.jsxs("div",{className:"story-paper relative flex min-h-0 flex-1 flex-col text-white",style:{background:mlSceneBg?`url(${mlSceneBg}) center/cover no-repeat`:"linear-gradient(155deg,#282437,#544765)"},children:[F.jsx("div",{className:"absolute inset-0",style:{background:"linear-gradient(180deg,rgba(12,8,20,.46) 0%,rgba(12,8,20,.14) 30%,rgba(12,8,20,.16) 55%,rgba(12,8,20,.58) 100%)"}}),F.jsxs("header",{className:"story-header relative z-40 px-5 pb-3 pt-2",children:[F.jsxs("div",{className:"flex items-center gap-1",children:[F.jsx("button",{type:"button",onClick:t.goHome,"aria-label":"回到桌面",className:"flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/[0.14] shadow backdrop-blur-xl active:bg-white/25",children:F.jsx(xi,{size:21})}),F.jsx("button",{type:"button","aria-label":e.ambienceOn?"主线静音":"主线打开背景音",onClick:()=>t.update((V)=>({...V,ambienceOn:!V.ambienceOn})),className:"flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/[0.14] shadow backdrop-blur-xl active:bg-white/25",children:e.ambienceOn?F.jsx(ta,{size:21}):F.jsx(Ts,{size:21})}),F.jsx("h1",{className:"min-w-0 flex-1 truncate text-center text-[18px] font-black [text-shadow:0_1px_8px_rgba(0,0,0,0.4)]",children:"主线剧情"}),F.jsx("button",{type:"button",onClick:()=>m((V)=>!V),"aria-label":"搜索主线内容",className:"flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/[0.14] shadow backdrop-blur-xl active:bg-white/25",children:F.jsx(bt,{size:21})}),F.jsx("button",{type:"button",onClick:()=>C(!0),"aria-label":"主线菜单",className:"flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/[0.14] shadow backdrop-blur-xl active:bg-white/25",children:F.jsx(nf,{size:22})}),F.jsx("button",{type:"button","aria-label":"修改剧情",onClick:()=>{setEditText((ge.paragraphs||[]).join("\n\n")),setEditOpen(!0)},className:"flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/[0.14] shadow backdrop-blur-xl active:bg-white/25",children:F.jsx(Ms,{size:20})}),F.jsx("button",{type:"button","aria-label":"AI 总结回合剧情",onClick:()=>{setSumOpen(!0),doMlSummary()},className:"flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/[0.14] shadow backdrop-blur-xl active:bg-white/25",children:F.jsx(qs,{size:20})})]}),F.jsxs("div",{className:"mt-2 flex items-center gap-2",children:[F.jsx("button",{type:"button","data-story-image":"mainline:"+ge.round,"aria-label":"更换本回合封面",className:"flex min-w-0 flex-1 items-center gap-2 rounded-full border border-white/25 bg-black/25 px-3.5 py-2 text-left text-[12.5px] font-bold text-white backdrop-blur-xl active:scale-[0.99]",children:[F.jsx("span",{className:"h-2 w-2 shrink-0 rounded-full",style:{background:mlAccent}}),F.jsx("span",{className:"min-w-0 flex-1 truncate",children:["第 ",ge.round," 回合 · ",ge.location||""]}),F.jsx("span",{className:"shrink-0 font-bold text-white/70",children:"换封面"})]}),F.jsx("button",{type:"button",onClick:()=>mlSetBoxOpen((V)=>!V),"aria-label":"对话框设置","aria-pressed":mlBoxOpen,className:"shrink-0 rounded-full border border-white/25 bg-black/25 px-3.5 py-2 text-[12.5px] font-bold text-white backdrop-blur-xl active:scale-95",children:"框设置"})]}),mlBoxOpen&&F.jsxs("div",{className:"absolute right-4 mt-1 border border-white/25 p-4 text-white shadow-xl backdrop-blur-xl",style:{top:"calc(100% + 6px)",zIndex:50,width:240,borderRadius:18,background:"rgba(16,10,28,.88)"},children:[F.jsx("label",{className:"mb-1 block text-[12px] font-bold text-white/85",children:["对话框透明度 ",mlAlpha,"%"]}),F.jsx("input",{type:"range",min:8,max:85,value:mlAlpha,onChange:(V)=>mlSetAlpha(Number(V.target.value)),className:"w-full","aria-label":"对话框透明度"}),F.jsx("label",{className:"mb-1 mt-3 block text-[12px] font-bold text-white/85",children:["字号 ",mlSize,"px"]}),F.jsx("input",{type:"range",min:15,max:24,value:mlSize,onChange:(V)=>mlSetSize(Number(V.target.value)),className:"w-full","aria-label":"字号"}),F.jsx("p",{className:"mt-2 text-[11px] leading-relaxed text-white/65",children:"透明度越低越通透；点对话框继续剧情。"})]}),I&&F.jsxs("div",{className:"mt-2 flex items-center gap-2 rounded-full bg-white/20 px-4 py-2 backdrop-blur",children:[F.jsx(bt,{size:15}),F.jsx("label",{htmlFor:"mainline-search",className:"sr-only",children:"搜索主线关键词"}),F.jsx("input",{id:"mainline-search",value:b,onChange:(V)=>v(V.target.value),placeholder:"搜正文里的关键词…",className:"min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/60"}),b.trim()&&F.jsxs("span",{className:"shrink-0 text-xs text-white/85",children:["找到 ",J," 处"]})]})]}),F.jsxs("div",{ref:Z,className:"story-scroll relative z-10 shrink-0 overflow-y-auto px-7 pb-1 pt-1",children:[...(e.fansignStory||[]).filter(item=>!item.done&&(!item.scope||item.scope===e.activeScriptId)).map(item=>F.jsxs("aside",{className:"story-fansign",children:[
+/* v69 防跳动：输入框只在选项出现时显示（display:none 藏，#mainline-input 一直留在 DOM 里）。
+   藏掉后中间列会变高、对话框会被顶下去，所以藏着的时候给中间列底部补一个与“输入框+选项块”等高的
+   透明 padding（透出壁纸，不是空白条）。高度在显示时实测，首次用 340（打字态须顶满中间列、把对话框钉在与选项态同一高度，下限 340）。 */
+var mlComposerRef=ra.useRef(null),mlOptsRef=ra.useRef(null);
+var mlComposerHidden=!(mlShowOpts&&ge.options&&ge.options.length>0);
+var [mlReserveH,mlSetReserveH]=ra.useState(340);
+ra.useEffect(function(){
+ if(mlComposerHidden)return;
+ var c=mlComposerRef.current,o=mlOptsRef.current;
+ if(!c)return;
+ var h=Math.max(c.offsetHeight+(o?o.offsetHeight:0),340);
+ if(h>40&&Math.abs(h-mlReserveH)>1)mlSetReserveH(h);
+},[mlShowOpts,ge.options&&ge.options.length,mlPara,ge.round]);
+return F.jsxs("div",{className:"story-paper relative flex min-h-0 flex-1 flex-col text-white",style:{background:mlSceneBg?`url(${mlSceneBg}) center/cover no-repeat`:"linear-gradient(155deg,#282437,#544765)"},children:[F.jsx("div",{className:"absolute inset-0",style:{background:"linear-gradient(180deg,rgba(12,8,20,.46) 0%,rgba(12,8,20,.14) 30%,rgba(12,8,20,.16) 55%,rgba(12,8,20,.58) 100%)"}}),F.jsxs("div",{className:"ml-rail",children:[
+  F.jsx("button",{type:"button",onClick:t.goHome,"aria-label":"回到桌面",className:"ml-rail-btn",children:F.jsx(xi,{size:20})}),
+  F.jsx("button",{type:"button",onClick:()=>C(!0),"aria-label":"主线菜单",className:"ml-rail-btn",children:F.jsx(nf,{size:21})}),
+  F.jsx("button",{type:"button","data-story-image":"mainline:"+ge.round,"aria-label":"更换本回合封面",className:"ml-rail-btn",children:F.jsx("span",{className:"ml-rail-glyph",children:"🖼"})}),
+  F.jsx("button",{type:"button",onClick:()=>mlSetBoxOpen((V)=>!V),"aria-label":"对话框设置","aria-pressed":mlBoxOpen,className:"ml-rail-btn",children:F.jsx("span",{className:"ml-rail-glyph",children:"⚙"})}),
+  F.jsx("button",{type:"button",onClick:()=>{try{if(window.__jq39bgm&&window.__jq39bgm.openSheet)window.__jq39bgm.openSheet()}catch(_){}},"aria-label":"主线背景音乐",className:"ml-rail-btn",children:F.jsx("span",{className:"ml-rail-glyph",children:"♪"})}),
+  F.jsx("button",{type:"button",onClick:()=>m((V)=>!V),"aria-label":"搜索主线","aria-pressed":I,className:"ml-rail-btn",children:F.jsx(bt,{size:20})}),
+  F.jsx("button",{type:"button","aria-label":"修改剧情",onClick:()=>{setEditText((ge.paragraphs||[]).join("\n\n")),setEditOpen(!0)},className:"ml-rail-btn",children:F.jsx(Ms,{size:19})}),
+  F.jsx("button",{type:"button","aria-label":"AI 总结回合剧情",onClick:()=>{setSumOpen(!0),doMlSummary()},className:"ml-rail-btn",children:F.jsx(qs,{size:19})}),
+  F.jsx("button",{type:"button","aria-label":"背景音",onClick:()=>t.update((V)=>({...V,ambienceOn:!V.ambienceOn})),className:"ml-rail-btn",children:e.ambienceOn?F.jsx(ta,{size:20}):F.jsx(Ts,{size:20})})
+ ]}),
+ I&&F.jsxs("div",{className:"absolute left-1/2 top-3 z-50 flex w-[86%] max-w-[340px] -translate-x-1/2 items-center gap-2 rounded-full border border-white/25 bg-black/45 px-4 py-2.5 text-white shadow-xl backdrop-blur-xl",children:[F.jsx(bt,{size:15}),F.jsx("label",{htmlFor:"mainline-search",className:"sr-only",children:"搜索主线关键词"}),F.jsx("input",{id:"mainline-search",value:b,onChange:(V)=>v(V.target.value),placeholder:"搜正文里的关键词…",className:"min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/60"}),F.jsx("button",{type:"button",onClick:()=>m(!1),"aria-label":"关闭搜索",className:"shrink-0 text-[15px] font-bold leading-none text-white/80 active:scale-95",children:"×"}),b.trim()&&F.jsxs("span",{className:"shrink-0 text-xs text-white/85",children:["找到 ",J," 处"]})]}),
+ mlBoxOpen&&F.jsxs("div",{className:"absolute z-50 border border-white/25 p-4 text-white shadow-xl backdrop-blur-xl",style:{right:56,top:"50%",transform:"translateY(-50%)",width:240,borderRadius:18,background:"rgba(16,10,28,.88)"},children:[F.jsx("label",{className:"mb-1 block text-[12px] font-bold text-white/85",children:["对话框透明度 ",mlAlpha,"%"]}),F.jsx("input",{type:"range",min:8,max:85,value:mlAlpha,onChange:(V)=>mlSetAlpha(Number(V.target.value)),className:"w-full","aria-label":"对话框透明度"}),F.jsx("label",{className:"mb-1 mt-3 block text-[12px] font-bold text-white/85",children:["字号 ",mlSize,"px"]}),F.jsx("input",{type:"range",min:15,max:24,value:mlSize,onChange:(V)=>mlSetSize(Number(V.target.value)),className:"w-full","aria-label":"字号"}),F.jsx("p",{className:"mt-2 text-[11px] leading-relaxed text-white/65",children:"透明度越低越通透；点对话框继续剧情。"})]}),F.jsxs("div",{ref:Z,className:"story-scroll relative z-10 shrink-0 overflow-y-auto px-7 pb-1 pt-1",children:[...(e.fansignStory||[]).filter(item=>!item.done&&(!item.scope||item.scope===e.activeScriptId)).map(item=>F.jsxs("aside",{className:"story-fansign",children:[
  F.jsx("small",{children:"Makestar · 签售"}),F.jsx("h3",{children:item.title}),
  F.jsx("p",{children:item.description}),
  F.jsx("label",{children:["想在签售上说的话",F.jsx("input",{maxLength:100,placeholder:"写一句台词…",value:item.line||"",onChange:event=>{const line=event.target.value;t.update(state=>({...state,fansignStory:state.fansignStory.map(row=>row.id===item.id?{...row,line}:row)}))}})]}),
  F.jsx("button",{type:"button",disabled:E,onClick:()=>{window.__jqStoryFlow.fansign(e,t,item)},children:item.letter?"查看签名寄送":item.type==="video"?"接通线上签售":"进入线下签售"})
- ]},item.id)),ge.pendingTruncation&&ge.pendingTruncation.round===ge.round&&F.jsxs("div",{className:"mb-4 rounded-[18px] border border-[#ffd166]/70 bg-[#fff7e0]/95 px-4 py-3.5 text-[#5b3a1a] shadow-lg backdrop-blur-xl",children:[F.jsx("p",{className:"text-[13.5px] font-black",children:"⚠️ 这回合没写完（可能被长度截断了）"}),F.jsx("p",{className:"mt-1 text-[12.5px] leading-relaxed",children:"前面写好的部分已经留下来了，点「继续生成」接着写完，不会丢进度，也不会重开一回合。"}),(ge.pendingTruncation.partialParas||[]).length>0&&F.jsx("div",{className:"mt-2 space-y-1.5",children:ge.pendingTruncation.partialParas.map((V,U)=>F.jsx("p",{className:"text-[13px] leading-relaxed",children:V},U))}),F.jsxs("div",{className:"mt-3 flex gap-2",children:[F.jsx("button",{type:"button",disabled:E,onClick:()=>Qe(),className:"flex-1 rounded-full bg-[#ff5f8f] py-2.5 text-[14px] font-black text-white active:scale-[0.98] disabled:opacity-50",children:"继续生成"}),F.jsx("button",{type:"button",disabled:E,onClick:()=>{t.update((ie)=>({...ie,mainline:{...ie.mainline,pendingTruncation:null}}));try{mlSnapClearPending()}catch(_){}},className:"rounded-full bg-black/10 px-4 py-2.5 text-[13px] font-bold active:scale-[0.98]",children:"丢弃，重新选"})]})]}),ge.pendingChoice&&ge.pendingChoice.round===ge.round&&!ge.pendingTruncation&&F.jsxs("div",{className:"mb-4 rounded-[18px] border border-white/40 bg-white/[0.16] px-4 py-3.5 text-white shadow-lg backdrop-blur-xl",children:[F.jsx("p",{className:"text-[13.5px] font-black",children:["上次选了「",ge.pendingChoice.choice,"」，还没生成完"]}),F.jsx("p",{className:"mt-1 text-[12.5px] leading-relaxed text-white/85",children:"回来得正好，点一下继续生成这一回合，进度和选项都在。"}),F.jsx("button",{type:"button",disabled:E,onClick:()=>Ae(ge.pendingChoice.choice),className:"mt-3 w-full rounded-full bg-[#ff5f8f] py-2.5 text-[14px] font-black text-white active:scale-[0.98] disabled:opacity-50",children:"继续生成这一回合"})]})]}),F.jsxs("div",{className:"relative mx-auto flex min-h-0 w-full flex-1 flex-col overflow-y-auto px-4 pb-2",style:{maxWidth:760,zIndex:2},children:[
+ ]},item.id)),ge.pendingTruncation&&ge.pendingTruncation.round===ge.round&&F.jsxs("div",{className:"mb-4 rounded-[18px] border border-[#ffd166]/70 bg-[#fff7e0]/95 px-4 py-3.5 text-[#5b3a1a] shadow-lg backdrop-blur-xl",children:[F.jsx("p",{className:"text-[13.5px] font-black",children:"⚠️ 这回合没写完（可能被长度截断了）"}),F.jsx("p",{className:"mt-1 text-[12.5px] leading-relaxed",children:"前面写好的部分已经留下来了，点「继续生成」接着写完，不会丢进度，也不会重开一回合。"}),(ge.pendingTruncation.partialParas||[]).length>0&&F.jsx("div",{className:"mt-2 space-y-1.5",children:ge.pendingTruncation.partialParas.map((V,U)=>F.jsx("p",{className:"text-[13px] leading-relaxed",children:V},U))}),F.jsxs("div",{className:"mt-3 flex gap-2",children:[F.jsx("button",{type:"button",disabled:E,onClick:()=>Qe(),className:"flex-1 rounded-full bg-[#ff5f8f] py-2.5 text-[14px] font-black text-white active:scale-[0.98] disabled:opacity-50",children:"继续生成"}),F.jsx("button",{type:"button",disabled:E,onClick:()=>{t.update((ie)=>({...ie,mainline:{...ie.mainline,pendingTruncation:null}}));try{mlSnapClearPending()}catch(_){}},className:"rounded-full bg-black/10 px-4 py-2.5 text-[13px] font-bold active:scale-[0.98]",children:"丢弃，重新选"})]})]}),ge.pendingChoice&&ge.pendingChoice.round===ge.round&&!ge.pendingTruncation&&F.jsxs("div",{className:"mb-4 rounded-[18px] border border-white/40 bg-white/[0.16] px-4 py-3.5 text-white shadow-lg backdrop-blur-xl",children:[F.jsx("p",{className:"text-[13.5px] font-black",children:["上次选了「",ge.pendingChoice.choice,"」，还没生成完"]}),F.jsx("p",{className:"mt-1 text-[12.5px] leading-relaxed text-white/85",children:"回来得正好，点一下继续生成这一回合，进度和选项都在。"}),F.jsx("button",{type:"button",disabled:E,onClick:()=>Ae(ge.pendingChoice.choice),className:"mt-3 w-full rounded-full bg-[#ff5f8f] py-2.5 text-[14px] font-black text-white active:scale-[0.98] disabled:opacity-50",children:"继续生成这一回合"})]})]}),F.jsxs("div",{className:"relative mx-auto flex min-h-0 w-full flex-1 flex-col overflow-y-auto px-4 pb-2",style:{maxWidth:760,zIndex:2,paddingRight:54,paddingBottom:mlComposerHidden?(mlReserveH+8):undefined},children:[
  mlSpeakerName
-  ?F.jsxs("div",{className:"relative mx-auto",style:{marginTop:"auto",flex:"0 0 auto",width:mlShowOpts?"min(24vw,100px)":"min(44vw,200px)",aspectRatio:"2 / 3",maxHeight:mlShowOpts?"11dvh":"26dvh"},children:[
+  ?F.jsxs("div",{className:"relative mx-auto",style:{marginTop:"auto",flex:"0 0 auto",width:mlShowOpts?"min(40vw,180px)":"min(62vw,300px)",aspectRatio:"2 / 3",maxHeight:mlShowOpts?"20dvh":"30dvh"},children:[
    mlPort<=-2
-    ?F.jsx("img",{src:window.__localImages.portSrc(-mlPort-2),alt:mlSpeakerName,className:"absolute inset-0 h-full w-full object-cover",style:{borderRadius:"999px 999px 26px 26px",border:"1.5px solid rgba(255,255,255,.55)",objectPosition:"center 24%",cursor:"pointer"},onClick:mlReroll,"aria-label":"换一张立绘"})
+    ?F.jsx("img",{key:mlPort,src:window.__localImages.portSrc(-mlPort-2),alt:mlSpeakerName,className:"absolute inset-0 h-full w-full object-cover",style:{borderRadius:"999px 999px 26px 26px",border:"1.5px solid rgba(255,255,255,.65)",boxShadow:"0 18px 44px rgba(10,8,18,.45), 0 0 42px "+mlAccent2+"55",objectPosition:"center 24%",cursor:"pointer"},onClick:mlReroll,"aria-label":"换一张立绘"})
    :mlPort>=0
     ?F.jsx("div",{className:"absolute inset-0",style:{borderRadius:"999px 999px 26px 26px",border:"1.5px solid rgba(255,255,255,.55)",boxShadow:"0 18px 44px rgba(10,8,18,.45), 0 0 42px "+mlAccent2+"55",backgroundImage:"url(assets/ml-portraits.jpg)",backgroundSize:"600% 800%",backgroundPosition:((mlPort%6)/5*100)+"% "+(Math.floor(mlPort/6)/7*100)+"%",backgroundRepeat:"no-repeat",cursor:"pointer"},onClick:mlReroll,"aria-label":"换一张立绘",role:"button",tabIndex:0})
     :(mlSpeaker&&mlSpeaker.avatarImg)
-     ?F.jsx("img",{src:mlSpeaker.avatarImg,alt:mlSpeakerName,className:"absolute inset-0 h-full w-full object-cover",style:{borderRadius:"999px 999px 26px 26px",border:"1.5px solid rgba(255,255,255,.55)",objectPosition:"center 18%"},onClick:mlReroll,"aria-label":"换一张立绘",role:"button",tabIndex:0})
+     ?F.jsx("img",{src:mlSpeaker.avatarImg,alt:mlSpeakerName,className:"absolute inset-0 h-full w-full object-cover",style:{borderRadius:"999px 999px 26px 26px",border:"1.5px solid rgba(255,255,255,.65)",boxShadow:"0 18px 44px rgba(10,8,18,.45), 0 0 42px "+mlAccent2+"55",objectPosition:"center 18%"},onClick:mlReroll,"aria-label":"换一张立绘",role:"button",tabIndex:0})
      :F.jsx("div",{className:"absolute inset-0 flex items-center justify-center text-[64px]",style:{borderRadius:"999px 999px 26px 26px",border:"1.5px solid rgba(255,255,255,.55)",background:"rgba(20,14,32,.55)"},children:(mlSpeaker&&mlSpeaker.emoji)||"🌙"}),
    F.jsx("div",{className:"pointer-events-none absolute inset-0",style:{borderRadius:"999px 999px 26px 26px",background:"linear-gradient(180deg,rgba(10,8,18,0) 55%,rgba(10,8,18,.28) 100%)"}})
   ]})
   :F.jsx("div",{style:{marginTop:"auto",flex:"0 0 auto",height:mlShowOpts?"3dvh":"14dvh"}}),
- F.jsxs("div",{className:"relative",style:{marginTop:mlSpeakerName?-32:0,zIndex:3},children:[
+ F.jsxs("div",{className:"relative",style:{marginTop:mlSpeakerName?10:0,zIndex:3},children:[
   F.jsxs("div",{ref:mlBoxRef,role:"button",tabIndex:0,"aria-label":"继续剧情",onClick:mlAdvance,onKeyDown:(V)=>{if(V.key==="Enter"||V.key===" "){V.preventDefault();mlAdvance();}},className:"relative block w-full border border-white/40 text-left text-white shadow-xl outline-none",style:{background:"rgba(22,16,36,"+(mlAlpha/100)+")",backdropFilter:"blur(10px) saturate(1.3)",WebkitBackdropFilter:"blur(10px) saturate(1.3)",minHeight:mlShowOpts?0:104,maxHeight:mlShowOpts?"26dvh":"32dvh",overflowY:"auto",borderRadius:22,padding:"42px 20px 14px"},children:[
    F.jsx("span",{className:"absolute px-3.5 py-1 text-[15px] font-bold text-white shadow",style:{top:8,left:16,borderRadius:999,background:mlSpeakerName?mlAccent2:"rgba(60,50,80,.85)",letterSpacing:".22em",fontFamily:"Georgia, 'Times New Roman', serif"},children:mlSpeakerName?["♥ ",mlSpeakerName]:mlSpeakerMe?"你":"旁白"}),
    F.jsx("p",{className:"whitespace-pre-wrap font-semibold",style:{fontSize:mlSize,lineHeight:1.85,fontFamily:"Georgia, 'Times New Roman', serif",textShadow:"0 1px 6px rgba(10,8,18,.75),0 0 2px rgba(10,8,18,.6)"},children:mlTyped||(mlParas.length===0?"选择你的行动 ↓":"")})
   ]}),F.jsxs("div",{className:"mt-1 flex items-center justify-between px-2",style:{fontSize:11.5,color:"rgba(255,255,255,.8)",textShadow:"0 1px 6px rgba(10,8,18,.8)"},children:[F.jsx("span",{children:[mlPara+1," / ",Math.max(mlParas.length,1)]}),F.jsx("span",{children:mlShowOpts?"选择你的行动 ↓":(mlTyped.length<(mlParas[mlPara]||"").length?"轻点显示全文":"轻点继续 ▼")})]})
  ]}),
- mlShowOpts&&ge.options.length>0&&F.jsxs("div",{className:"mt-2",children:[
+ mlShowOpts&&ge.options.length>0&&F.jsxs("div",{ref:mlOptsRef,className:"mt-2",children:[
   F.jsx("p",{className:"jq-anime-label mb-1 px-1 text-[13.5px] font-bold text-white/85",children:"选择你的行动"}),
   F.jsx("div",{className:"space-y-2 pb-1",children:ge.options.slice(0,3).map((V,U)=>F.jsxs("button",{type:"button",disabled:E,"aria-label":`选项 ${uH[U]}：${V.text}`,onClick:()=>{O(U),Ae(V.text)},className:`flex w-full items-center gap-2.5 rounded-[16px] px-3.5 py-2 text-left shadow-lg backdrop-blur-xl transition active:scale-[0.99] disabled:opacity-60 ${L===U?"bg-white/30":"bg-white/[0.14]"}`,children:[F.jsx("span",{className:"flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/25 bg-black/25 text-[12px] font-black text-[#ffb7d1] backdrop-blur",children:uH[U]}),F.jsxs("span",{className:"min-w-0 flex-1",children:[F.jsx("span",{className:"block text-[13.5px] font-bold leading-snug",children:String(V.text||"").replace(/[（(][^）)]*[）)]\s*$/,"").trim()||V.text})]})]},U))}),
   F.jsx("p",{className:"jq-anime-dlabel mt-0.5 px-1 text-[12.5px] font-bold text-white/85",children:"D · 自己动 — 在下方输入框输入你的行动或对话"})
  ]}),
  F.jsx("div",{className:"mt-1 flex items-center gap-3 px-1 text-[12.5px] text-white/80",children:[F.jsx("button",{type:"button",onClick:()=>y("recap"),className:"font-bold text-white/85 active:scale-95",children:"回顾"}),F.jsx("button",{type:"button",onClick:dt,disabled:!(K.history||[]).length||E,className:"font-bold text-white/85 active:scale-95 disabled:opacity-40",children:"撤回"})]}),
  E&&F.jsx("p",{className:"py-2 text-center text-sm font-semibold text-white/90",children:"DM 正在写下一回合…"})
-]}),F.jsxs("div",{className:"story-composer relative z-10 px-6 pt-3",style:{paddingBottom:"calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))"},children:[F.jsxs("form",{className:"flex items-center gap-2",onSubmit:(V)=>{V.preventDefault();let U=i.trim();if(!U||E)return;l("");Ae(U)},children:[F.jsx("label",{htmlFor:"mainline-input",className:"sr-only",children:"输入行动或者对话"}),F.jsx("input",{id:"mainline-input",value:i,onChange:(V)=>l(V.target.value),placeholder:"输入行动或者对话",maxLength:300,className:"min-w-0 flex-1 rounded-full border border-white/30 bg-black/30 px-5 py-3.5 text-[15px] text-white outline-none backdrop-blur placeholder:text-white/55"}),F.jsx("button",{type:"submit","aria-label":"发送行动",disabled:!i.trim()||E,className:"flex h-12 w-12 shrink-0 items-center justify-center text-[24px] leading-none text-white disabled:opacity-40",style:{textShadow:"0 1px 8px rgba(0,0,0,.65),0 0 3px rgba(0,0,0,.5)"},children:"♥"})]})]}),R&&F.jsxs("div",{className:"absolute inset-0 z-40",role:"dialog","aria-label":"主线菜单",children:[F.jsx("button",{type:"button","aria-label":"关闭主线菜单",onClick:()=>C(!1),className:"absolute inset-0 bg-black/35"}),F.jsxs("div",{className:"absolute right-4 top-[104px] w-[76%] max-w-[320px] overflow-hidden rounded-[26px] bg-[#141a21]/95 text-white shadow-2xl ring-1 ring-white/10 backdrop-blur-xl",children:[[{label:"查看玩家数值",icon:F.jsx(Jd,{size:21,className:"text-[#ffb7d1]"}),fn:()=>{C(!1),y("player")}},{label:"查看角色数值",icon:F.jsx(Ct,{size:21,className:"text-[#ffb7d1]"}),fn:()=>{C(!1),y("chars")}},{label:"本回合数值变化",icon:F.jsx(es,{size:21,className:"text-[#3ddc97]"}),fn:()=>{C(!1),y("changes")}},{label:"存档 / 读档",icon:F.jsx(js,{size:21,className:"text-[#74c0fc]"}),fn:()=>{C(!1),y("save")}},{label:"剧情摘要",icon:F.jsx(qs,{size:21,className:"text-[#c3a6ff]"}),fn:()=>{C(!1),y("summary")}},{label:"剧情回顾",icon:F.jsx(qs,{size:21,className:"text-[#c3a6ff]"}),fn:()=>{C(!1),y("recap")}},{label:"选择背景",icon:F.jsx(Kl,{size:21,className:"text-[#ffb7d1]"}),fn:()=>{C(!1),y("bg")}},{label:"编辑当前剧本",icon:F.jsx(Ms,{size:21,className:"text-white/80"}),fn:()=>t.openApp("script")},{label:"修改指令",icon:F.jsx("span",{className:"text-[18px]",children:"\uD83C\uDFAC"}),fn:()=>{C(!1),f(!0)}},{label:rk?"再点一次确认重新开始":"重新开始",icon:F.jsx(hf,{size:21,className:"text-white/80"}),fn:()=>{if(!rk){rh(!0);return}rh(!1),C(!1),mlSnapClear(),mlParaRef.current=0,mlShowOptsRef.current=!1,mlRoundRef.current=1,mlPosKeyRef.current="",(()=>{try{localStorage.removeItem("juqing-mainline-pos-v1");localStorage.removeItem("jq-local-story-photos-v1")}catch(_){}})(),t.update((V)=>({...V,mainline:{...V.mainline,started:!1,round:1,history:[],paragraphs:[],options:[],bgImg:null,pendingChoice:null,pendingTruncation:null}})),t.showToast("主线从第一回合重新开始啦")}}].map((V)=>F.jsxs("button",{type:"button",onClick:V.fn,className:"flex w-full items-center gap-3.5 px-6 py-4 text-left text-[16.5px] font-medium active:bg-white/[0.07]",children:[F.jsx("span",{className:"flex w-6 shrink-0 justify-center",children:V.icon}),V.label]},V.label)),F.jsx("div",{className:"border-t border-white/[0.08]",children:F.jsxs("button",{type:"button","aria-label":k?"确认退出当前剧本":"退出当前剧本",onClick:()=>{if(!k){h(!0);return}h(!1),C(!1),t.goHome(),t.showToast("已退出当前剧本，进度都保存着")},className:"flex w-full items-center gap-3.5 px-6 py-4 text-left text-[16.5px] font-semibold text-[#ff8a80] active:bg-white/[0.07]",children:[F.jsx("span",{className:"flex w-6 shrink-0 justify-center",children:F.jsx(Cs,{size:21})}),k?"再点一次确认退出":"退出当前剧本"]})})]})]}),sumOpen&&F.jsxs("div",{className:"absolute inset-0 z-40 flex items-end bg-black/45",role:"dialog","aria-label":"AI 总结回合剧情",children:[F.jsxs("div",{className:"w-full rounded-t-[28px] bg-white px-5 pb-10 pt-4 text-[#2b2135] shadow-2xl",children:[F.jsxs("div",{className:"mb-3 flex items-center justify-between",children:[F.jsx("h3",{className:"text-[17px] font-black",children:"✨ AI 总结回合剧情"}),F.jsx("button",{type:"button",onClick:()=>setSumOpen(!1),"aria-label":"关闭总结",className:"flex h-9 w-9 items-center justify-center rounded-full bg-black/5 text-lg font-bold",children:"×"})]}),sumBusy?F.jsx("p",{className:"py-4 text-center text-sm text-[#8b7fa8]",children:"AI 正在读这回合的剧情…"}):F.jsx("p",{className:"whitespace-pre-wrap text-[15px] leading-relaxed",children:sumText||"还没有总结。"}),!sumBusy&&F.jsx("button",{type:"button",onClick:doMlSummary,className:"mt-4 w-full rounded-full bg-[#ff5f8f] py-3 text-sm font-black text-white active:scale-[0.98]",children:"再总结一次"})]})]}),
+]}),F.jsxs("div",{ref:mlComposerRef,className:"story-composer relative z-10 px-6 pt-3",style:{paddingBottom:"calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))",display:mlComposerHidden?"none":undefined},children:[F.jsxs("form",{className:"flex items-center gap-2",onSubmit:(V)=>{V.preventDefault();let U=i.trim();if(!U||E)return;l("");Ae(U)},children:[F.jsx("label",{htmlFor:"mainline-input",className:"sr-only",children:"输入行动或者对话"}),F.jsx("input",{id:"mainline-input",value:i,onChange:(V)=>l(V.target.value),placeholder:"输入行动或者对话",maxLength:300,className:"min-w-0 flex-1 rounded-full border border-white/30 bg-black/30 px-5 py-3.5 text-[15px] text-white outline-none backdrop-blur placeholder:text-white/55"}),F.jsx("button",{type:"submit","aria-label":"发送行动",disabled:!i.trim()||E,className:"flex h-12 w-12 shrink-0 items-center justify-center text-[24px] leading-none text-white disabled:opacity-40",style:{textShadow:"0 1px 8px rgba(0,0,0,.65),0 0 3px rgba(0,0,0,.5)"},children:"♥"})]})]}),R&&F.jsxs("div",{className:"absolute inset-0 z-40",role:"dialog","aria-label":"主线菜单",children:[F.jsx("button",{type:"button","aria-label":"关闭主线菜单",onClick:()=>C(!1),className:"absolute inset-0 bg-black/35"}),F.jsxs("div",{className:"absolute right-4 top-[104px] w-[76%] max-w-[320px] overflow-hidden rounded-[26px] bg-[#141a21]/95 text-white shadow-2xl ring-1 ring-white/10 backdrop-blur-xl",children:[F.jsxs("div",{className:"border-b border-white/[0.08] px-6 py-3.5",children:[F.jsx("p",{className:"text-[13px] font-bold text-white/90",children:["第 ",ge.round," 回合",ge.location?" · "+ge.location:""]}),e.activeScriptId==="sim-adoptive-father"&&e.simulator?F.jsx("button",{type:"button","data-jq44-keep":"1",onClick:()=>{C(!1);try{if(window.__yfOpenStatusSheet)window.__yfOpenStatusSheet()}catch(_){}},className:"mt-1.5 block w-full text-left text-[12.5px] font-semibold leading-relaxed text-[#ffb7d1] active:opacity-70",children:["养父模拟器 · 第 ",(e.simulator.day||1)," 天 · 行动 ",(e.simulator.actionsLeft??"—")," · 养父：",(e.simulator.profile||{}).leadName||"他",(e.simulator.profile||{}).leadIdentity?"（"+((e.simulator.profile||{}).leadIdentity==="__custom"?((e.simulator.profile||{}).leadIdentityCustom||""):((e.simulator.profile||{}).leadIdentity||""))+"）":"", " ›"]}):null]}),[{label:"查看玩家数值",icon:F.jsx(Jd,{size:21,className:"text-[#ffb7d1]"}),fn:()=>{C(!1),y("player")}},{label:"查看角色数值",icon:F.jsx(Ct,{size:21,className:"text-[#ffb7d1]"}),fn:()=>{C(!1),y("chars")}},{label:"本回合数值变化",icon:F.jsx(es,{size:21,className:"text-[#3ddc97]"}),fn:()=>{C(!1),y("changes")}},{label:"存档 / 读档",icon:F.jsx(js,{size:21,className:"text-[#74c0fc]"}),fn:()=>{C(!1),y("save")}},{label:"剧情摘要",icon:F.jsx(qs,{size:21,className:"text-[#c3a6ff]"}),fn:()=>{C(!1),y("summary")}},{label:"剧情回顾",icon:F.jsx(qs,{size:21,className:"text-[#c3a6ff]"}),fn:()=>{C(!1),y("recap")}},{label:"选择背景",icon:F.jsx(Kl,{size:21,className:"text-[#ffb7d1]"}),fn:()=>{C(!1),y("bg")}},{label:"编辑当前剧本",icon:F.jsx(Ms,{size:21,className:"text-white/80"}),fn:()=>t.openApp("script")},{label:"修改指令",icon:F.jsx("span",{className:"text-[18px]",children:"\uD83C\uDFAC"}),fn:()=>{C(!1),f(!0)}},{label:rk?"再点一次确认重新开始":"重新开始",icon:F.jsx(hf,{size:21,className:"text-white/80"}),fn:()=>{if(!rk){rh(!0);return}rh(!1),C(!1),mlSnapClear(),mlParaRef.current=0,mlShowOptsRef.current=!1,mlRoundRef.current=1,mlPosKeyRef.current="",(()=>{try{localStorage.removeItem("juqing-mainline-pos-v1");localStorage.removeItem("jq-local-story-photos-v1")}catch(_){}})(),t.update((V)=>({...V,mainline:{...V.mainline,started:!1,round:1,history:[],paragraphs:[],options:[],bgImg:null,pendingChoice:null,pendingTruncation:null}})),t.showToast("主线从第一回合重新开始啦")}}].map((V)=>F.jsxs("button",{type:"button",onClick:V.fn,className:"flex w-full items-center gap-3.5 px-6 py-4 text-left text-[16.5px] font-medium active:bg-white/[0.07]",children:[F.jsx("span",{className:"flex w-6 shrink-0 justify-center",children:V.icon}),V.label]},V.label)),F.jsx("div",{className:"border-t border-white/[0.08]",children:F.jsxs("button",{type:"button","aria-label":k?"确认退出当前剧本":"退出当前剧本",onClick:()=>{if(!k){h(!0);return}h(!1),C(!1),t.goHome(),t.showToast("已退出当前剧本，进度都保存着")},className:"flex w-full items-center gap-3.5 px-6 py-4 text-left text-[16.5px] font-semibold text-[#ff8a80] active:bg-white/[0.07]",children:[F.jsx("span",{className:"flex w-6 shrink-0 justify-center",children:F.jsx(Cs,{size:21})}),k?"再点一次确认退出":"退出当前剧本"]})})]})]}),sumOpen&&F.jsxs("div",{className:"absolute inset-0 z-40 flex items-end bg-black/45",role:"dialog","aria-label":"AI 总结回合剧情",children:[F.jsxs("div",{className:"w-full rounded-t-[28px] bg-white px-5 pb-10 pt-4 text-[#2b2135] shadow-2xl",children:[F.jsxs("div",{className:"mb-3 flex items-center justify-between",children:[F.jsx("h3",{className:"text-[17px] font-black",children:"✨ AI 总结回合剧情"}),F.jsx("button",{type:"button",onClick:()=>setSumOpen(!1),"aria-label":"关闭总结",className:"flex h-9 w-9 items-center justify-center rounded-full bg-black/5 text-lg font-bold",children:"×"})]}),sumBusy?F.jsx("p",{className:"py-4 text-center text-sm text-[#8b7fa8]",children:"AI 正在读这回合的剧情…"}):F.jsx("p",{className:"whitespace-pre-wrap text-[15px] leading-relaxed",children:sumText||"还没有总结。"}),!sumBusy&&F.jsx("button",{type:"button",onClick:doMlSummary,className:"mt-4 w-full rounded-full bg-[#ff5f8f] py-3 text-sm font-black text-white active:scale-[0.98]",children:"再总结一次"})]})]}),
 editOpen&&F.jsxs("div",{className:"absolute inset-0 z-40 flex items-end bg-black/45",role:"dialog","aria-label":"修改剧情",children:[F.jsxs("div",{className:"w-full rounded-t-[28px] bg-white px-5 pb-10 pt-4 text-[#2b2135] shadow-2xl",children:[F.jsxs("div",{className:"mb-2 flex items-center justify-between",children:[F.jsx("h3",{className:"text-[17px] font-black",children:"✏️ 修改剧情"}),F.jsx("button",{type:"button",onClick:()=>setEditOpen(!1),"aria-label":"关闭修改剧情",className:"flex h-9 w-9 items-center justify-center rounded-full bg-black/5 text-lg font-bold",children:"×"})]}),F.jsx("p",{className:"text-[13px] leading-relaxed text-[#8b7fa8]",children:"直接改本回合的剧情正文，一段一个空行。保存后从第一段重新讲。"}),F.jsx("textarea",{value:editText,onChange:(ev)=>setEditText(ev.target.value),rows:8,className:"mt-3 w-full rounded-2xl bg-[#f6f3f8] p-4 text-[15px] leading-relaxed text-[#2b2135] outline-none","aria-label":"剧情正文"}),F.jsxs("div",{className:"mt-3 flex gap-2",children:[F.jsx("button",{type:"button",onClick:saveMlEdit,className:"flex-1 rounded-full bg-[#ff5f8f] py-3 text-sm font-black text-white active:scale-[0.98]",children:"保存修改"}),F.jsx("button",{type:"button",onClick:()=>setEditOpen(!1),className:"flex-1 rounded-full bg-black/5 py-3 text-sm font-black text-[#2b2135] active:scale-[0.98]",children:"取消"})]})]})]}),p&&F.jsx("div",{className:"absolute inset-0 z-40 flex items-end bg-black/55",role:"dialog","aria-label":"主线面板",children:F.jsxs("div",{className:"max-h-[84%] w-full overflow-y-auto rounded-t-[28px] bg-[#141a21] px-5 pb-12 pt-4 text-white shadow-2xl",children:[F.jsxs("div",{className:"flex items-center justify-between",children:[F.jsx("h2",{className:"text-[18px] font-black",children:p==="player"?"玩家数值":p==="chars"?"角色数值":p==="changes"?"本回合数值变化":p==="save"?"存档 / 读档":p==="summary"?"剧情摘要":p==="recap"?"剧情回顾":"选择背景"}),F.jsx("button",{type:"button",onClick:()=>y(""),"aria-label":"关闭面板",className:"flex h-9 w-9 items-center justify-center rounded-full bg-white/10",children:F.jsx(ot,{size:18})})]}),p==="player"&&F.jsxs("div",{className:"mt-4 space-y-3",children:[F.jsxs("div",{className:"rounded-[22px] bg-white/[0.06] p-4",children:[F.jsxs("p",{className:"text-[16px] font-bold",children:[e.me.name,e.me.job?` · ${e.me.job}`:""]}),F.jsx("p",{className:"mt-1.5 text-[14px] leading-relaxed text-white/70",children:[e.me.personality,e.me.appearance,e.me.background].filter(Boolean).join("；")||"还没填特征。"})]}),F.jsx("div",{className:"grid grid-cols-3 gap-2.5 text-center",children:[["钱包",`¥${e.coins.toLocaleString()}`],["回复次数",String(e.replyCount)],["当前回合",String(K.round)]].map(([V,U])=>F.jsxs("div",{className:"rounded-[20px] bg-white/[0.06] px-2 py-4",children:[F.jsx("p",{className:"text-[19px] font-black",children:U}),F.jsx("p",{className:"mt-0.5 text-[12.5px] text-white/50",children:V})]},V))})]}),p==="recap"&&F.jsxs("div",{className:"story-recap",children:[
  F.jsx("h2",{children:"剧情回顾"}),
  F.jsxs("div",{className:"mt-3 rounded-[18px] bg-white/[0.06] p-4",children:[F.jsx("button",{type:"button",onClick:doMlRecapSummary,className:"rounded-full bg-[#ff5f8f] px-4 py-2 text-[14px] font-bold text-white active:scale-95",children:"✨ AI 总结剧情回顾"}),F.jsx("p",{id:"jq57-recap-summary",className:"mt-2 whitespace-pre-wrap text-[14px] leading-relaxed text-white/75",children:"点上面生成一份目前为止的剧情回顾：关键情节 + 关系进展。没接 API 时用本地回顾代替。"})]}),
@@ -33170,6 +33225,7 @@ function cleanMainline(){
  menu.querySelectorAll("button").forEach(function(btn){
   var label=(btn.getAttribute("aria-label")||"").trim();
   if(label==="关闭主线菜单")return;
+  if(btn.hasAttribute("data-jq44-keep")){btn.classList.remove("jq44-hide");return}
   var text=(btn.textContent||"").trim().replace(/^[^\u4e00-\u9fffA-Za-z]+/,"");
   var keep=MENU_KEEP[text];
   if(!keep){btn.classList.add("jq44-hide");return}
@@ -52944,6 +53000,12 @@ html body:has([data-app-view="kkt"]) :is(.jq50-btn.ghost, .jq20-btn.ghost, .jq35
 [data-app-view="mainline"] .story-paper #mainline-input{background:rgba(10,6,18,.42)!important;color:#fff!important;border:1px solid rgba(255,255,255,.3)!important}
 [data-app-view="mainline"] .story-paper #mainline-input::placeholder{color:rgba(255,255,255,.62)!important}
 [data-app-view="mainline"] .story-paper .story-composer button[type="submit"]{background:transparent!important;color:#fff!important}
+/* v69 主线新布局：右侧竖列按钮；音乐悬浮球在主线里隐藏（BGM 控制已收进右列，其他界面不动） */
+body.jq44-in-mainline .jq39-music-float{display:none!important}
+.ml-rail{position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:7px}
+.ml-rail-btn{display:flex;width:38px;height:38px;align-items:center;justify-content:center;border-radius:999px;border:1px solid rgba(255,255,255,.32);background:rgba(18,12,26,.42);color:#fff;box-shadow:0 4px 16px rgba(8,5,14,.35);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;padding:0}
+.ml-rail-btn:active{background:rgba(18,12,26,.6);transform:scale(.94)}
+.ml-rail-btn .ml-rail-glyph{font-size:18px;line-height:1}
 /* 模拟器封面：画面往下调，六个人都看得见 */
 .wallet-balance-dialog {
   width:min(400px,calc(100vw - 30px));max-height:84dvh;margin:auto;padding:0;overflow:auto;
@@ -56178,7 +56240,7 @@ function yfAvatarFor(name,old){
  }
  return yfMemberPhoto(name);
 }
-window.__yfMemberPhoto=yfMemberPhoto;window.__yfAvatarFor=yfAvatarFor;
+window.__yfMemberPhoto=yfMemberPhoto;window.__yfAvatarFor=yfAvatarFor;window.__yfOpenStatusSheet=yfOpenStatusSheet;
 /* v68b2-0 存档头像迁移：老存档里角色 avatarImg 可能是别人的照片（例如养父角色存的是 assets/jay-local-21.jpg，即朴综星的照片），
    角色卡/聊天里直接读 avatarImg 的地方就会一直显示错的人，直到重新配置模拟器才好。
    加载时把“图库里能认出人、且人与角色名不符”的 avatarImg 换成该角色自己的照片；
@@ -57325,19 +57387,8 @@ function yfEnsureMainlineStatus(){
   if(old)old.remove();
   return;
  }
- var header=view.querySelector(".story-header");
- if(!header)return;
- if(!old){
-  old=document.createElement("button");
-  old.id="yf-mainline-status";old.type="button";
-  old.setAttribute("aria-label","查看养父模拟器状态");
-  old.onclick=yfOpenStatusSheet;
- }
- if(old.parentNode!==header.parentNode||old.previousSibling!==header){
-  header.parentNode.insertBefore(old,header.nextSibling);
- }
- var html="<b>养父模拟器</b> · "+yfEsc(yfStatusSummary(s));
- if(old.innerHTML!==html)old.innerHTML=html;
+ /* v69: 顶栏已删，pill 不再挂 header 后面（信息改放主线菜单顶部，点开仍是 yfOpenStatusSheet）；残留的旧 pill 清掉 */
+ if(old)old.remove();
 }
 function yfCloseStatusSheet(){
  var sheet=document.getElementById("yf-sim-sheet");
@@ -57605,7 +57656,18 @@ function yfPhotoPerson(name){
  var s=yfGs();
  if(s&&s.activeScriptId===YF_SCRIPT_ID&&s.simulator){
   var lead=yfLeadChar(s.simulator.profile||{});
-  if(String(name||"").trim()===lead.name)return "朴综星";
+  if(String(name||"").trim()===lead.name){
+   /* v69: 名字本身在图库里有照片（比如养父就是梁祯元）时用他自己的照片，
+      不要重定向到朴综星——否则换照片选择器默认显示的都是别人的照片，
+      立绘“点了梁祯元、选中的却是朴综星”。只有名字在图库里根本找不到
+      照片（玩家自定的名字）时，才用朴综星的照片库给养父一张脸。 */
+   var lib=window.__localImages;
+   if(lib&&lib.files&&lib.personName){
+    var has=lib.files.some(function(f){return f.kind==="portrait"&&lib.personName(f.person)===lib.personName(name)});
+    if(has)return name;
+   }
+   return "朴综星";
+  }
  }
  return name;
 }
