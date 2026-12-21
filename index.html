@@ -228,6 +228,20 @@ function readStoryCache(){
  if(storyCache)return storyCache;
  try{storyCache=JSON.parse(localStorage.getItem(storyKey)||"{}")}catch(e){storyCache={}}
  if(!storyCache||typeof storyCache!=="object"||Array.isArray(storyCache))storyCache={};
+ /* 修复旧存档里被写错的立绘缓存：某回合缓存的照片若不是该组人物的照片（比如梁祯元的组里存了朴综星的照片），删掉它，下次按当前人物重新选图。 */
+ try{
+  var _cat=window.__imageCatalog||[],_bySrc={};
+  _cat.forEach(function(f){if(f&&f.src)_bySrc[f.src]=f.person;});
+  Object.keys(storyCache).forEach(function(g){
+   var rec=storyCache[g];if(!rec||!rec.rounds)return;
+   var person=null;try{person=JSON.parse(g)[1];}catch(e){}
+   if(!person)return;
+   Object.keys(rec.rounds).forEach(function(r){
+    var s=rec.rounds[r]&&rec.rounds[r].src;
+    if(s&&_bySrc[s]&&_bySrc[s]!==person)delete rec.rounds[r];
+   });
+  });
+ }catch(e){}
  return storyCache;
 }
 function saveStoryCache(){
@@ -3202,14 +3216,14 @@ D. 选项文字 | 一句小字说明\n[主角]（这一回合的男主是谁，�
  N(resume.paragraphs,resume.options,resume.location,"",null,resume.scriptCursor);
  S(!1);return;
 }
-if(window.__jqStoryFlow.isImported(e)){
+if(window.__jqStoryFlow.isImported(e)&&!(e.dmOnceNotes&&e.dmOnceNotes.length)){
  const segment=window.__jqStoryFlow.advance(e,U,V);
  if(segment){var __segLead=(segment.speakers||[]).find(function(s){return s&&s!=="你"})||"";N(segment.paragraphs,segment.options,segment.location,"",null,segment.scriptCursor,segment.speakers,true,__segLead);S(!1);return;}
  t.update(state=>({...state,mainlineWriting:false,mainline:{...state.mainline,pendingChoice:null,pendingTruncation:null}}));
  try{mlSnapClearPending()}catch(_){}
  t.showToast("剧本读完了，先用内置剧情继续写");
  /* v57 第 34/36 项：剧本读完也不卡住——不 return，往下走内置剧情兜底，主线继续推进 */
-}let z=fH[(U.round-1)%fH.length],__jqOnce51=(e.dmOnceNotes||[])[0],__jqOnceText51=__jqOnce51?String(__jqOnce51).replace(/^玩家指令（[^）]*）[:：]\s*/,"").replace(/。台词、走向和插图位置都按这个要求改.*$/,"").trim():"",ue=[`你选择了：${V}。`,...(__jqOnceText51?[__jqOnceText51]:[]),...z.p.map((ie)=>Vt(ie,a,e.me))];if(!t.apiOn)ue.push("（还没接 API，这是内置剧情。去「设置 → API」接上后，主线会由你的模型按剧本和世界书实时生成。）");N(ue,z.o,z.loc,"",{affection:1},null,null,null,a.name),S(!1)},dt=()=>{let V=K.history[K.history.length-1];if(!V){t.showToast("已经是第一回合啦，没法撤销");return}var __d=K.lastStatsDelta;if(__d&&__d.charId&&((__d.affection||0)||(__d.intimacy||0)||(__d.trust||0)))t.applyStats(__d.charId,{affection:-( __d.affection||0),intimacy:-( __d.intimacy||0),trust:-( __d.trust||0)},"撤回");t.update((U)=>({...U,mainline:{...U.mainline,...V,started:!0,history:U.mainline.history.slice(0,-1),pendingChoice:null,pendingTruncation:null}})),mlParaRef.current=Math.max(0,mlChunkParas57(V.paragraphs||[]).length-1),mlShowOptsRef.current=!0,mlRoundRef.current=V.round,mlPosKeyRef.current=mlFingerprint(V.paragraphs||[]),(mlTypingRef.current&&(clearInterval(mlTypingRef.current),mlTypingRef.current=null,mlTypingParaRef.current=-1)),mlSetPara(mlParaRef.current),mlSetTyped((mlChunkParas57(V.paragraphs||[]))[mlParaRef.current]||""),mlSetShowOpts(!0),mlSavePos(),mlSnapSave({activeScriptId:e.activeScriptId,mainline:{...V,started:!0,history:K.history.slice(0,-1),pendingChoice:null,pendingTruncation:null}}),t.showToast(`撤销到第 ${V.round} 回合`)},Qe=async()=>{let __tr=ge.pendingTruncation;if(!__tr||E)return;Ae(__tr.choice,{partialText:__tr.partialText||"",partialParas:__tr.partialParas||[],attempts:__tr.attempts||0})},J=ra.useMemo(()=>{if(!b.trim())return 0;return[...ge.paragraphs,...K.history.flatMap((U)=>U.paragraphs)].join(`
+}let z=fH[(U.round-1)%fH.length],__jqOnce51=(e.dmOnceNotes||[])[0],__jqOnceText51=__jqOnce51?String(__jqOnce51).replace(/^玩家指令（[^）]*）[:：]\s*/,"").replace(/。台词、走向和插图位置都按这个要求改.*$/,"").trim():"",ue=[`你选择了：${V}。`,...(__jqOnceText51?[__jqOnceText51]:[]),...z.p.map((ie)=>Vt(ie,a,e.me))];if(!t.apiOn)ue.push("（还没接 API，这是内置剧情。去「设置 → API」接上后，主线会由你的模型按剧本和世界书实时生成。）");N(ue,z.o,z.loc,"",{affection:1},null,null,null,a.name),S(!1),__jqOnceText51&&!t.apiOn&&t.showToast("DM 指令已用在本回合（内置剧情）。接上 API 后，剧情会真的按你写的演。")},dt=()=>{let V=K.history[K.history.length-1];if(!V){t.showToast("已经是第一回合啦，没法撤销");return}var __d=K.lastStatsDelta;if(__d&&__d.charId&&((__d.affection||0)||(__d.intimacy||0)||(__d.trust||0)))t.applyStats(__d.charId,{affection:-( __d.affection||0),intimacy:-( __d.intimacy||0),trust:-( __d.trust||0)},"撤回");t.update((U)=>({...U,mainline:{...U.mainline,...V,started:!0,history:U.mainline.history.slice(0,-1),pendingChoice:null,pendingTruncation:null}})),mlParaRef.current=Math.max(0,mlChunkParas57(V.paragraphs||[]).length-1),mlShowOptsRef.current=!0,mlRoundRef.current=V.round,mlPosKeyRef.current=mlFingerprint(V.paragraphs||[]),(mlTypingRef.current&&(clearInterval(mlTypingRef.current),mlTypingRef.current=null,mlTypingParaRef.current=-1)),mlSetPara(mlParaRef.current),mlSetTyped((mlChunkParas57(V.paragraphs||[]))[mlParaRef.current]||""),mlSetShowOpts(!0),mlSavePos(),mlSnapSave({activeScriptId:e.activeScriptId,mainline:{...V,started:!0,history:K.history.slice(0,-1),pendingChoice:null,pendingTruncation:null}}),t.showToast(`撤销到第 ${V.round} 回合`)},Qe=async()=>{let __tr=ge.pendingTruncation;if(!__tr||E)return;Ae(__tr.choice,{partialText:__tr.partialText||"",partialParas:__tr.partialParas||[],attempts:__tr.attempts||0})},J=ra.useMemo(()=>{if(!b.trim())return 0;return[...ge.paragraphs,...K.history.flatMap((U)=>U.paragraphs)].join(`
 `).split(b.trim()).length-1},[b,ge.paragraphs,K.history]);ra.useEffect(()=>{try{var snap=mlSnapRead();if(!snap)return;if((snap.scriptId||"")!==(e.activeScriptId||""))return;var cur=e.mainline;if(!cur||!cur.started)return;var prevHist=(snap.history||[])[(snap.history||[]).length-1]||{};var snapParas=(snap.paragraphs||[]).join("\n"),curParas=(cur.paragraphs||[]).join("\n");if(snap.round>(cur.round||1)||(snap.round===(cur.round||1)&&snapParas&&snapParas!==curParas)){t.update((st)=>{var m=st.mainline;if(!m||!m.started||m.round>snap.round)return st;var live=m.incomingCall,sc=snap.incomingCall,keep=live||(sc&&sc.scriptId===(st.activeScriptId||"")&&!(st.chat||[]).some(function(msg){return msg.id===sc.id})?sc:null);return{...st,mainline:{...m,round:snap.round,paragraphs:snap.paragraphs||m.paragraphs,options:snap.options||m.options,location:snap.location||m.location,dateLabel:snap.dateLabel||m.dateLabel,timeLabel:snap.timeLabel||m.timeLabel,scriptCursor:snap.scriptCursor??m.scriptCursor,speakers:snap.speakers||m.speakers,lastStatsDelta:snap.lastStatsDelta||m.lastStatsDelta,history:snap.history||m.history,incomingCall:keep||safePlanWeChatIncoming(st,snap.round,snap.paragraphs||[],prevHist.paragraphs||[],prevHist.chosen||""),pendingChoice:null,pendingTruncation:null}}});if(snap.round>(cur.round||1))t.showToast("已恢复到离开时的回合")}else if(snap.pendingTruncation&&snap.pendingTruncation.round===(cur.round||1)&&!cur.pendingTruncation){t.update((st)=>{var m=st.mainline;if(!m||!m.started||m.pendingTruncation)return st;return{...st,mainline:{...m,pendingTruncation:snap.pendingTruncation}}})}else if(snap.pendingChoice&&snap.pendingChoice.round===(cur.round||1)&&!cur.pendingChoice){t.update((st)=>{var m=st.mainline;if(!m||!m.started||m.pendingChoice)return st;return{...st,mainline:{...m,pendingChoice:snap.pendingChoice}}})}else if(!cur.incomingCall&&snap.round===(cur.round||1)){var sc2=snap.incomingCall,keep2=(sc2&&sc2.scriptId===(e.activeScriptId||"")&&!(e.chat||[]).some(function(msg){return msg.id===sc2.id})?sc2:null);var replan=keep2||safePlanWeChatIncoming(e,cur.round||1,snap.paragraphs||cur.paragraphs||[],prevHist.paragraphs||[],prevHist.chosen||"");if(replan)t.update((st)=>{var m=st.mainline;if(!m||!m.started||m.incomingCall)return st;return{...st,mainline:{...m,incomingCall:replan}}})}}catch(_){}},[]);ra.useEffect(()=>{var h=()=>{try{if(document.visibilityState==="hidden"){mlSavePos();mlSnapSave(window.__juqing.getState())}}catch(_){}};document.addEventListener("visibilitychange",h);window.addEventListener("pagehide",h);return()=>{try{mlSavePos();mlSnapSave(window.__juqing.getState())}catch(_){}document.removeEventListener("visibilitychange",h);window.removeEventListener("pagehide",h)}},[]);var mlAccent=ML_ACCENT[a.name]||"#f2a93b";
 var mlBoxRef=ra.useRef(null),mlTypingParaRef=ra.useRef(-1);
 var mlParas=ra.useMemo(function(){return mlChunkParas57(ge.paragraphs||[])},[ge.paragraphs]);
@@ -3474,7 +3488,19 @@ ra.useEffect(function(){
 },[ge.round,a.id,mlParas]);
 ra.useEffect(function(){
  if(!mlSpeakerName){mlPortRef.current=-1;mlSetPort(-1);return;}
- var pick=window.__localImages.storyPortrait(e.activeScriptId,mlSpeakerName,ge.round,ge.location,(mlParas[mlPara]||"")+" "+(ge.location||""));
+ var lib=window.__localImages;if(!lib){mlPortRef.current=-1;mlSetPort(-1);return;}
+ var pick=-1;
+ try{pick=lib.storyPortrait(e.activeScriptId,mlSpeakerName,ge.round,ge.location,(mlParas[mlPara]||"")+" "+(ge.location||""));}catch(err){pick=-1;}
+ /* 绝不显示别人的照片：拿到立绘后核对一次人物，对不上就按当前说话人重新选；选不到就回落到头像，绝不留着上一段的旧照片。 */
+ try{
+  if(pick<=-2){
+   var _ports=(lib.files||[]).filter(function(f){return f&&f.kind==="portrait";});
+   var _pf=_ports[-pick-2];
+   if(!_pf||lib.personName(_pf.person)!==lib.personName(mlSpeakerName)){
+    pick=lib.choosePort(mlSpeakerName,ge.location,(mlParas[mlPara]||"")+" "+(ge.location||""),undefined,false,ge.round-1);
+   }
+  }
+ }catch(err2){}
  mlPortRef.current=pick;mlSetPort(pick);
 },[ge.round,mlSpeakerName,mlPara]);
 ra.useEffect(function(){if(mlParas[mlPara])mlTypePara(mlPara);},[mlPara,ge.round,mlParas]);
@@ -56171,6 +56197,11 @@ setTimeout(slSyncApi,300);
 #yf-sim .yf-form .yf-sub{color:rgba(246,238,247,.66);font-size:13.5px;margin:0 0 14px;line-height:1.65}
 #yf-sim .yf-sec{font-size:13px;letter-spacing:.2em;color:#ffb7d1;margin:20px 0 10px}
 #yf-sim .yf-field{display:block;margin:0 0 12px}
+ #yf-sim .yf-leads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+ #yf-sim .yf-lead{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px 7px;border:1px solid rgba(255,255,255,.22);border-radius:14px;background:rgba(255,255,255,.07);color:#f6eef7;font-size:12px;cursor:pointer}
+ #yf-sim .yf-lead img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+ #yf-sim .yf-lead i{font-style:normal}
+ #yf-sim .yf-lead.sel{border-color:#ffb7d1;background:rgba(255,183,209,.22);box-shadow:0 0 0 1px #ffb7d1}
 #yf-sim .yf-field>span{display:block;font-size:13px;color:rgba(246,238,247,.75);margin:0 0 5px}
 #yf-sim .yf-field input,#yf-sim .yf-field select,#yf-sim .yf-field textarea{width:100%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;border-radius:14px;padding:12px 14px;font-size:15.5px;outline:none;font:inherit}
 #yf-sim .yf-field textarea{min-height:76px;resize:vertical;line-height:1.6}
@@ -56268,6 +56299,25 @@ var YF_CONTROL_LEVELS=["低","中","高","极高"];
 var YF_LEAD_ID="father";
 var YF_LEAD_INIT={trust:20,dependence:10,possessiveness:35,control:40,jealousy:5,resistance:15,avoidance:30,pressure:25,independence:20};
 /* 单男主：养父。姓名、年龄、身份全部由玩家在建档里定，这里只是模板，具体值由 yfLeadChar(profile) 从建档拼出来。 */
+/* 养父头像：永远用选中男主自己的照片（六位男主立绘库），绝不 fallback 到别人的照片。 */
+function yfMemberPhoto(name){
+ try{
+  var cat=window.__imageCatalog||[];
+  for(var i=0;i<cat.length;i++){var f=cat[i];if(f&&f.kind==="portrait"&&f.person===name)return f.src;}
+ }catch(e){}
+ return null;
+}
+function yfAvatarFor(name,old){
+ if(old){
+  if(/^data:|^blob:|^https?:/.test(old))return old;
+  try{
+   var cat=window.__imageCatalog||[];
+   for(var i=0;i<cat.length;i++){var f=cat[i];if(f&&f.src===old){return f.person===name?old:(yfMemberPhoto(name)||null);}}
+  }catch(e){}
+ }
+ return yfMemberPhoto(name);
+}
+window.__yfMemberPhoto=yfMemberPhoto;window.__yfAvatarFor=yfAvatarFor;
 function yfLeadChar(profile){
  profile=profile||{};
  var identity=profile.leadIdentity==="__custom"?(profile.leadIdentityCustom||"自定义身份"):(profile.leadIdentity||"");
@@ -56284,7 +56334,7 @@ function yfLeadChar(profile){
  if(profile.leadFirstImpression)bits.push("对她最初的印象："+profile.leadFirstImpression);
  if(profile.leadPrivate)bits.push("私生活："+profile.leadPrivate);
  var persona=bits.join("；")||"首尔权势圈子里说一不二的男人，习惯掌控一切，也习惯了自己养父的身份。";
- return {id:YF_LEAD_ID,name:name,age:Number(profile.leadAge)||0,img:"",role:identity||profile.leadJob||"企业掌权者",
+ return {id:YF_LEAD_ID,name:name,age:Number(profile.leadAge)||0,img:yfMemberPhoto(name)||"",role:identity||profile.leadJob||"企业掌权者",
   rel:"养父（法律上的父亲）",status:profile.leadFirstImpression?("对她的第一印象："+profile.leadFirstImpression):"正在处理公司的事",
   init:yfClone(YF_LEAD_INIT),persona:persona};
 }
@@ -56649,7 +56699,7 @@ function yfBuildCharacters(state,profile,config){
   personality:cfg.personality||old.personality||"",relationship:lead.rel,birthday:old.birthday||"",
   intro:cfg.intro||lead.persona,background:cfg.background||old.background||lead.persona,anniversary:old.anniversary||"",language:old.language||"zh",
   voiceId:old.voiceId||"",voiceName:old.voiceName||"",accounts:accounts,
-  avatarImg:old.avatarImg||"assets/jay-local-21.jpg",isIdol:false,together:false,
+  avatarImg:yfAvatarFor(lead.name,old.avatarImg),isIdol:false,together:false,
   statusText:cfg.statusText||lead.status,job:lead.role,gender:"男",age:String(lead.age||""),
   appearance:profile.leadAppearance||old.appearance||"",target:(profile.targets||["father"]).indexOf(lead.id)>=0,role:"男主",source:"script",scriptId:YF_SCRIPT_ID,
   simulatorStats:{affection:20,intimacy:10,trust:15},
@@ -57044,6 +57094,7 @@ function yfTargetsError(p){
  if(!p||p.targetMode!=="single"||!p.targets||p.targets.length!==1||p.targets[0]!=="father")return "攻略对象只能是养父本人。";
  return "";
 }
+window.__yfRenderForm=yfRenderForm;
 function yfRenderForm(mode,profile){
  var el=yfEnsureRoot(),p=profile?yfCleanProfile(profile):yfCleanProfile({});
  var identityCustom=p.leadIdentity==="__custom";
@@ -57072,6 +57123,7 @@ function yfRenderForm(mode,profile){
    selOpts(YF_ADOPTION_REASONS,p.adoptionReason,"先选一个，或点随机")+'</select></label>'+
   '<button type="button" class="yf-small-btn" data-yf-rand-adopt>🎲 收养原因随机一个</button>'+
   '<div class="yf-sec">男主资料卡（权势养父）</div>'+
+  '<div class="yf-field"><span>养父选谁（六位男主选一个，点一下就行）</span><div class="yf-leads" data-yf-leads>'+["梁祯元","朴综星","沈载伦","朴成训","金善禹","西村力"].map(function(n){var ph=yfMemberPhoto(n)||"";return '<button type="button" class="yf-lead'+(p.leadName===n?" sel":"")+'" data-yf-lead="'+n+'">'+(ph?'<img src="'+ph+'" alt="">':"")+'<i>'+n+'</i></button>'}).join("")+'</div></div>'+
   '<label class="yf-field"><span>姓名（自己填）</span><input name="leadName" value="'+yfEsc(p.leadName)+'" placeholder="他的名字" autocomplete="off"></label>'+
   '<label class="yf-field"><span>年龄（必须比女主大）</span><input name="leadAge" value="'+yfEsc(p.leadAge)+'" placeholder="比如 42" inputmode="numeric" autocomplete="off"></label>'+
   '<label class="yf-field"><span>公开身份（9 选 1，可随机）</span><select name="leadIdentity">'+
@@ -57126,6 +57178,13 @@ function yfRenderForm(mode,profile){
   el.querySelector("[data-yf-identity-custom]").hidden=form.leadIdentity.value!=="__custom";
  }
  form.leadIdentity.onchange=toggleIdentityCustom;toggleIdentityCustom();
+ el.querySelectorAll("[data-yf-lead]").forEach(function(b){
+  b.onclick=function(){
+   form.leadName.value=b.getAttribute("data-yf-lead");
+   el.querySelectorAll("[data-yf-lead]").forEach(function(x){x.classList.toggle("sel",x===b)});
+   error.textContent="养父选好了："+form.leadName.value+"。";
+  };
+ });
  el.querySelector("[data-yf-rand-adopt]").onclick=function(){
   form.adoptionReason.value=yfPick(YF_ADOPTION_REASONS);
   error.textContent="收养原因随机好了："+form.adoptionReason.value+"。";
