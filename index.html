@@ -269,6 +269,18 @@ function queueStoryPortrait(script,name,round,file){
  var records=cache[group]||(cache[group]={rounds:{},queued:null});
  records.queued={afterRound:Number(round)||1,src:file.src};saveStoryCache();return true;
 }
+/* v66: 换照片当回合立即生效（用户 2026-12-21 要求：点了就换，不等下一回合）。
+   直接把选中的照片写进当前回合的记录，storyPortrait 下次读到就立刻返回这张；
+   同时清掉 queued，避免旧的排队照片在下一回合把它顶掉。 */
+function applyStoryPortraitNow(script,name,round,file){
+ if(!file||file.kind!=="portrait"||file.person!==personName(name))return false;
+ var cache=readStoryCache(),group=storyGroup(script,name);
+ var records=cache[group]||(cache[group]={rounds:{},queued:null});
+ if(!records.rounds)records.rounds={};
+ var r=Math.max(1,Number(round)||1);
+ records.rounds[String(r)]={src:file.src,place:"",from:r};
+ records.queued=null;saveStoryCache();return true;
+}
 /* Shared interpretations for the supplied reaction pictures. */
 var reactionRules=[
  ["震惊",/震惊|惊讶|吓到|天哪|天呐|居然|瞪眼|没想到/],
@@ -337,7 +349,7 @@ function pick(options,done){
  dlg.addEventListener("close",function(){dlg.remove()},{once:true});
  document.body.append(dlg);render();dlg.showModal();
 }
-window.__localImages={scene:scene,choosePort:choosePort,portSrc:portSrc,leadPhoto:leadPhoto,personName:personName,pick:pick,files:files,storyPortrait:storyPortrait,queueStoryPortrait:queueStoryPortrait};
+window.__localImages={scene:scene,choosePort:choosePort,portSrc:portSrc,leadPhoto:leadPhoto,personName:personName,pick:pick,files:files,storyPortrait:storyPortrait,queueStoryPortrait:queueStoryPortrait,applyStoryPortraitNow:applyStoryPortraitNow};
 window.__localReactions={meaning:reactionMeaning,choose:reactionFor};
 window.__openLocalGallery=function(){pick({title:"本地图集"})};
 })();
@@ -3151,7 +3163,9 @@ function mlLines57(t){
  var out=[];parts.forEach(function(p){while(p.length>23){out.push(p.slice(0,23));p=p.slice(23)}if(p)out.push(p)});
  return out;
 }
-function pH({gs:e,h:t}){let lead=window.__jqIdentity.identity(e).lead,a=lead||{id:"",name:"",relationship:"",personality:"",intro:""},[i,l]=ra.useState(""),[p,y]=ra.useState(""),[k,h]=ra.useState(!1),[rk,rh]=ra.useState(!1),[E,S]=ra.useState(!1),[R,C]=ra.useState(!1),[g,f]=ra.useState(!1),[I,m]=ra.useState(!1),[b,v]=ra.useState(""),[L,O]=ra.useState(null),[editOpen,setEditOpen]=ra.useState(!1),[sumOpen,setSumOpen]=ra.useState(!1),[sumText,setSumText]=ra.useState(""),[sumBusy,setSumBusy]=ra.useState(!1),[editText,setEditText]=ra.useState(""),Z=ra.useRef(null),[mlPara,mlSetPara]=ra.useState(0),[mlTyped,mlSetTyped]=ra.useState(""),[mlPort,mlSetPort]=ra.useState(-1),[mlAlpha,mlSetAlpha]=ra.useState(8),[mlSize,mlSetSize]=ra.useState(15),[mlShowOpts,mlSetShowOpts]=ra.useState(!1),[mlBoxOpen,mlSetBoxOpen]=ra.useState(!1),mlTypingRef=ra.useRef(null),mlOptsTimerRef=ra.useRef(null),mlPortRef=ra.useRef(-1),mlParaRef=ra.useRef(0),mlShowOptsRef=ra.useRef(!1),mlRoundRef=ra.useRef(1),mlSkipTypeRef=ra.useRef(-1),mlPosKeyRef=ra.useRef(""),K=e.mainline,B=e.scripts.find((V)=>V.id===e.activeScriptId)?.title??"主线",X=jm(K.location||e.scene.name),ve=a?aa(e,a.id):null,mlDhMemo=ra.useMemo(function(){return dH(e)},[e.nodes,e.pointer,e.activeScriptId,e.me,e.scene]),le=()=>{if(K.started)return K;let V=dH(e),U={...K,...V,round:((K.round||0)>1?K.round:1),started:!0,history:(K.history||[]),pendingChoice:null,pendingTruncation:null};return t.update((pe)=>({...pe,mainline:U})),U},ge=K.started?K:{...K,...mlDhMemo,round:((K.round||0)>1?K.round:1)},Ae=async(V,cont)=>{if(E)return;let U=le(),__pc={choice:V,round:U.round,at:Date.now()};S(!0),t.update((ie)=>({...ie,mainlineWriting:!0,mainline:{...ie.mainline,pendingChoice:__pc,pendingTruncation:null}})),O(null);try{mlSnapSave({...e,mainline:{...U,pendingChoice:__pc,pendingTruncation:null}})}catch(_){};let pe={round:U.round,dateLabel:U.dateLabel,timeLabel:U.timeLabel,location:U.location,paragraphs:U.paragraphs,options:U.options,scriptCursor:U.scriptCursor,speakers:U.speakers,chosen:V},N=(ie,W,fe,be,Ce,cursor,speakers,keepOnce51)=>{if(U.lastStatsDelta)pe.lastStatsDelta=U.lastStatsDelta;
+function pH({gs:e,h:t}){let lead=window.__jqIdentity.identity(e).lead,a=lead||{id:"",name:"",relationship:"",personality:"",intro:""},[i,l]=ra.useState(""),[p,y]=ra.useState(""),[k,h]=ra.useState(!1),[rk,rh]=ra.useState(!1),[E,S]=ra.useState(!1),[R,C]=ra.useState(!1),[g,f]=ra.useState(!1),[I,m]=ra.useState(!1),[b,v]=ra.useState(""),[L,O]=ra.useState(null),[editOpen,setEditOpen]=ra.useState(!1),[sumOpen,setSumOpen]=ra.useState(!1),[sumText,setSumText]=ra.useState(""),[sumBusy,setSumBusy]=ra.useState(!1),[editText,setEditText]=ra.useState(""),Z=ra.useRef(null),[mlPara,mlSetPara]=ra.useState(0),[mlTyped,mlSetTyped]=ra.useState(""),[mlPort,mlSetPort]=ra.useState(-1),[mlAlpha,mlSetAlpha]=ra.useState(8),[mlSize,mlSetSize]=ra.useState(15),[mlShowOpts,mlSetShowOpts]=ra.useState(!1),[mlBoxOpen,mlSetBoxOpen]=ra.useState(!1),mlTypingRef=ra.useRef(null),mlOptsTimerRef=ra.useRef(null),mlPortRef=ra.useRef(-1),mlParaRef=ra.useRef(0),mlShowOptsRef=ra.useRef(!1),mlRoundRef=ra.useRef(1),mlSkipTypeRef=ra.useRef(-1),mlPosKeyRef=ra.useRef(""),K=e.mainline,B=e.scripts.find((V)=>V.id===e.activeScriptId)?.title??"主线",X=jm(K.location||e.scene.name),ve=a?aa(e,a.id):null,mlDhMemo=ra.useMemo(function(){return dH(e)},[e.nodes,e.pointer,e.activeScriptId,e.me,e.scene]),le=()=>{if(K.started)return K;let V=dH(e),U={...K,...V,round:((K.round||0)>1?K.round:1),started:!0,history:(K.history||[]),pendingChoice:null,pendingTruncation:null};return t.update((pe)=>({...pe,mainline:U})),U},ge=K.started?K:{...K,...mlDhMemo,round:((K.round||0)>1?K.round:1)},Ae=async(V,cont)=>{if(E)return;let U=le(),__pc={choice:V,round:U.round,at:Date.now()};S(!0),t.update((ie)=>({...ie,mainlineWriting:!0,mainline:{...ie.mainline,pendingChoice:__pc,pendingTruncation:null}})),O(null);try{mlSnapSave({...e,mainline:{...U,pendingChoice:__pc,pendingTruncation:null}})}catch(_){};let pe={round:U.round,dateLabel:U.dateLabel,timeLabel:U.timeLabel,location:U.location,paragraphs:U.paragraphs,options:U.options,scriptCursor:U.scriptCursor,speakers:U.speakers,chosen:V},N=(ie,W,fe,be,Ce,cursor,speakers,keepOnce51,leadName)=>{if(U.lastStatsDelta)pe.lastStatsDelta=U.lastStatsDelta;
+ /* v66 根因修复：每回合记下“场景男主”leadName。之前主线没有按回合记男主，名字牌和照片都只能回退到全局互动对象 a（activeCharId 或第一个男主），AI 写了梁祯元的场景、a 却是朴综星时，两者就一起错成朴综星。现在 API 在 [主角] 里声明场景男主，记到 mainline.leadName；名字牌和照片都以 leadName 为准，不再默认成某一个人。 */
+ var __lead=leadName?mlCastByName(leadName):null;
  /* v57 第 31 项：换回合先把新场景图预加载进缓存，背景切换不卡顿 */
  try{
   var __pic=window.__localImages&&window.__localImages.scene?window.__localImages.scene(fe||U.location,(ie||[]).join(" "),(U.round||0)+1):null;
@@ -3159,7 +3173,7 @@ function pH({gs:e,h:t}){let lead=window.__jqIdentity.identity(e).lead,a=lead||{i
   if(__src){var __im=new Image();__im.src=__src;}
   if(!window.__jqMlSpritePre57){window.__jqMlSpritePre57=1;var __sp=new Image();__sp.src="assets/ml-portraits.jpg";}
  }catch(e){}
- if(t.update((Mt)=>({...Mt,dmOnceNotes:keepOnce51?(Mt.dmOnceNotes||[]):[],mainlineWriting:!1,notifLog:[{id:`ml-${Date.now()}`,round:U.round+1,category:"system",title:a.name?`${a.name} · 当前心情`:"主线新进展",body:ie[0]?.slice(0,90)??"",action:V,time:be||U.timeLabel},...Mt.notifLog??[]].slice(0,200),scene:fe?{...Mt.scene,name:fe}:Mt.scene,mainline:{...Mt.mainline,started:!0,round:U.round+1,paragraphs:ie,options:W.slice(0,4),location:fe||U.location,timeLabel:be||U.timeLabel,history:[...Mt.mainline.history,pe].slice(-30),scriptCursor:cursor??U.scriptCursor,speakers:speakers,lastStatsDelta:Ce&&a.id?{charId:a.id,affection:Ce.affection||0,intimacy:Ce.intimacy||0,trust:Ce.trust||0}:null,incomingCall:Mt.activeScriptId===e.activeScriptId?safePlanWeChatIncoming(Mt,U.round+1,ie,U.paragraphs,V):null,pendingChoice:null,pendingTruncation:null}})),a.id&&Ce&&(Ce.affection||Ce.intimacy||Ce.trust))t.applyStats(a.id,Ce,"主线剧情");try{mlSnapSave({activeScriptId:e.activeScriptId,mainline:{...U,started:!0,round:U.round+1,paragraphs:ie,options:W.slice(0,4),location:fe||U.location,timeLabel:be||U.timeLabel,history:[...(U.history||[]),pe].slice(-30),scriptCursor:cursor??U.scriptCursor,speakers:speakers,lastStatsDelta:Ce&&a.id?{charId:a.id,affection:Ce.affection||0,intimacy:Ce.intimacy||0,trust:Ce.trust||0}:null,pendingChoice:null,pendingTruncation:null}})}catch(_){};mlParaRef.current=0;mlShowOptsRef.current=!1;mlRoundRef.current=U.round+1;mlPosKeyRef.current=mlFingerprint(ie);mlSavePos();try{window.__jqMlLeadPing&&window.__jqMlLeadPing(U.round+1,ie)}catch(e){}window.setTimeout(()=>Z.current?.scrollTo({top:0,behavior:"smooth"}),60)};if(t.apiOn){let ie=Rm(e,`${V} ${U.location} ${B}`,"mainline"),W=e.memories.filter((Ce)=>Ce.charId===a.id).slice(-8).map((Ce)=>Ce.text),fe=[`你是恋爱剧情游戏的 DM，正在推进主线小说《${B}》。男主「${a.name}」（${a.relationship}，性格：${a.personality}，人设：${a.intro||"无"}），女主就是玩家本人，全程用第二人称「你」称呼；正文里绝对不要写女主的名字，不管她叫什么名字都不要在正文里出现她的名字，旁白和叙述一律用「你」，不要用第三人称写她；男主仍叫他的名字。`,window.__jqStoryFlow.castBrief(e),window.__storySocial.storyBrief(e),`当前：第 ${U.round} 回合，地点：${U.location}，时间：${U.dateLabel} ${U.timeLabel}。好感 ${ve?.affection}/100（当前关系阶段：${ve?stageOf57(a,ve):""}），亲密 ${ve?.intimacy}，信任 ${ve?.trust}。`,ie.length?`世界书设定（必须遵守）：
+ if(t.update((Mt)=>({...Mt,dmOnceNotes:keepOnce51?(Mt.dmOnceNotes||[]):[],mainlineWriting:!1,notifLog:[{id:`ml-${Date.now()}`,round:U.round+1,category:"system",title:a.name?`${a.name} · 当前心情`:"主线新进展",body:ie[0]?.slice(0,90)??"",action:V,time:be||U.timeLabel},...Mt.notifLog??[]].slice(0,200),scene:fe?{...Mt.scene,name:fe}:Mt.scene,mainline:{...Mt.mainline,started:!0,round:U.round+1,paragraphs:ie,options:W.slice(0,4),location:fe||U.location,timeLabel:be||U.timeLabel,history:[...Mt.mainline.history,pe].slice(-30),scriptCursor:cursor??U.scriptCursor,speakers:speakers,leadName:__lead?__lead.name:undefined,lastStatsDelta:Ce&&a.id?{charId:a.id,affection:Ce.affection||0,intimacy:Ce.intimacy||0,trust:Ce.trust||0}:null,incomingCall:Mt.activeScriptId===e.activeScriptId?safePlanWeChatIncoming(Mt,U.round+1,ie,U.paragraphs,V):null,pendingChoice:null,pendingTruncation:null}})),a.id&&Ce&&(Ce.affection||Ce.intimacy||Ce.trust))t.applyStats(a.id,Ce,"主线剧情");try{mlSnapSave({activeScriptId:e.activeScriptId,mainline:{...U,started:!0,round:U.round+1,paragraphs:ie,options:W.slice(0,4),location:fe||U.location,timeLabel:be||U.timeLabel,history:[...(U.history||[]),pe].slice(-30),scriptCursor:cursor??U.scriptCursor,speakers:speakers,lastStatsDelta:Ce&&a.id?{charId:a.id,affection:Ce.affection||0,intimacy:Ce.intimacy||0,trust:Ce.trust||0}:null,pendingChoice:null,pendingTruncation:null}})}catch(_){};mlParaRef.current=0;mlShowOptsRef.current=!1;mlRoundRef.current=U.round+1;mlPosKeyRef.current=mlFingerprint(ie);mlSavePos();try{window.__jqMlLeadPing&&window.__jqMlLeadPing(U.round+1,ie)}catch(e){}window.setTimeout(()=>Z.current?.scrollTo({top:0,behavior:"smooth"}),60)};if(t.apiOn){let ie=Rm(e,`${V} ${U.location} ${B}`,"mainline"),W=e.memories.filter((Ce)=>Ce.charId===a.id).slice(-8).map((Ce)=>Ce.text),fe=[`你是恋爱剧情游戏的 DM，正在推进主线小说《${B}》。男主「${a.name}」（${a.relationship}，性格：${a.personality}，人设：${a.intro||"无"}），女主就是玩家本人，全程用第二人称「你」称呼；正文里绝对不要写女主的名字，不管她叫什么名字都不要在正文里出现她的名字，旁白和叙述一律用「你」，不要用第三人称写她；男主仍叫他的名字。`,window.__jqStoryFlow.castBrief(e),window.__storySocial.storyBrief(e),`当前：第 ${U.round} 回合，地点：${U.location}，时间：${U.dateLabel} ${U.timeLabel}。好感 ${ve?.affection}/100（当前关系阶段：${ve?stageOf57(a,ve):""}），亲密 ${ve?.intimacy}，信任 ${ve?.trust}。`,ie.length?`世界书设定（必须遵守）：
 ${ie.join(`
 `)}`:"",
 `世界书是这部剧的准绳：人物、关系、世界规则一律以世界书为准，绝不能写出和世界书冲突的内容，也不要自编和世界书对不上的设定；世界书没写的才可以合理发挥，发挥了也不要和世界书矛盾。`,
@@ -3177,20 +3191,20 @@ ${U.paragraphs.join(`
 A. 选项文字 | 一句小字说明
 B. 选项文字 | 一句小字说明
 C. 选项文字 | 一句小字说明
-D. 选项文字 | 一句小字说明`,Em.zh].filter(Boolean).join(`
-`),be=await t.callApi([{role:"system",content:fe},{role:"user",content:cont?`我的行动：${V}（续写：接着已写出的部分继续，不要从头重写）`:`我的行动：${V}`} ]);if(S(!1),be.ok){let Ce=be.text,$a=(Ce.split(/\[地点\]|\[时间\]|\[数值\]|\[选项\]/)[0]?.replace(/\[正文\]/g,"").trim()??"").split(/\n+/).map((Ee)=>Ee.trim()).filter(Boolean).slice(0,10),G=Ce.match(/\[地点\]\s*(.+)/)?.[1]?.trim()??"",ze=Ce.match(/\[时间\]\s*(\d{1,2}:\d{2})/)?.[1]??"",De=(Ee)=>{let xl=Ce.match(new RegExp(`${Ee}\\s*([+-]\\d+)`));return xl?.[1]?parseInt(xl[1],10):0},We=(Ce.split(/\[选项\]/)[1]??"").split(/\n+/).map((Ee)=>Ee.trim().replace(/^[A-D][.、)]\s*/,"")).filter((Ee)=>Ee.length>1).slice(0,4).map((Ee)=>{let[xl,qu]=Ee.split("|").map((Pa)=>Pa.trim());return{text:xl??Ee,sub:qu??""}}),__mg=(function(){var __m=cont?[...(cont.partialParas||[]),...$a].slice(0,16):$a;if(e.me&&e.me.name&&String(e.me.name).length>=2){var __hn=String(e.me.name);__m=__m.map(function(__pp){return String(__pp||"").split(/(「[^」]*」)/g).map(function(__seg,__si){return __si%2===1?__seg:__seg.split(__hn).join("你")}).join("")});}return __m;})(),__tr=be.truncated===!0||(/\[正文\]/.test(Ce)&&!/\[选项\]/.test(Ce));if(__tr||!$a.length){let __at=(cont&&cont.attempts||0)+1;if(__at>3){t.showToast("续写了 3 次还是没写完，先用内置剧情推进这一回合")}else{let __pt={choice:V,partialText:cont&&cont.partialText?cont.partialText+"\n"+Ce:Ce,partialParas:__mg,round:U.round,attempts:__at,at:Date.now()};t.update((ie)=>({...ie,mainlineWriting:!1,mainline:{...ie.mainline,pendingTruncation:__pt,pendingChoice:null}}));try{mlSnapSave({...e,mainline:{...U,pendingTruncation:__pt,pendingChoice:null}})}catch(_){}return}}if(__mg.length){N(__mg,We.length?We:U.options,G,ze,{affection:De("好感"),intimacy:De("亲密"),trust:De("信任")});return}}else if(be.truncated){let __at=(cont&&cont.attempts||0)+1;if(__at>3){t.showToast("续写了 3 次还是没回上来，先用内置剧情推进这一回合")}else{let __pt={choice:V,partialText:"",partialParas:[],round:U.round,attempts:__at,at:Date.now()};t.update((ie)=>({...ie,mainlineWriting:!1,mainline:{...ie.mainline,pendingTruncation:__pt,pendingChoice:null}}));try{mlSnapSave({...e,mainline:{...U,pendingTruncation:__pt,pendingChoice:null}})}catch(_){}return}}else t.showToast(`API 没回上：${be.error??"未知错误"}，先用内置剧情推进`)}if(U.fansignResume){
+D. 选项文字 | 一句小字说明\n[主角]（这一回合的男主是谁，只写一个名字，比如 梁祯元。必须是这回合真正出场、跟女主互动的主角，不要写只在对话里被提到的人）`,Em.zh].filter(Boolean).join(`
+`),be=await t.callApi([{role:"system",content:fe},{role:"user",content:cont?`我的行动：${V}（续写：接着已写出的部分继续，不要从头重写）`:`我的行动：${V}`} ]);if(S(!1),be.ok){let Ce=be.text.replace(/\[主角\][^\n]*\n?/,""),__leadRaw=(be.text.match(/\[主角\]\s*([^\n]+)/)?.[1]||"").trim(),$a=(Ce.split(/\[地点\]|\[时间\]|\[数值\]|\[选项\]/)[0]?.replace(/\[正文\]/g,"").trim()??"").split(/\n+/).map((Ee)=>Ee.trim()).filter(Boolean).slice(0,10),G=Ce.match(/\[地点\]\s*(.+)/)?.[1]?.trim()??"",ze=Ce.match(/\[时间\]\s*(\d{1,2}:\d{2})/)?.[1]??"",De=(Ee)=>{let xl=Ce.match(new RegExp(`${Ee}\\s*([+-]\\d+)`));return xl?.[1]?parseInt(xl[1],10):0},We=(Ce.split(/\[选项\]/)[1]??"").split(/\n+/).map((Ee)=>Ee.trim().replace(/^[A-D][.、)]\s*/,"")).filter((Ee)=>Ee.length>1).slice(0,4).map((Ee)=>{let[xl,qu]=Ee.split("|").map((Pa)=>Pa.trim());return{text:xl??Ee,sub:qu??""}}),__mg=(function(){var __m=cont?[...(cont.partialParas||[]),...$a].slice(0,16):$a;if(e.me&&e.me.name&&String(e.me.name).length>=2){var __hn=String(e.me.name);__m=__m.map(function(__pp){return String(__pp||"").split(/(「[^」]*」)/g).map(function(__seg,__si){return __si%2===1?__seg:__seg.split(__hn).join("你")}).join("")});}return __m;})(),__tr=be.truncated===!0||(/\[正文\]/.test(Ce)&&!/\[选项\]/.test(Ce));if(__tr||!$a.length){let __at=(cont&&cont.attempts||0)+1;if(__at>3){t.showToast("续写了 3 次还是没写完，先用内置剧情推进这一回合")}else{let __pt={choice:V,partialText:cont&&cont.partialText?cont.partialText+"\n"+Ce:Ce,partialParas:__mg,round:U.round,attempts:__at,at:Date.now()};t.update((ie)=>({...ie,mainlineWriting:!1,mainline:{...ie.mainline,pendingTruncation:__pt,pendingChoice:null}}));try{mlSnapSave({...e,mainline:{...U,pendingTruncation:__pt,pendingChoice:null}})}catch(_){}return}}if(__mg.length){N(__mg,We.length?We:U.options,G,ze,{affection:De("好感"),intimacy:De("亲密"),trust:De("信任")},null,null,null,__leadRaw);return}}else if(be.truncated){let __at=(cont&&cont.attempts||0)+1;if(__at>3){t.showToast("续写了 3 次还是没回上来，先用内置剧情推进这一回合")}else{let __pt={choice:V,partialText:"",partialParas:[],round:U.round,attempts:__at,at:Date.now()};t.update((ie)=>({...ie,mainlineWriting:!1,mainline:{...ie.mainline,pendingTruncation:__pt,pendingChoice:null}}));try{mlSnapSave({...e,mainline:{...U,pendingTruncation:__pt,pendingChoice:null}})}catch(_){}return}}else t.showToast(`API 没回上：${be.error??"未知错误"}，先用内置剧情推进`)}if(U.fansignResume){
  const resume=U.fansignResume;
  N(resume.paragraphs,resume.options,resume.location,"",null,resume.scriptCursor);
  S(!1);return;
 }
 if(window.__jqStoryFlow.isImported(e)){
  const segment=window.__jqStoryFlow.advance(e,U,V);
- if(segment){N(segment.paragraphs,segment.options,segment.location,"",null,segment.scriptCursor,segment.speakers,true);S(!1);return;}
+ if(segment){var __segLead=(segment.speakers||[]).find(function(s){return s&&s!=="你"})||"";N(segment.paragraphs,segment.options,segment.location,"",null,segment.scriptCursor,segment.speakers,true,__segLead);S(!1);return;}
  t.update(state=>({...state,mainlineWriting:false,mainline:{...state.mainline,pendingChoice:null,pendingTruncation:null}}));
  try{mlSnapClearPending()}catch(_){}
  t.showToast("剧本读完了，先用内置剧情继续写");
  /* v57 第 34/36 项：剧本读完也不卡住——不 return，往下走内置剧情兜底，主线继续推进 */
-}let z=fH[(U.round-1)%fH.length],__jqOnce51=(e.dmOnceNotes||[])[0],__jqOnceText51=__jqOnce51?String(__jqOnce51).replace(/^玩家指令（[^）]*）[:：]\s*/,"").replace(/。台词、走向和插图位置都按这个要求改.*$/,"").trim():"",ue=[`你选择了：${V}。`,...(__jqOnceText51?[__jqOnceText51]:[]),...z.p.map((ie)=>Vt(ie,a,e.me))];if(!t.apiOn)ue.push("（还没接 API，这是内置剧情。去「设置 → API」接上后，主线会由你的模型按剧本和世界书实时生成。）");N(ue,z.o,z.loc,"",{affection:1}),S(!1)},dt=()=>{let V=K.history[K.history.length-1];if(!V){t.showToast("已经是第一回合啦，没法撤销");return}var __d=K.lastStatsDelta;if(__d&&__d.charId&&((__d.affection||0)||(__d.intimacy||0)||(__d.trust||0)))t.applyStats(__d.charId,{affection:-( __d.affection||0),intimacy:-( __d.intimacy||0),trust:-( __d.trust||0)},"撤回");t.update((U)=>({...U,mainline:{...U.mainline,...V,started:!0,history:U.mainline.history.slice(0,-1),pendingChoice:null,pendingTruncation:null}})),mlParaRef.current=Math.max(0,mlChunkParas57(V.paragraphs||[]).length-1),mlShowOptsRef.current=!0,mlRoundRef.current=V.round,mlPosKeyRef.current=mlFingerprint(V.paragraphs||[]),(mlTypingRef.current&&(clearInterval(mlTypingRef.current),mlTypingRef.current=null,mlTypingParaRef.current=-1)),mlSetPara(mlParaRef.current),mlSetTyped((mlChunkParas57(V.paragraphs||[]))[mlParaRef.current]||""),mlSetShowOpts(!0),mlSavePos(),mlSnapSave({activeScriptId:e.activeScriptId,mainline:{...V,started:!0,history:K.history.slice(0,-1),pendingChoice:null,pendingTruncation:null}}),t.showToast(`撤销到第 ${V.round} 回合`)},Qe=async()=>{let __tr=ge.pendingTruncation;if(!__tr||E)return;Ae(__tr.choice,{partialText:__tr.partialText||"",partialParas:__tr.partialParas||[],attempts:__tr.attempts||0})},J=ra.useMemo(()=>{if(!b.trim())return 0;return[...ge.paragraphs,...K.history.flatMap((U)=>U.paragraphs)].join(`
+}let z=fH[(U.round-1)%fH.length],__jqOnce51=(e.dmOnceNotes||[])[0],__jqOnceText51=__jqOnce51?String(__jqOnce51).replace(/^玩家指令（[^）]*）[:：]\s*/,"").replace(/。台词、走向和插图位置都按这个要求改.*$/,"").trim():"",ue=[`你选择了：${V}。`,...(__jqOnceText51?[__jqOnceText51]:[]),...z.p.map((ie)=>Vt(ie,a,e.me))];if(!t.apiOn)ue.push("（还没接 API，这是内置剧情。去「设置 → API」接上后，主线会由你的模型按剧本和世界书实时生成。）");N(ue,z.o,z.loc,"",{affection:1},null,null,null,a.name),S(!1)},dt=()=>{let V=K.history[K.history.length-1];if(!V){t.showToast("已经是第一回合啦，没法撤销");return}var __d=K.lastStatsDelta;if(__d&&__d.charId&&((__d.affection||0)||(__d.intimacy||0)||(__d.trust||0)))t.applyStats(__d.charId,{affection:-( __d.affection||0),intimacy:-( __d.intimacy||0),trust:-( __d.trust||0)},"撤回");t.update((U)=>({...U,mainline:{...U.mainline,...V,started:!0,history:U.mainline.history.slice(0,-1),pendingChoice:null,pendingTruncation:null}})),mlParaRef.current=Math.max(0,mlChunkParas57(V.paragraphs||[]).length-1),mlShowOptsRef.current=!0,mlRoundRef.current=V.round,mlPosKeyRef.current=mlFingerprint(V.paragraphs||[]),(mlTypingRef.current&&(clearInterval(mlTypingRef.current),mlTypingRef.current=null,mlTypingParaRef.current=-1)),mlSetPara(mlParaRef.current),mlSetTyped((mlChunkParas57(V.paragraphs||[]))[mlParaRef.current]||""),mlSetShowOpts(!0),mlSavePos(),mlSnapSave({activeScriptId:e.activeScriptId,mainline:{...V,started:!0,history:K.history.slice(0,-1),pendingChoice:null,pendingTruncation:null}}),t.showToast(`撤销到第 ${V.round} 回合`)},Qe=async()=>{let __tr=ge.pendingTruncation;if(!__tr||E)return;Ae(__tr.choice,{partialText:__tr.partialText||"",partialParas:__tr.partialParas||[],attempts:__tr.attempts||0})},J=ra.useMemo(()=>{if(!b.trim())return 0;return[...ge.paragraphs,...K.history.flatMap((U)=>U.paragraphs)].join(`
 `).split(b.trim()).length-1},[b,ge.paragraphs,K.history]);ra.useEffect(()=>{try{var snap=mlSnapRead();if(!snap)return;if((snap.scriptId||"")!==(e.activeScriptId||""))return;var cur=e.mainline;if(!cur||!cur.started)return;var prevHist=(snap.history||[])[(snap.history||[]).length-1]||{};var snapParas=(snap.paragraphs||[]).join("\n"),curParas=(cur.paragraphs||[]).join("\n");if(snap.round>(cur.round||1)||(snap.round===(cur.round||1)&&snapParas&&snapParas!==curParas)){t.update((st)=>{var m=st.mainline;if(!m||!m.started||m.round>snap.round)return st;var live=m.incomingCall,sc=snap.incomingCall,keep=live||(sc&&sc.scriptId===(st.activeScriptId||"")&&!(st.chat||[]).some(function(msg){return msg.id===sc.id})?sc:null);return{...st,mainline:{...m,round:snap.round,paragraphs:snap.paragraphs||m.paragraphs,options:snap.options||m.options,location:snap.location||m.location,dateLabel:snap.dateLabel||m.dateLabel,timeLabel:snap.timeLabel||m.timeLabel,scriptCursor:snap.scriptCursor??m.scriptCursor,speakers:snap.speakers||m.speakers,lastStatsDelta:snap.lastStatsDelta||m.lastStatsDelta,history:snap.history||m.history,incomingCall:keep||safePlanWeChatIncoming(st,snap.round,snap.paragraphs||[],prevHist.paragraphs||[],prevHist.chosen||""),pendingChoice:null,pendingTruncation:null}}});if(snap.round>(cur.round||1))t.showToast("已恢复到离开时的回合")}else if(snap.pendingTruncation&&snap.pendingTruncation.round===(cur.round||1)&&!cur.pendingTruncation){t.update((st)=>{var m=st.mainline;if(!m||!m.started||m.pendingTruncation)return st;return{...st,mainline:{...m,pendingTruncation:snap.pendingTruncation}}})}else if(snap.pendingChoice&&snap.pendingChoice.round===(cur.round||1)&&!cur.pendingChoice){t.update((st)=>{var m=st.mainline;if(!m||!m.started||m.pendingChoice)return st;return{...st,mainline:{...m,pendingChoice:snap.pendingChoice}}})}else if(!cur.incomingCall&&snap.round===(cur.round||1)){var sc2=snap.incomingCall,keep2=(sc2&&sc2.scriptId===(e.activeScriptId||"")&&!(e.chat||[]).some(function(msg){return msg.id===sc2.id})?sc2:null);var replan=keep2||safePlanWeChatIncoming(e,cur.round||1,snap.paragraphs||cur.paragraphs||[],prevHist.paragraphs||[],prevHist.chosen||"");if(replan)t.update((st)=>{var m=st.mainline;if(!m||!m.started||m.incomingCall)return st;return{...st,mainline:{...m,incomingCall:replan}}})}}catch(_){}},[]);ra.useEffect(()=>{var h=()=>{try{if(document.visibilityState==="hidden"){mlSavePos();mlSnapSave(window.__juqing.getState())}}catch(_){}};document.addEventListener("visibilitychange",h);window.addEventListener("pagehide",h);return()=>{try{mlSavePos();mlSnapSave(window.__juqing.getState())}catch(_){}document.removeEventListener("visibilitychange",h);window.removeEventListener("pagehide",h)}},[]);var mlAccent=ML_ACCENT[a.name]||"#f2a93b";
 var mlBoxRef=ra.useRef(null),mlTypingParaRef=ra.useRef(-1);
 var mlParas=ra.useMemo(function(){return mlChunkParas57(ge.paragraphs||[])},[ge.paragraphs]);
@@ -3247,6 +3261,7 @@ var mlIsHerLine=function(text){
    节点自带的说话人（segment() 记下的 speakers）优先：有说话人就弹他，没说话人（旁白/她的行）就不弹人；
    没有节点信息（API/内置剧情回合）时，台词段弹当前男主（a），旁白不弹人。
    文本里提到谁，都不再作为归属依据——提到沈载伦也不会切成沈载伦。 */
+var mlRoundLeadChar=ge.leadName?(mlCastByName(ge.leadName)||a):a;
 var mlSpeakers=ra.useMemo(function(){
  var out=[],meFlags=[],prevSp=null,prevMe=false,prevOpened=false;
  var nodeSp=Array.isArray(ge.speakers)?ge.speakers:null;
@@ -3263,11 +3278,11 @@ var mlSpeakers=ra.useMemo(function(){
       否则整回合都只显示旁白、谁也不弹人 */
    else if(ns===undefined&&mlLooksDialogue(t)){
     if(mlIsHerLine(t))isMe=true;
-    else sp=mlCastByName(a.name)||a;
+    else sp=mlRoundLeadChar;
    }
   }else if(mlLooksDialogue(t)){
    if(mlIsHerLine(t))isMe=true;
-   else sp=mlCastByName(a.name)||a;
+   else sp=mlRoundLeadChar;
   }
   if(!sp&&prevOpened&&prevSp)sp=prevSp;
   if(!isMe&&prevOpened&&prevMe)isMe=true;
@@ -3277,12 +3292,12 @@ var mlSpeakers=ra.useMemo(function(){
   prevSp=sp;prevMe=isMe;
  });
  return {sp:out,me:meFlags};
-},[mlParas,ge.speakers]);
+},[mlParas,ge.speakers,ge.leadName]);
 var mlSpeaker=(mlSpeakers.sp||[])[mlPara]||null;
 var mlSpeakerMe=!!(mlSpeakers.me&&mlSpeakers.me[mlPara]);
 var mlSpeakerName=mlSpeaker?mlSpeaker.name:"";
 var mlAccent2=ML_ACCENT[mlSpeakerName]||(mlSpeaker&&mlSpeaker.color)||mlAccent;
-var mlReroll=function(){var who=mlSpeakerName||a.name;window.__localImages.pick({title:"为下一回合选择照片",character:who},function(f){if(window.__localImages.queueStoryPortrait(e.activeScriptId,who,ge.round,f))window.__juqing?.showToast?.("已为下一回合选好照片");});};
+var mlReroll=function(){var who=mlSpeakerName||a.name;window.__localImages.pick({title:"更换照片",character:who},function(f){var lib=window.__localImages;if(lib.applyStoryPortraitNow&&lib.applyStoryPortraitNow(e.activeScriptId,who,ge.round,f)){var pick=lib.storyPortrait(e.activeScriptId,who,ge.round,ge.location,(mlParas[mlPara]||"")+" "+(ge.location||""));mlPortRef.current=pick;mlSetPort(pick);window.__juqing?.showToast?.("已换好照片");}else if(lib.queueStoryPortrait(e.activeScriptId,who,ge.round,f))window.__juqing?.showToast?.("已为下一回合选好照片");});};
 var mlSceneBg=function(){
  if(K.bgImg)return K.bgImg;
  var txt=(ge.paragraphs||[]).join(" ");
@@ -23655,9 +23670,7 @@ async function syncSocialWithMainline(ctx,ml,key){
     td.posts=td.posts.slice(0,100);lsSet("jq5-threads-v1",td);
    }
   }catch(e){}
-  markSynced(key);
-  if(currentApp()==="mainline")
-   toast("📱 IG、推特、脆、WVS、WeChat 已跟这一回合主线同步");
+  markSynced(key);/* v66: 同步在后台安静做，不再弹“已跟这一回合主线同步”提示（用户 2026-12-21 要求删掉每回合这条底部横条）。 */
  }catch(e){
   if(window.__storySocial.active(gs(),ctx.scriptId)&&mainlineKeyOf(gs())===key){
    if(socialFailureKey!==key){socialFailureKey=key;socialFailureCount=0}
@@ -27216,8 +27229,8 @@ if(typeof m.content==="string")return m.content;
 if(Array.isArray(m.content))return m.content.map(function(x){return x&&x.text||""}).join(" ");
 return "";
 }).join("\n");
-if(/日记/.test(all)){label="日记";app="couple"}
-else if(/正在推进主线小说|主线.*下一回合|推进主线/.test(all)){label="主线剧情";app="mainline"}
+if(/正在推进主线小说|主线.*下一回合|推进主线/.test(all)){label="主线剧情";app="mainline"}
+else if(/写.*日记|日记.*(写|生成|记录)|生成.*日记/.test(all)){label="日记";app="couple"}
 else if(/查手机|他的手机|手机记录/.test(all)){label="查手机";app="couple"}
 else if(/KakaoTalk|KKT|微信|WeChat/.test(all)){label="微信回复";app="kkt"}
 else if(/Instagram|IG 私信|私信|DM/.test(all)){label="DM";app="ig"}
@@ -27250,12 +27263,10 @@ promise.then(function(r){
 genJobs32=genJobs32.filter(function(j){return j!==job});
 renderGenPill32();
 var b2=B(),nowApp="";try{nowApp=b2&&b2.currentApp?b2.currentApp():""}catch(e){}
-var away=job.app&&nowApp!==job.app;
-if(r&&r.ok&&away){
-showBanner32(job.label+"生成好啦 ✨","点开就能看，刚才在后台帮你写完了",job.app);
-}else if(r&&r.ok&&job.label==="主线剧情"&&nowApp==="home"){
-showBanner32("主线生成好啦 ✨","点开主线继续看","mainline");
-}
+/* v66: 生成完成后不再弹任何横幅/弹窗（用户 2026-12-21 要求：生成好就生成，不要消息弹窗）。
+   之前这里在任务完成且用户不在对应 app 时弹“X生成好啦 ✨”，
+   而“日记”标签会被世界书 boilerplate（“…主线/KKT/社交/DM/日记/约会等…”）误触发，
+   导致主线生成也被当成日记生成弹“日记生成好啦”。横幅已彻底删掉，只留“生成中”小 pill。 */
 },function(){
 genJobs32=genJobs32.filter(function(j){return j!==job});
 renderGenPill32();
@@ -31733,7 +31744,11 @@ var FLOAT_SEED_TRACKS=[
 {title:"Honey",artist:"KARA",album:"Honey",preview:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c6/c9/e7/c6c9e7da-53a7-1997-7a42-63d1d5d6affe/mzaf_12274185313442242975.plus.aac.p.m4a",art:"https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/b0/a5/ae/b0a5ae8d-9c9a-16f1-34d4-1ec8ceedafd1/cover-KARA_Honey_Special_Edition.jpg/600x600bb.jpg"},
 {title:"Tell Me",artist:"Wonder Girls",album:"So Hot",preview:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/6e/a0/39/6ea03953-c2b2-a5e1-60e5-3379049e332b/mzaf_14471623497116777777.plus.aac.p.m4a",art:"https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/8e/c7/12/8ec71207-3464-4350-9106-8da1088b1b02/8804775030291_Cover.jpg/600x600bb.jpg"},
 {title:"Loving U",artist:"SISTAR",album:"Loving U",preview:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/48/fd/8b/48fd8b80-b650-a1ef-6704-b8fbb91090c1/mzaf_10522480270654884644.plus.aac.p.m4a",art:"https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/10/73/ea/1073ea82-0bd4-5f02-4f8a-c89ffb7a1904/KM0001561-_Sistar_-0628.jpg/600x600bb.jpg"},
-{title:"I Love You",artist:"2NE1",album:"I Love You",preview:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2f/84/97/2f8497d0-334e-e38d-29f2-39fcef855fb6/mzaf_17254784634386119977.plus.aac.p.m4a",art:"https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/97/62/2c/97622c95-a666-1c13-c07e-a70b5b7f5d75/8806384535785.jpg/600x600bb.jpg"}
+{title:"I Love You",artist:"2NE1",album:"I Love You",preview:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2f/84/97/2f8497d0-334e-e38d-29f2-39fcef855fb6/mzaf_17254784634386119977.plus.aac.p.m4a",art:"https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/97/62/2c/97622c95-a666-1c13-c07e-a70b5b7f5d75/8806384535785.jpg/600x600bb.jpg"},
+{title:"Hope Not",artist:"BLACKPINK",album:"KILL THIS LOVE - EP",preview:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/73/7f/1f/737f1fde-42fc-53f0-f172-d85d7af10620/mzaf_17596549684639664526.plus.aac.p.m4a",art:"https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/d6/2a/db/d62adbe1-6994-581c-b3b2-aeacafa35c1d/19UMGIM30819.rgb.jpg/600x600bb.jpg"},
+{title:"CRY FOR ME",artist:"TWICE",album:"CRY FOR ME - Single",preview:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/9c/f2/a9/9cf2a928-5b40-551e-7006-5b2b97b9ecee/mzaf_10784649084861726892.plus.aac.p.m4a",art:"https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/a5/7f/18/a57f181f-fa95-c7ce-4a62-2f1144d1ae3f/192641621130_Cover.jpg/600x600bb.jpg"},
+{title:"Psycho",artist:"Red Velvet",album:"'The ReVe Festival' Finale - EP",preview:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/01/0d/cb/010dcb95-4d2e-c56d-66b6-aa32d244d604/mzaf_10666588273897692200.plus.aac.p.m4a",art:"https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/92/5d/da/925ddaf9-1108-ddc9-ce9c-34247d6ffce4/D-Cover.jpg/600x600bb.jpg"},
+{title:"STAY",artist:"BLACKPINK",album:"SQUARE TWO - EP",preview:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/86/3b/f2/863bf28c-22ea-1640-0ce2-213791fd5a03/mzaf_4574678869195555853.plus.aac.p.m4a",art:"https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/89/eb/82/89eb82a7-52ec-9e02-87e9-fcc0ac7e0377/BLACKPINK_SQUARE2-1.jpg/600x600bb.jpg"}
 ];
 function ensureQueue(){
  var apple=window.__jqAppleMusic,p=musicPrefs(),current=p&&p.track;
@@ -53943,6 +53958,22 @@ if(score>=20)return "认识";
 if(score>=8)return "知道对方";
 return "陌生人";
 }
+/* v66 恋爱条件：好感>=70、熟悉>=60、暧昧>=55、信任>=60，四项都满足男主才可以表白。
+   显示在角色卡上（女团卡本来就显示数值，这里也写清楚阈值），AI 提示里也写明。 */
+function ggLoveConditions(st){
+ st=st||{};
+ var list=[
+  {label:"好感70+",met:(Number(st.affection)||0)>=70},
+  {label:"熟悉60+",met:(Number(st.familiarity)||0)>=60},
+  {label:"暧昧55+",met:(Number(st.ambiguity)||0)>=55},
+  {label:"信任60+",met:(Number(st.trust)||0)>=60}
+ ];
+ return {list:list,all:list.every(function(c){return c.met})};
+}
+function ggLoveConditionsText(st){
+ var r=ggLoveConditions(st);
+ return "恋爱条件："+r.list.map(function(c){return c.label+(c.met?" ✓":" ○")}).join(" · ")+(r.all?" · 都满足了，他可能会表白":"");
+}
 function statusSummary(s){
 var sim=s&&s.simulator,cfg=syncApi();
 if(!sim)return "";
@@ -53992,7 +54023,7 @@ return '<div class="gg-char"><img src="'+esc(c.img)+'" alt="">'+
 '<div class="gg-char-main"><div class="gg-char-name">'+esc(c.name)+
 ' <span class="gg-char-rel">'+esc(relationLevel(st))+' · '+esc(st.rel||c.rel)+'</span></div>'+
 '<div class="gg-char-stats">好感 '+st.affection+' · 熟悉 '+st.familiarity+' · 暧昧 '+st.ambiguity+
-' · 嫉妒 '+st.jealousy+' · 信任 '+st.trust+'<br>'+esc(st.status||c.status)+'</div></div></div>';
+' · 嫉妒 '+st.jealousy+' · 信任 '+st.trust+'<br>'+esc(st.status||c.status)+(st.confessed?'':'<br>'+esc(ggLoveConditionsText(st)))+'</div></div></div>';
 }).join("");
 var schedule=(sim.schedule||[]).map(function(row){
 return '<span class="gg-chip">'+esc(row[0])+' '+esc(row[1])+'</span>';
@@ -54080,6 +54111,7 @@ recentLog?"最近记录：\n"+recentLog:"",
 recentFeed?"最近SNS：\n"+recentFeed:"",
 "这一回合推进一个具体时间块或一次自由行动。选项要具体，混合工作、生活、社交、感情和SNS；如果自由行动只剩1次，选项里要有结束今天/回宿舍休息；如果已经用完，先自然进入下一天行程。SNS动态、粉丝反应、随机事件和专属事件自然出现，不必每回合强行发生。六个人都有自己的生活、情绪和边界，被冷落会失落，吃醋会表现出来。",
 "不要写恋情曝光、偷拍、站姐围堵、公司调查、媒体爆料或被追问的危机；谈恋爱不用躲、不用怕。没有固定结束日，没有第30天结算，她不结束就一直玩下去。",
+"表白条件：只有当好感≥70、熟悉≥60、暧昧≥55、信任≥60 四项都满足时，男主才可以表白（在 chars 里写 confessed:true）；没满足时不要表白，也不要让男主突然确认关系。",
 "正文、地点、时间、数值和四个选项照主线格式输出。在四个选项之后，额外单独输出一行：[模拟器状态] {JSON}。JSON字段：dayAfter（今天或明天），actionsLeftAfter（0-3），chars（只写本回合真正涉及的人，键用 jay/jake/sunoo/niki/sunghoon/jungwon，值含 affectionDelta/familiarityDelta/ambiguityDelta/jealousyDelta/trustDelta/status/rel/confessed），careerDelta，personalDelta，log（本回合一句话记录），feed（只有正文里真的出现SNS动态时才写数组，元素含 who/platform/text）。数值变化要克制，普通回合每项 -6 到 +8。"
 ].filter(Boolean).join("\n");
 }
@@ -54458,6 +54490,23 @@ function slRelLabel(st){
  if(score>=20)return "点头之交";
  if(score>=8)return "知道对方";
  return "陌生人";
+}
+/* v66 恋爱条件：好感≥70、亲密≥55、暧昧≥50、信任≥60、心动≥50，五项都满足男主才可以告白。
+   界面不显示数字（嫂子模拟器 7 个隐藏数值只显示关系标签+状态文案），只显示条件名 + 是否满足（✓/○）。 */
+function slLoveConditions(st){
+ st=st||{};
+ var list=[
+  {label:"好感",met:(Number(st.affection)||0)>=70},
+  {label:"亲密",met:(Number(st.intimacy)||0)>=55},
+  {label:"暧昧",met:(Number(st.ambiguity)||0)>=50},
+  {label:"信任",met:(Number(st.trust)||0)>=60},
+  {label:"心动",met:(Number(st.flutter)||0)>=50}
+ ];
+ return {list:list,all:list.every(function(c){return c.met})};
+}
+function slLoveConditionsText(st){
+ var r=slLoveConditions(st);
+ return "恋爱条件："+r.list.map(function(c){return c.label+(c.met?" ✓":" ○")}).join(" · ")+(r.all?" · 都满足了，他可能会告白":"");
 }
 function slStatusLine(st){
  if(!st)return "";
@@ -55533,7 +55582,7 @@ function slOpenStatusSheet(){
   return '<div class="sl-char"><img src="'+slEsc(c.img)+'" alt="">'+
   '<div class="sl-char-main"><div class="sl-char-name">'+slEsc(c.name)+
   ' <span class="sl-char-rel">'+slEsc(slRelLabel(st))+(targeted?" · 攻略中":"")+'</span></div>'+
-  '<div class="sl-char-stats">'+slEsc(slStatusLine(st))+'</div></div></div>';
+  '<div class="sl-char-stats">'+slEsc(slStatusLine(st))+(st.confessed?'':'<br>'+slEsc(slLoveConditionsText(st)))+'</div></div></div>';
  }).join("");
  var schedule=(sim.schedule||[]).map(function(row){
   return '<span class="sl-chip">'+slEsc(row[0])+' '+slEsc(row[1])+'</span>';
@@ -55630,7 +55679,7 @@ function slSimulatorContext(s){
   "随机事件自然出现（偶遇、行程撞上、朋友助攻、误会、SNS 风波等），不必每回合强行发生。",
   "社交媒体：他们的发帖只在主线推进、他们出场、玩家刷新时才发；文字跟着主线剧情走、第一人称、符合人设；图片从他们的图片库里调，没有图片就不发。",
   "记住之前发生过的事（约定、误会、吃醋、表白、吵架），不要失忆。感情可以下降：冷落、误会、踩到雷点会让数值下降，下降要有原因。",
-  "告白系统：数值到了，男主可能会告白；玩家可以接受或拒绝；拒绝后关系会变，要写出来。",
+  "告白系统：只有当好感≥70、亲密≥55、暧昧≥50、信任≥60、心动≥50 五项都满足时，男主才可以告白（在 chars 里写 confessed:true）；没满足时不要告白。玩家可以接受或拒绝；拒绝后关系会变，要写出来。",
   "结局（恋爱/婚姻/错过/朋友/单身/修罗场/隐藏）条件到了再提，不要一上来就结算；没有固定结束日，没有第30天结算，她不结束就一直玩下去。",
   "不要写恋情曝光、偷拍、站姐围堵、公司调查、媒体爆料或被追问的危机；谈恋爱不用躲、不用怕。",
   "正文、地点、时间、数值和四个选项照主线格式输出。在四个选项之后，额外单独输出一行：[模拟器状态] {JSON}。JSON字段：dayAfter（今天或明天），actionsLeftAfter（0-3），chars（只写本回合真正涉及的人，键用 jungwon/jay/jake/sunghoon/sunoo/niki，值含 affectionDelta/intimacyDelta/ambiguityDelta/trustDelta/flutterDelta/jealousyDelta/dependenceDelta/status/rel/confessed），personalDelta，log（本回合一句话记录），feed（只有正文里真的出现SNS动态时才写数组，元素含 who/platform/text）。数值变化要克制，普通回合每项 -6 到 +8。"
@@ -57331,6 +57380,12 @@ function yfPatchPhotos(){
  if(typeof origQueue==="function"){
   lib.queueStoryPortrait=function(script,name,round,file){
    return origQueue.call(lib,script,yfPhotoPerson(name),round,file);
+  };
+ }
+ if(typeof lib.applyStoryPortraitNow==="function"){
+  var origApplyNow=lib.applyStoryPortraitNow;
+  lib.applyStoryPortraitNow=function(script,name,round,file){
+   return origApplyNow.call(lib,script,yfPhotoPerson(name),round,file);
   };
  }
 }
