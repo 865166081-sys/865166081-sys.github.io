@@ -1931,7 +1931,13 @@ function WeChatList({state,actions,tab,setTab,search,setSearch,openChat,onCall})
       calls.set(message.charId,message);
     }
   }
-  const roster=state.characters.filter(person=>person.kktAdded!==false);
+  /* v67：通讯录按主线自动加人（用户 2026-12-21 要求）：主线里已经联系上的人直接算已添加；没加的也能点开直接聊天，不用先“添加好友”。 */
+  const hasContactInMainline=(person)=>{
+    if((state.chat||[]).some(m=>m.charId===person.id))return true;
+    const ex=/加了微信|加微信|交换联系方式|互加微信|留了微信|加好友|留了电话|给了微信|微信号|加了联系方式|互换联系方式/;
+    return ((state.mainline&&state.mainline.paragraphs)||[]).some(pp=>{const t=String(pp||"");return person.name&&t.indexOf(person.name)>=0&&ex.test(t);});
+  };
+  const roster=state.characters.filter(person=>person.kktAdded!==false||hasContactInMainline(person));
   const conversations=new Map();
   for(const message of state.chat){
     if(message.from!=="lead"&&message.from!=="me"&&message.kind!=="call")continue;
@@ -1945,15 +1951,15 @@ function WeChatList({state,actions,tab,setTab,search,setSearch,openChat,onCall})
   const query=search.trim().toLowerCase();
   const visible=roster.filter(person=>person.name.toLowerCase().includes(query)||
     (tab==="chats"&&(conversations.get(person.id)?.last?.text||"").toLowerCase().includes(query)));
-  const notAdded=tab==="friends"?state.characters.filter(person=>person.kktAdded===false&&person.name&&person.name.toLowerCase().includes(query)):[];
-  const addFriend=(person)=>{
+  const notAdded=tab==="friends"?state.characters.filter(person=>person.kktAdded===false&&!hasContactInMainline(person)&&person.name&&person.name.toLowerCase().includes(query)):[];
+  const addFriend=(person,reason)=>{
     const upd=actions.update||window.__juqing?.update;
     if(!upd)return;
     upd(st=>({...st,characters:st.characters.map(x=>{
       if(x.id!==person.id)return x;
       const accounts=(x.accounts||[]).some(a=>a.platform==="WeChat")?x.accounts:
         [...(x.accounts||[]),{id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),platform:"WeChat",handle:x.name,relation:"好友",avatarImg:null}];
-      return {...x,kktAdded:true,kktStatus:"added",kktReason:"你手动添加的",accounts};
+      return {...x,kktAdded:true,kktStatus:"added",kktReason:reason||"你手动添加的",accounts};
     })}));
     if(actions.showToast)actions.showToast("已添加 "+person.name+" 到微信");
     else if(window.__juqing?.showToast)window.__juqing.showToast("已添加 "+person.name+" 到微信");
@@ -2046,14 +2052,13 @@ function WeChatList({state,actions,tab,setTab,search,setSearch,openChat,onCall})
           ]},person.id);
         }),
         notAdded.length>0&&j.jsx("p",{className:"wechat-friend-reqs-title",children:"还没添加的联系人"}),
-        ...notAdded.map(person=>j.jsxs("div",{className:"wechat-row",children:[
+        ...notAdded.map(person=>j.jsxs("button",{type:"button",className:"wechat-row","aria-label":"和"+person.name+"聊天",
+          onClick:()=>{addFriend(person,"直接联系上了");openChat(person.id);},children:[
           j.jsx("span",{className:"wechat-row-avatar",children:avatar(person)}),
           j.jsxs("span",{className:"wechat-row-body",children:[
             j.jsx("span",{className:"wechat-row-title",children:j.jsx("strong",{children:person.name})}),
-            j.jsx("span",{className:"wechat-row-preview",children:person.kktReason||person.relationship||person.job||"还没添加微信"})
-          ]}),
-          j.jsx("button",{type:"button",className:"wechat-add-btn","aria-label":"添加"+person.name+"为微信好友",
-            onClick:()=>addFriend(person),children:"添加好友"})
+            j.jsx("span",{className:"wechat-row-preview",children:person.relationship||person.job||"点开直接聊天"})
+          ]})
         ]},person.id))
       ]})
     ]}),
@@ -3261,6 +3266,38 @@ var mlIsHerLine=function(text){
    节点自带的说话人（segment() 记下的 speakers）优先：有说话人就弹他，没说话人（旁白/她的行）就不弹人；
    没有节点信息（API/内置剧情回合）时，台词段弹当前男主（a），旁白不弹人。
    文本里提到谁，都不再作为归属依据——提到沈载伦也不会切成沈载伦。 */
+/* v67：这段谁说话，谁就是这段的主角——从本段正文里“名字+说话动词”直接判定。
+   只认“名字+说话动词”（如“金善禹冷笑着开口”“梁祯元说道”），只是被提到（没有说话动词，
+   如“沈载伦在网上发……”）不算说话，不会切过去。v64 规则 40/42 依然有效。
+   “听说/知道”不算说话（“听说”里的“说”、“知道”里的“道”会排除）。 */
+var mlParaSpeaker=function(t){
+ var txt=String(t||"");
+ if(!txt)return null;
+ /* 玩家自己开口（“你对XX开口说”这类）不算男主说话，交给 mlIsHerLine 处理 */
+ if(/^\s*你[^，。；"”「」]{0,10}(?:开口|说道|说|道|问|喊|叫|答|应|喃喃|嘟囔|反问|追问|补充|打断)/.test(txt))return null;
+ var names=[];
+ (e.characters||[]).forEach(function(c){
+  if(!c||!c.name)return;
+  names.push(c.name);
+  (mlAlias[c.name]||[]).forEach(function(al){if(al&&String(al).length>=2&&/^[\u4e00-\u9fff]+$/.test(al))names.push(al)});
+ });
+ var best=null,bestIdx=Infinity;
+ names.forEach(function(nm){
+  var esc=nm.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  var re=new RegExp(esc+"([^，。；\"”「」]{0,8})("+ML_SPEAK_VERBS+")","g");
+  var m;
+  while((m=re.exec(txt))!==null){
+   var gap=m[1]||"",verb=m[2]||"";
+   var verbStart=m.index+nm.length+gap.length;
+   var prevCh=verbStart>0?txt.charAt(verbStart-1):"";
+   if(verb==="说"&&prevCh==="听")continue;
+   if(verb==="道"&&prevCh==="知")continue;
+   if(m.index<bestIdx){bestIdx=m.index;best=nm;}
+   break;
+  }
+ });
+ return best?mlCastByName(best):null;
+};
 var mlRoundLeadChar=ge.leadName?(mlCastByName(ge.leadName)||a):a;
 var mlSpeakers=ra.useMemo(function(){
  var out=[],meFlags=[],prevSp=null,prevMe=false,prevOpened=false;
@@ -3283,6 +3320,11 @@ var mlSpeakers=ra.useMemo(function(){
   }else if(mlLooksDialogue(t)){
    if(mlIsHerLine(t))isMe=true;
    else sp=mlRoundLeadChar;
+  }
+  /* v67：本段正文里明确写了谁在说话（名字+说话动词），就以他为准，优先于回合 leadName/节点说话人 */
+  if(!isMe){
+   var ps67=mlParaSpeaker(t);
+   if(ps67)sp=ps67;
   }
   if(!sp&&prevOpened&&prevSp)sp=prevSp;
   if(!isMe&&prevOpened&&prevMe)isMe=true;
@@ -3797,7 +3839,7 @@ return q.jsxs("div",{className:"device-settings flex min-h-0 flex-1 flex-col",ch
 }
 function ZJ({gs:e,h:t,apiCfg:a,setApiCfg:i,onBack:l}){let[n,r]=Ja.useState(a),[c,u]=Ja.useState(""),[p,y]=Ja.useState(!1),[k,h]=Ja.useState(null),[E,S]=Ja.useState(""),R=c.trim()||n.apiKey,C=Fe(e),g=(m)=>{i(m);try{localStorage.setItem(yH,JSON.stringify(m))}catch{}},f=()=>{let m={...n,apiKey:R,baseUrl:n.baseUrl.trim(),model:n.model.trim()};g(m),r(m),u(""),t.showToast(m.enabled?"API 设置保存好啦":"已保存（还没开启）")},I=async()=>{if(!n.baseUrl.trim()||!R||!n.model.trim()){S("地址、密钥、模型名都要填好才能测试哦。");return}S(""),y(!0),h(null);try{let m=await phoneLocal.chatWithOwnApi({baseUrl:n.baseUrl.trim(),apiKey:R,model:n.model.trim(),messages:[{role:"system",content:`你扮演男主「${C?.name??"他"}」，性格${C?.personality||"温柔"}。`},{role:"user",content:"（测试连接）用一句话跟我打个招呼吧。"}]});h(m.ok?{ok:!0,msg:`接通啦！他说：「${m.text.slice(0,80)}」记得点保存并开启。`}:{ok:!1,msg:m.error??"连接失败"})}catch{h({ok:!1,msg:"请求没发出去，检查一下网络再试。"})}y(!1)};return q.jsxs("div",{className:"flex min-h-0 flex-1 flex-col bg-[#f2f2f7]",children:[q.jsx(ui,{title:"API 设置",subtitle:"接上你自己的模型，他会亲自回你",onBack:l,bg:"bg-[#f2f2f7]/90"}),q.jsxs("div",{className:"flex-1 overflow-y-auto px-5 pb-16",children:[q.jsxs("div",{className:"flex w-full items-center gap-3 rounded-[24px] bg-white p-4 shadow-sm",children:[q.jsx("span",{className:`flex h-11 w-11 items-center justify-center rounded-full ${n.enabled?"bg-[#f3efff] text-[#8b5cf6]":"bg-[#f4f4f6] text-[#b6a8c9]"}`,children:q.jsx(Ko,{size:21})}),q.jsxs("span",{className:"flex-1",children:[q.jsx("span",{className:"block text-[15px] font-bold text-[#2b2135]",children:"用 API 聊天"}),q.jsx("span",{className:"block text-xs leading-snug text-[#8b7fa8]",children:n.enabled?"WeChat 里每个男主按自己的角色卡和语言亲自回复":"关掉时他没法自由回复，只能推进剧本"})]}),q.jsx(Te,{on:n.enabled,onClick:()=>r((m)=>({...m,enabled:!m.enabled})),label:"开启或关闭 API 聊天"})]}),q.jsxs("div",{className:"mt-5 space-y-4",children:[q.jsxs("div",{children:[q.jsx("label",{htmlFor:"api-base",className:"mb-1.5 block px-1 text-[13px] font-semibold text-[#8b7fa8]",children:"API 地址（OpenAI 兼容，填到 /v1）"}),q.jsx("input",{id:"api-base",value:n.baseUrl,onChange:(m)=>r((b)=>({...b,baseUrl:m.target.value})),placeholder:"https://你的服务地址/v1",maxLength:500,autoComplete:"off",className:Fm})]}),q.jsxs("div",{children:[q.jsx("label",{htmlFor:"api-model",className:"mb-1.5 block px-1 text-[13px] font-semibold text-[#8b7fa8]",children:"模型名"}),q.jsx("input",{id:"api-model",value:n.model,onChange:(m)=>r((b)=>({...b,model:m.target.value})),placeholder:"比如：gpt-4o-mini / deepseek-chat",maxLength:200,autoComplete:"off",className:Fm})]}),q.jsxs("div",{children:[q.jsxs("label",{htmlFor:"api-key",className:"mb-1.5 block px-1 text-[13px] font-semibold text-[#8b7fa8]",children:["API 密钥",n.apiKey?`（已保存 ••••${n.apiKey.slice(-4)}，不改就留空）`:""]}),q.jsx("input",{id:"api-key",type:"password",value:c,onChange:(m)=>u(m.target.value),placeholder:n.apiKey?"••••••••（留空保持不变）":"sk-…",maxLength:500,autoComplete:"off",className:Fm}),q.jsx("p",{className:"mt-1.5 px-1 text-xs leading-relaxed text-[#b6a8c9]",children:"密钥只保存在这台设备的浏览器里，不会存进游戏存档，也不会完整显示。不要把密钥发给任何人哦。"})]})]}),E&&q.jsx("p",{className:"mt-4 rounded-2xl bg-[#fff1f1] px-4 py-3 text-sm font-medium text-[#c92a2a]",children:E}),k&&q.jsx("p",{className:`mt-4 rounded-2xl px-4 py-3 text-sm leading-relaxed ${k.ok?"bg-[#e7f5e9] text-[#2f9e44]":"bg-[#fff1f1] text-[#c92a2a]"}`,children:k.msg}),q.jsxs("div",{className:"mt-5 flex gap-2.5",children:[q.jsx("button",{type:"button",onClick:I,disabled:p,className:"flex-1 rounded-full bg-white py-3.5 text-[15px] font-bold text-[#8b5cf6] shadow-sm disabled:opacity-50",children:p?"连接中…":"测试连接"}),q.jsx("button",{type:"button",onClick:f,className:"flex-1 rounded-full bg-[#8b5cf6] py-3.5 text-[15px] font-bold text-white shadow",children:"保存"})]}),n.apiKey&&q.jsx("button",{type:"button",onClick:()=>{let m={...n,apiKey:"",enabled:!1};g(m),r(m),u(""),h(null),t.showToast("密钥已从这台设备删掉")},className:"mt-3 w-full rounded-full bg-white py-3 text-sm font-bold text-[#ff3b30] shadow-sm",children:"删除已保存的密钥"}),q.jsx("p",{className:"mt-4 px-2 text-center text-xs leading-relaxed text-[#b6a8c9]",children:"支持 OpenAI、DeepSeek、通义、Kimi 等 OpenAI 兼容接口，费用走你自己的 API 账户。小手机没有自己的服务器：聊天只会发到你上面自己填的地址，存档和密钥只存在这台设备的浏览器里。"})]})]})}function TJ({h:e,fishKey:t,setFishKey:a,onBack:i}){let[l,n]=Ja.useState(""),[d,sd]=Ja.useState(()=>{try{return localStorage.getItem("juqing-voice-endpoint")??""}catch{return""}}),r=()=>{let c=l.trim(),v=d.trim();if(!c&&!t){e.showToast("先填 Fish Audio 密钥");return}if(v&&!/^https:\/\//.test(v)&&!/^http:\/\/localhost/.test(v)){e.showToast("合成地址要填完整的 https:// 地址哦");return}if(c){a(c);try{localStorage.setItem(_z,c)}catch{}n("")}try{if(v)localStorage.setItem("juqing-voice-endpoint",v);else localStorage.removeItem("juqing-voice-endpoint")}catch{}e.showToast(v?"Fish Audio 保存好啦，去角色卡里导入音色吧":"密钥保存好啦，再把合成地址填上就能用他的音色")};return q.jsxs("div",{className:"flex min-h-0 flex-1 flex-col bg-[#f2f2f7]",children:[q.jsx(ui,{title:"语音接口",subtitle:"仅配置服务连接",onBack:i,bg:"bg-[#f2f2f7]/90"}),q.jsxs("div",{className:"flex-1 overflow-y-auto px-5 pb-16",children:[q.jsxs("div",{className:"rounded-[24px] bg-white p-5 shadow-sm",children:[q.jsx("p",{className:"text-[15px] font-bold text-[#2b2135]",children:"怎么用"}),q.jsxs("ol",{className:"mt-2 list-decimal space-y-1.5 pl-5 text-[13.5px] leading-relaxed text-[#8b7fa8]",children:[q.jsx("li",{children:"在 Fish Audio 官网注册，在 API Keys 里创建一个密钥，填到下面。"}),q.jsx("li",{children:"在 Fish Audio 找到喜欢的音色，复制它的音色 ID（reference_id）。"}),q.jsx("li",{children:"把 Fish Audio 的语音合成地址填到下面（以 /v1/tts 结尾的那个地址），小手机只会连你自己填的地址。"}),q.jsx("li",{children:"去「联系人 → 角色卡」把音色 ID 导入给对应的男主，每个男主可以有自己的音色。"}),q.jsx("li",{children:"WeChat 里点他消息旁边的喇叭就能听；开了自动语音，他回复时会自动读。"})]}),q.jsx("p",{className:"mt-2 text-[13px] leading-relaxed text-[#8b7fa8]",children:"没填密钥或音色时，会用浏览器自带语音按角色卡语言（中/英/日/韩）朗读。"})]}),q.jsxs("div",{className:"mt-5",children:[q.jsxs("label",{htmlFor:"fish-key",className:"mb-1.5 block px-1 text-[13px] font-semibold text-[#8b7fa8]",children:["Fish Audio API 密钥",t?`（已保存 ••••${t.slice(-4)}，不改就留空）`:""]}),q.jsx("input",{id:"fish-key",type:"password",value:l,onChange:(c)=>n(c.target.value),placeholder:t?"••••••••（留空保持不变）":"粘贴 Fish Audio 密钥",maxLength:500,autoComplete:"off",className:Fm}),q.jsx("p",{className:"mt-1.5 px-1 text-xs leading-relaxed text-[#b6a8c9]",children:"密钥只保存在这台设备的浏览器里，不会存进游戏存档。合成语音的费用走你自己的 Fish Audio 账户。"})]}),q.jsxs("div",{className:"mt-5",children:[q.jsx("label",{htmlFor:"fish-endpoint",className:"mb-1.5 block px-1 text-[13px] font-semibold text-[#8b7fa8]",children:"语音合成地址（你自己的服务地址）"}),q.jsx("input",{id:"fish-endpoint",value:d,onChange:(c)=>sd(c.target.value),placeholder:"https://你的服务地址/v1/tts",maxLength:500,autoComplete:"off",className:Fm}),q.jsx("p",{className:"mt-1.5 px-1 text-xs leading-relaxed text-[#b6a8c9]",children:"小手机没有自己的服务器：要读的文字只会发到你这里填的地址，地址和密钥都只存在这台设备里。没填地址时用浏览器自带语音。"})]}),q.jsx("button",{type:"button",onClick:r,className:"mt-5 w-full rounded-full bg-[#ff5f8f] py-3.5 text-[15px] font-bold text-white shadow active:scale-[0.99]",children:"保存"}),t&&q.jsx("button",{type:"button",onClick:()=>{a("");try{localStorage.removeItem(_z),localStorage.removeItem("juqing-voice-endpoint")}catch{}n(""),sd(""),e.showToast("Fish Audio 密钥和地址已删掉")},className:"mt-3 w-full rounded-full bg-white py-3 text-sm font-bold text-[#ff3b30] shadow-sm",children:"删除已保存的密钥"})]})]})}var ju=s(at());var ye=s(Qe());function WJ(e){return e.trim().match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/)?.[1]??null}var HJ=["全部","音乐","舞台","直拍","综艺","Vlog","舞蹈","直播回放"];function NH({gs:e,h:t}){let[a,i]=ju.useState(""),[l,n]=ju.useState(""),[r,c]=ju.useState(e.ytItems[0]??null),[u,p]=ju.useState("全部"),[y,k]=ju.useState(""),h=Fe(e),E=()=>{let R=WJ(a);if(!R){k("这个链接看不懂，粘贴 youtube.com 或 youtu.be 的视频链接试试。");return}k("");let C={id:te(),url:a.trim(),videoId:R,title:l.trim()||"YouTube 视频",addedAt:Date.now()};t.update((g)=>({...g,ytItems:[C,...g.ytItems.filter((f)=>f.videoId!==R)].slice(0,30)})),c(C),i(""),n(""),t.showToast("加好啦，点播放就能在小手机里看")},S=[{title:h?`${h.name} 的舞台直拍，搜一下看看`:"搜你喜欢的舞台直拍",q:h?`${h.name} 直拍`:"kpop 直拍"},{title:"ENHYPEN 最新舞台",q:"ENHYPEN stage"},{title:"首尔 Vlog · 汉江散步",q:"首尔 vlog 汉江"},{title:"睡前听的慢歌合集",q:"korean ballad playlist"}];return ye.jsxs("div",{className:"relative flex min-h-0 flex-1 flex-col bg-[#0f0f0f] text-white",children:[ye.jsxs("header",{className:"flex items-center gap-2 px-4 pb-2 pt-2",children:[ye.jsx("button",{type:"button",onClick:t.goHome,"aria-label":"返回桌面",className:"flex h-10 w-10 items-center justify-center rounded-full active:bg-white/10",children:ye.jsx(ke,{size:26})}),ye.jsxs("h1",{className:"flex items-center gap-1.5 text-[20px] font-black tracking-tight",children:[ye.jsx("span",{className:"flex h-[26px] w-[38px] items-center justify-center rounded-[7px] bg-[#ff0000]",children:ye.jsx(Ia,{size:15,fill:"#fff",color:"#fff"})}),"YouTube"]}),ye.jsx("span",{className:"flex-1"}),ye.jsxs("a",{href:"https://www.youtube.com",target:"_blank",rel:"noreferrer","aria-label":"在浏览器打开 YouTube",className:"flex items-center gap-1 rounded-full bg-white/[0.09] px-3.5 py-2 text-[13px] font-semibold active:scale-95",children:[ye.jsx(Os,{size:14})," 打开真 YouTube"]}),ye.jsx(he,{emoji:e.me.emoji,color:"#ffe3ee",img:__jqAppAvatar(e.me.avatarImg),size:34})]}),ye.jsxs("div",{className:"flex-1 overflow-y-auto pb-16",children:[r?ye.jsxs("div",{children:[ye.jsx("div",{className:"aspect-video w-full bg-black",children:ye.jsx("iframe",{src:`https://www.youtube.com/embed/${r.videoId}?autoplay=1&playsinline=1&rel=0`,title:r.title,className:"h-full w-full",allow:"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen",allowFullScreen:!0,referrerPolicy:"strict-origin-when-cross-origin"},r.videoId)}),ye.jsxs("div",{className:"px-4 pt-3",children:[ye.jsx("p",{className:"text-[16.5px] font-bold leading-snug",children:r.title}),ye.jsx("p",{className:"mt-1 text-[13px] leading-relaxed text-white/55",children:"在小手机里直接播的是真 YouTube。打不开、一直转圈的话，先检查一下你的节点挂好没有，再点右上角「打开真 YouTube」试试。"}),ye.jsxs("div",{className:"mt-3 flex gap-2",children:[ye.jsxs("a",{href:r.url,target:"_blank",rel:"noreferrer",className:"flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[13.5px] font-bold text-black active:scale-95",children:[ye.jsx(Os,{size:15})," 去 YouTube 看"]}),ye.jsx("button",{type:"button","aria-label":"和他一起看这个视频",onClick:()=>{if(!h){t.showToast("先去联系人添加联系人，他才能陪你看");return}t.appendLeadChat(h.id,[`在看 YouTube？「${r.title}」这个我也想看，一起看完再睡。`],{intimacy:1},"一起看 YouTube"),t.showToast(`${h.name}来陪你看啦，去 WeChat 看看`)},className:"rounded-full bg-white/[0.12] px-4 py-2 text-[13.5px] font-bold active:scale-95",children:"\uD83D\uDC97 和他一起看"})]})]})]}):ye.jsx("div",{className:"px-4 pt-2",children:ye.jsxs("div",{className:"flex aspect-video w-full flex-col items-center justify-center rounded-[18px] bg-[#1f1f1f] text-center",children:[ye.jsx("span",{className:"flex h-16 w-16 items-center justify-center rounded-full bg-[#ff0000]",children:ye.jsx(Ia,{size:30,fill:"#fff",color:"#fff"})}),ye.jsx("p",{className:"mt-3 px-6 text-[15px] font-semibold",children:"粘贴一个 YouTube 链接，就能在小手机里播"}),ye.jsx("p",{className:"mt-1 px-6 text-[13px] text-white/50",children:"自己挂好节点就能打开真 YouTube；打不开先检查节点。"})]})}),ye.jsxs("div",{className:"px-4 pt-5",children:[ye.jsx("label",{htmlFor:"yt-url",className:"mb-1.5 block text-[13px] font-semibold text-white/60",children:"粘贴 YouTube 视频链接"}),ye.jsxs("div",{className:"flex gap-2",children:[ye.jsx("input",{id:"yt-url",value:a,onChange:(R)=>i(R.target.value),placeholder:"https://www.youtube.com/watch?v=…",maxLength:300,className:"min-w-0 flex-1 rounded-full bg-white/[0.09] px-4 py-3 text-[14.5px] text-white outline-none placeholder:text-white/35"}),ye.jsxs("button",{type:"button",onClick:E,"aria-label":"添加并播放这个视频",className:"flex shrink-0 items-center gap-1 rounded-full bg-white px-4 py-3 text-[14px] font-bold text-black active:scale-95",children:[ye.jsx(mt,{size:16,strokeWidth:3})," 播放"]})]}),ye.jsx("label",{htmlFor:"yt-title",className:"sr-only",children:"给视频起个名字"}),ye.jsx("input",{id:"yt-title",value:l,onChange:(R)=>n(R.target.value),placeholder:"给这个视频起个名字（可留空）",maxLength:80,className:"mt-2 w-full rounded-full bg-white/[0.09] px-4 py-2.5 text-[14px] text-white outline-none placeholder:text-white/35"}),y&&ye.jsx("p",{className:"mt-2 rounded-xl bg-[#3a1d1d] px-3.5 py-2.5 text-[13px] font-medium text-[#ff8a80]",children:y})]}),ye.jsx("div",{className:"flex gap-2 overflow-x-auto px-4 pb-1 pt-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",children:HJ.map((R)=>ye.jsx("button",{type:"button",onClick:()=>p(R),"aria-label":`分类 ${R}`,className:`shrink-0 rounded-lg px-3.5 py-1.5 text-[13.5px] font-semibold ${u===R?"bg-white text-black":"bg-white/[0.12] text-white"}`,children:R},R))}),ye.jsx("h2",{className:"px-4 pb-2 pt-4 text-[16px] font-black",children:"我的视频"}),e.ytItems.length===0?ye.jsx("p",{className:"px-4 text-[13.5px] leading-relaxed text-white/50",children:"还没有收藏的视频。把喜欢的舞台、直拍链接粘进来，以后打开就能播。"}):ye.jsx("div",{className:"space-y-4 px-4",children:e.ytItems.map((R,C)=>ye.jsxs("div",{className:"flex gap-3",children:[ye.jsxs("button",{type:"button",onClick:()=>c(R),"aria-label":`播放 ${R.title}`,className:"relative flex aspect-video w-[46%] shrink-0 items-center justify-center overflow-hidden rounded-[14px] active:scale-[0.98]",style:{background:["linear-gradient(140deg,#3a2f63,#ff5f8f)","linear-gradient(140deg,#134e5e,#71b280)","linear-gradient(140deg,#232526,#414345)","linear-gradient(140deg,#8e2de2,#ff6a00)"][C%4]},children:[ye.jsx("span",{className:"flex h-11 w-11 items-center justify-center rounded-full bg-black/55",children:ye.jsx(Ia,{size:20,fill:"#fff",color:"#fff"})}),r?.id===R.id&&ye.jsx("span",{className:"absolute bottom-2 left-2 rounded bg-[#ff0000] px-1.5 py-0.5 text-[11px] font-bold",children:"正在播"})]}),ye.jsxs("div",{className:"min-w-0 flex-1",children:[ye.jsx("p",{className:"line-clamp-2 text-[15px] font-semibold leading-snug",children:R.title}),ye.jsxs("p",{className:"mt-1 truncate text-[12.5px] text-white/50",children:["YouTube · ",new Date(R.addedAt).toLocaleDateString("zh-CN")]}),ye.jsxs("button",{type:"button","aria-label":`删掉视频 ${R.title}`,onClick:()=>{if(t.update((g)=>({...g,ytItems:g.ytItems.filter((f)=>f.id!==R.id)})),r?.id===R.id)c(null)},className:"mt-2 flex items-center gap-1 text-[12.5px] font-semibold text-white/45 active:scale-95",children:[ye.jsx(zt,{size:13})," 移除"]})]})]},R.id))}),ye.jsx("h2",{className:"px-4 pb-2 pt-6 text-[16px] font-black",children:"去 YouTube 搜"}),ye.jsx("div",{className:"space-y-2 px-4",children:S.map((R)=>ye.jsxs("a",{href:`https://www.youtube.com/results?search_query=${encodeURIComponent(R.q)}`,target:"_blank",rel:"noreferrer","aria-label":`在 YouTube 搜索 ${R.q}`,className:"flex items-center gap-3 rounded-[16px] bg-white/[0.07] px-4 py-3.5 active:scale-[0.99]",children:[ye.jsx(bt,{size:18,className:"shrink-0 text-white/60"}),ye.jsxs("span",{className:"min-w-0 flex-1",children:[ye.jsx("span",{className:"block truncate text-[14.5px] font-semibold",children:R.title}),ye.jsxs("span",{className:"block truncate text-[12.5px] text-white/45",children:["youtube.com 搜索「",R.q,"」，找到后把链接粘回来播"]})]}),ye.jsx(Os,{size:15,className:"shrink-0 text-white/40"})]},R.q))}),ye.jsx("p",{className:"px-4 pt-5 text-center text-xs leading-relaxed text-white/35",children:"YouTube 需要你的网络能打开它（挂好节点）。小手机只负责把真视频嵌进来播，不存视频文件。"})]})]})}var Qf=s(at());var Je=s(Qe());function EH({gs:e,h:t}){let[a,i]=Qf.useState("all"),[l,n]=Qf.useState({}),r=Qf.useMemo(()=>{let R=[...e.notifLog];if(R.length===0){let C=e.mainline.round;for(let g of[...e.chat].reverse().slice(0,20)){if(g.from!=="lead")continue;let f=e.characters.find((I)=>I.id===g.charId);R.push({id:`chat-${g.id}`,round:C,category:"kakao",title:f?.name??"WeChat",body:g.text,time:g.time,read:g.read})}for(let g of e.statLog.slice(0,20)){let f=e.characters.find((I)=>I.id===g.charId);R.push({id:`stat-${g.id}`,round:C,category:"stat",title:`${f?.name??""} · ${g.label}`,body:g.reason,time:g.time,delta:g.delta})}for(let g of[...e.igposts].reverse().slice(0,6))for(let f of g.comments.slice(-2)){if(f.from==="me")continue;let I=e.characters.find((m)=>m.id===f.from);R.push({id:`ig-${f.id}`,round:C,category:"instagram",title:I?.name??f.from,body:`评论了照片：${f.text}`,time:g.time})}}return R},[e]),c={stat:r.filter((R)=>R.category==="stat").length,kakao:r.filter((R)=>R.category==="kakao").length,instagram:r.filter((R)=>R.category==="instagram").length},u=r.filter((R)=>a==="all"||R.category===a),p=[...new Set(u.map((R)=>R.round))].sort((R,C)=>C-R),y=e.mainline,k=new Date,h=(R,C,g)=>Je.jsxs("button",{type:"button",onClick:()=>i(R),"aria-label":`筛选 ${C}`,className:`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2.5 text-[15px] font-semibold ${a===R?"bg-white text-black":"bg-white/[0.09] text-white"}`,children:[C,g!==void 0&&g>0&&Je.jsx("span",{className:"flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-[#0a84ff] px-1 text-[12px] font-bold text-white",children:g})]},R),E=(R)=>{if(R.category==="kakao")return Je.jsx("span",{className:"flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[16px] bg-[#3d3a2e] ring-1 ring-white/10",children:Je.jsx("span",{className:"flex h-[26px] w-[30px] items-center justify-center rounded-[10px] rounded-bl-[3px] border-2 border-[#e8e0c8] text-[8px] font-black text-[#e8e0c8]",children:"TALK"})});if(R.category==="instagram")return Je.jsx("span",{className:"flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[16px] bg-gradient-to-tr from-[#feda75] via-[#fa7e1e] to-[#d62976] text-[22px]",children:"\uD83D\uDCF8"});if(R.category==="stat"&&(R.delta??0)!==0)return Je.jsx("span",{className:`flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[16px] ${(R.delta??0)>0?"bg-[#0d3327] text-[#3ddc97]":"bg-[#33202a] text-[#ff8a80]"}`,children:(R.delta??0)>0?Je.jsx(es,{size:24}):Je.jsx(Sf,{size:24})});return Je.jsx("span",{className:"flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[16px] bg-[#232a33] text-[20px] text-white/70",children:"—"})},S=(R)=>{if(R.category==="kakao")t.openApp("kkt");else if(R.category==="instagram")t.openApp("ig");else t.openApp("mainline")};return Je.jsxs("div",{className:"relative flex min-h-0 flex-1 flex-col bg-[#0d1117] text-white",children:[Je.jsxs("header",{className:"flex items-center gap-2 px-5 pb-2 pt-2",children:[Je.jsx("button",{type:"button",onClick:t.goHome,"aria-label":"返回桌面",className:"flex h-11 w-11 items-center justify-center rounded-full active:bg-white/10",children:Je.jsx(ke,{size:28})}),Je.jsx("h1",{className:"flex-1 text-[30px] font-black tracking-tight",children:"通知"}),Je.jsx("button",{type:"button","aria-label":"清空通知",onClick:()=>{t.update((R)=>({...R,notifLog:[]})),t.showToast("通知清空啦")},className:"flex h-11 w-11 items-center justify-center rounded-full text-white/70 active:bg-white/10",children:Je.jsx(zt,{size:22})})]}),Je.jsxs("div",{className:"flex gap-2 overflow-x-auto px-5 pb-3 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",children:[h("all","全部"),h("stat","数值变化",c.stat),h("kakao","WeChat",c.kakao),h("instagram","Instagram",c.instagram)]}),Je.jsxs("div",{className:"flex-1 overflow-y-auto px-4 pb-16",children:[u.length===0&&Je.jsxs("p",{className:"py-16 text-center text-sm leading-relaxed text-white/50",children:["还没有这类通知。推进主线、聊天、发动态之后，",Je.jsx("br",{}),"消息和数值变化都会记在这里。"]}),p.map((R)=>{let C=u.filter((b)=>b.round===R),g=R===y.round,f=y.history.find((b)=>b.round===R),I=g?`${y.dateLabel||`${k.getMonth()+1}月${k.getDate()}日`} ${y.timeLabel||we()}`:f?`${f.dateLabel} ${f.timeLabel}`:"",m=g?y.location||e.scene.name:f?.location;return Je.jsxs("section",{className:"mb-4 overflow-hidden rounded-[26px] bg-[#171d26] ring-1 ring-white/[0.06]","aria-label":`第 ${R} 回合通知`,children:[Je.jsxs("button",{type:"button",onClick:()=>n((b)=>({...b,[R]:!b[R]})),"aria-expanded":!l[R],"aria-label":`第 ${R} 回合通知分组`,className:"flex w-full items-center gap-2.5 px-5 py-4 text-left",children:[Je.jsxs("span",{className:"text-[22px] font-black",children:["第 ",R," 回合"]}),g&&Je.jsx("span",{className:"rounded-full bg-[#0d3a4a] px-2.5 py-1 text-[12px] font-bold text-[#64d2ff]",children:"当前回合"}),Je.jsxs("span",{className:"min-w-0 flex-1 text-right",children:[Je.jsx("span",{className:"block truncate text-[13.5px] text-white/55",children:I}),m&&Je.jsx("span",{className:"block truncate text-[13px] text-white/40",children:m})]}),Je.jsx(Ga,{size:20,className:`shrink-0 text-white/45 transition-transform ${l[R]?"-rotate-90":""}`})]}),!l[R]&&C.map((b)=>Je.jsxs("button",{type:"button",onClick:()=>S(b),"aria-label":`查看通知 ${b.title}`,className:"flex w-full items-start gap-3.5 border-t border-white/[0.06] px-5 py-4 text-left active:bg-white/[0.03]",children:[E(b),Je.jsxs("span",{className:"min-w-0 flex-1",children:[Je.jsxs("span",{className:"flex items-baseline gap-2",children:[Je.jsxs("span",{className:"min-w-0 flex-1 truncate text-[17px] font-semibold",children:[b.title,b.category==="stat"&&(b.delta??0)!==0&&Je.jsx("span",{className:`ml-2 font-black ${(b.delta??0)>0?"text-[#3ddc97]":"text-[#ff8a80]"}`,children:(b.delta??0)>0?`+${b.delta}`:b.delta}),!b.read&&Je.jsx("span",{className:"ml-2 inline-block h-2 w-2 rounded-full bg-[#0a84ff] align-middle","aria-hidden":!0})]}),Je.jsx("span",{className:"shrink-0 text-[13px] text-white/45",children:b.category==="kakao"?`WeChat ${b.time}`:b.category==="instagram"?`Instagram ${b.time}`:b.time})]}),Je.jsx("span",{className:"mt-1 line-clamp-3 block text-[15px] leading-relaxed text-white/75",children:b.body}),b.action&&Je.jsxs("span",{className:"mt-1 block truncate text-[13px] text-white/40",children:["你的行动：",b.action]})]})]},b.id))]},R)})]})]})}var _=s(Qe()),Kz={affection:"好感度",intimacy:"亲密度",trust:"信任度"};function Yz(e,t,a,i){let n={...aa(e,t)},r=[],c=[...e.statLog],u=[...e.notifLog??[]];return Object.keys(a).forEach((p)=>{let y=a[p]??0;if(!y)return;let k=n[p];n[p]=Oz(k+y);let h=n[p]-k;if(h!==0)r.push({label:Kz[p],delta:h}),c.unshift({id:te(),charId:t,label:Kz[p],delta:h,reason:i,time:we()}),u.unshift({id:te(),round:e.mainline.round,category:"stat",title:`${e.characters.find((E)=>E.id===t)?.name??""} · ${Kz[p]}`,body:i,time:we(),delta:h})}),{next:{...e,statsByChar:{...e.statsByChar,[t]:n},statLog:c.slice(0,60),notifLog:u.slice(0,200)},fx:r}}function Xz(e){let t=Fe(e);if(!t||e.pendingChoice||e.finished)return{next:e,fx:[],xAdded:0,igAdded:0,chatAdded:0};let a={...e,chat:[...e.chat],xposts:[...e.xposts],igposts:[...e.igposts],wishes:[...e.wishes],wall:[...e.wall],orders:[...e.orders]},i=[],l=0,n=0,r=0,c=0,u=(p,y)=>{a.chat.push({id:te(),charId:t.id,from:p,text:y,time:we(),ts:Date.now(),read:!0}),r+=1};while(a.pointer<a.nodes.length&&c<6){let p=a.nodes[a.pointer];if(a.pointer+=1,p.kind==="choice"){a.pendingChoice=p.options;break}if(p.kind==="end"){a.finished=!0,u("system",`\uD83C\uDFAC ${Vt(p.text,t,a.me)}`);break}if(p.kind==="chapter")u("system",`— ${p.title} —`);else if(p.kind==="scene"){if(a.scene={name:p.name||a.scene.name,ambience:p.ambience},p.name)u("system",`\uD83D\uDCCD 场景：${p.name}`)}else if(p.kind==="msg")u(p.from,Vt(p.text,t,a.me)),c+=1;else if(p.kind==="xpost")a.xposts.push({id:te(),author:p.author==="lead"?t.id:p.author,text:Vt(p.text,t,a.me),time:we(),likes:18+a.xposts.length*37%240,liked:!1,comments:[]}),l+=1;else if(p.kind==="igpost")a.igposts.push({id:te(),author:p.author==="lead"?t.id:p.author,text:Vt(p.text,t,a.me),emoji:p.emoji,bg:"linear-gradient(150deg,#ffd9e8,#c3a6ff)",time:we(),likes:66+a.igposts.length*53%420,liked:!1,comments:[]}),n+=1;else if(p.kind==="event"){if(p.affection||p.intimacy){let y=Yz(a,t.id,{affection:p.affection,intimacy:p.intimacy},p.text||"剧情事件");a=y.next,i.push(...y.fx)}if(p.text)u("system",`\uD83D\uDC97 ${Vt(p.text,t,a.me)}`)}else if(p.kind==="wish"){if(!a.wishes.some((y)=>y.text===p.text))a.wishes.push({id:te(),text:Vt(p.text,t,a.me),done:!1,fromScript:!0})}else if(p.kind==="wall")a.wall.unshift({id:te(),charId:t.id,from:"lead",text:Vt(p.text,t,a.me),time:we()});else if(p.kind==="gift"){let y={id:te(),items:[{name:p.name,emoji:p.emoji,price:p.price,qty:1}],total:p.price,direction:"toMe",charId:t.id,note:"",placedAt:Date.now(),deliveredNotified:!1};a.orders=[y,...a.orders],u("system",`\uD83C\uDF81 ${t.name}给你买了「${p.name}」，快递正在路上，预计明天送达（去 Coupang 订单里看物流）`)}}if(a.pointer>=a.nodes.length&&!a.pendingChoice&&!a.finished)a.finished=!0,u("system","\uD83C\uDFAC 剧本到这里结束啦。可以继续和他聊天，或者去「剧本」换一个故事。");return{next:a,fx:i,xAdded:l,igAdded:n,chatAdded:r}}function RH(){let e=mx({queryKey:["game-state"],queryFn:()=>phoneLocal.loadSave({})}),[t,a]=nt.useState(null),[i,l]=nt.useState("home"),[n,r]=nt.useState("main"),[c,u]=nt.useState("home"),[p,y]=nt.useState(""),[k,h]=nt.useState(""),[E,S]=nt.useState(""),[R,C]=nt.useState([]),[g,f]=nt.useState(0),[I,m]=nt.useState(0),[b,v]=nt.useState("saved"),[L,O]=nt.useState(wH),[Z,K]=nt.useState(kH),[B,X]=nt.useState(()=>new Date),ve=nt.useRef(void 0),le=nt.useRef("home");le.current=i;let ge=nt.useRef(null);ge.current=t,nt.useEffect(()=>{let D=window.setInterval(()=>X(new Date),15000);return()=>window.clearInterval(D)},[]),nt.useEffect(()=>{if(t!==null||!e.data)return;let D=jf();if(e.data.data)try{D=JA(JSON.parse(e.data.data))}catch{try{var _bk=null;["juqing-xiaoshouji-link-state-prev-v1","juqing-xiaoshouji-link-state-corrupt-v1"].forEach(function(_k){if(_bk)return;try{var _v=JSON.parse(localStorage.getItem(_k)||"null");if(_v&&_v.v===2){var _c=JA(_v);if((_c.characters||[]).length||(_c.scripts||[]).length||(_c.chat||[]).length)_bk=_c}}catch(_){}});if(!_bk){try{var _ab=JSON.parse(localStorage.getItem("jq15-autobackup-v1")||"null");var _as=_ab&&_ab.data&&_ab.data["juqing-xiaoshouji-link-state-v1"];if(_as){var _v2=JSON.parse(_as);if(_v2&&_v2.v===2){var _c2=JA(_v2);if((_c2.characters||[]).length||(_c2.scripts||[]).length||(_c2.chat||[]).length)_bk=_c2}}}catch(_){}}if(_bk){D=_bk;try{if(window.__jqSaveStore&&window.__jqSaveStore.write)window.__jqSaveStore.write(JSON.stringify(D))}catch(_){}}else{D=jf()}}catch(_){D=jf()}}f(D.xposts.length),m(D.igposts.length),a(D)},[e.data,t]);let Ae=xx({mutationFn:(D)=>phoneLocal.writeSave({data:D}),onSuccess:(D)=>v(D&&D.ok===false?"error":"saved"),onError:()=>v("error")}),dt=nt.useRef(Ae.mutate);dt.current=Ae.mutate,nt.useEffect(()=>{if(!t)return;v("saving");let D=window.setTimeout(()=>dt.current(JSON.stringify(t)),500);return()=>window.clearTimeout(D)},[t]),nt.useEffect(()=>{if(!t)return;if(t.ambienceOn&&t.scene.ambience!=="none")BA(t.scene.ambience,t.ambienceVol);else Am()},[t?.ambienceOn,t?.scene.ambience,t?.ambienceVol,t]),nt.useEffect(()=>{if(t)DA(t.ambienceVol)},[t?.ambienceVol,t]);let J=(D)=>{h(D),window.clearTimeout(ve.current),ve.current=window.setTimeout(()=>h(""),2800)},V=(D)=>{if(D.length===0)return;let Se=D.map((de)=>({id:te(),text:`${de.label} ${de.delta>0?"+":""}${de.delta}`,positive:de.delta>0}));C((de)=>[...de,...Se].slice(-5)),window.setTimeout(()=>{C((de)=>de.filter((je)=>!Se.some((xe)=>xe.id===je.id)))},2400)},U=(D)=>a((Se)=>Se?D(Se):Se),pe=(D,Se,de)=>{a((je)=>{if(!je)return je;let{next:xe,fx:Re}=Yz(je,D,Se,de);return window.setTimeout(()=>V(Re),0),xe})},N=(D,Se,de,je="互动")=>{if(ge.current?.chatSettings.kktNotifyOn)qf();var __msgs=Se.map((Ye)=>({id:te(),charId:D,from:"lead",text:Ye,time:we(),ts:Date.now(),read:le.current==="kkt",source:je,scriptId:ge.current?.activeScriptId||""}));__msgs.forEach(function(m){wechatMarkFresh(m.id)});a((xe)=>{if(!xe)return xe;let Re={...xe,notifLog:[...Se.map((Ye)=>({id:te(),round:xe.mainline.round,category:"kakao",title:xe.characters.find((He)=>He.id===D)?.name??"WeChat",body:Ye,time:we(),read:le.current==="kkt"})),...xe.notifLog??[]].slice(0,200),chat:[...xe.chat,...__msgs]};if(de){let Ye=Yz(Re,D,de,je);Re=Ye.next,window.setTimeout(()=>V(Ye.fx),0)}return Re})},z=(D,Se)=>{eW(D,Se,Z).then((de)=>{if(!de.ok)J(de.error)})},ue=L.enabled&&Boolean(L.apiKey)&&Boolean(L.model),ie=async(D)=>{if(!ue)return{ok:!1,text:"",error:"还没接 API"};try{return await phoneLocal.chatWithOwnApi({baseUrl:L.baseUrl,apiKey:L.apiKey,model:L.model,messages:window.__v106.contextForApp(D,ge.current,le.current)})}catch{return{ok:!1,text:"",error:"API 请求失败了，去「设置 → API」检查一下"}}},W=(D,Se)=>{if(D==="gacha"){document.dispatchEvent(new Event("jq-open-gacha"));return}if(Se)u(Se);if(D==="settings")r("main");if(D==="x")f(ge.current?.xposts.length??0);if(D==="ig")m(ge.current?.igposts.length??0);if(D==="kkt"){let de=ge.current,je=de?Fe(de):null;y("");a((xe)=>{if(!xe)return xe;let Re=Fe(xe);if(!Re)return xe;if(xe.chat.some((w)=>w.charId===Re.id)||xe.pendingChoice||xe.finished||xe.pointer>0)return xe;let{next:He,fx:Ue}=Xz(xe);return window.setTimeout(()=>V(Ue),0),He})}l(D)},fe=()=>{let D=ge.current;if(D&&!Fe(D)){J("先去角色卡建一张角色卡，剧情才有人演哦"),l("contacts");return}a((Se)=>{if(!Se)return Se;let{next:de,fx:je}=Xz(Se);return window.setTimeout(()=>V(je),0),de})},be=(D)=>{U((Se)=>({...Se,chat:Se.chat.map((de)=>de.charId===D&&de.from==="lead"&&!de.read?{...de,read:!0}:de)}))},Ce=(D)=>{y(D),be(D),l("kkt")},Mt=async(D,Se)=>{let de=ge.current;if(!de)return;let je=de.characters.find((ce)=>ce.id===D);if(!je)return;let xe=Fe(de)?.id===D,Re=xe?de.pendingChoice:null,Ye=de.chat.filter((ce)=>ce.charId===D),He=aa(de,D);if(de.chatSettings.sfxOn)Vs("send");if(de.chatSettings.memoryOn&&/(记住|我喜欢|我不喜欢|我讨厌|我的生日|我最爱|我害怕|我过敏)/.test(Se)){let ce=Se.replace(/^.*?(记住)/,"").trim()||Se;U(($e)=>$e.memories.some((ua)=>ua.charId===D&&ua.text===ce)?$e:{...$e,memories:[{id:te(),charId:D,text:ce,time:we()},...$e.memories].slice(0,60)})}var __wechatMid=te();wechatMarkFresh(__wechatMid);if(U((ce)=>({...ce,replyCount:ce.replyCount+1,pendingChoice:xe?null:ce.pendingChoice,chat:[...ce.chat,{id:__wechatMid,charId:D,from:"me",text:Se,time:we(),ts:Date.now(),read:!1,scriptId:de.activeScriptId}]})),Re){let ce=Re.find((ua)=>Vt(ua.text,je,de.me)===Se),$e=ce?ce.affection:1;if($e)window.setTimeout(()=>pe(D,{affection:$e},"剧情选择"),400)}let Ue=()=>U((ce)=>({...ce,chat:ce.chat.map(($e)=>$e.charId===D&&$e.from==="me"&&!$e.read?{...$e,read:!0}:$e)}));window.setTimeout(Ue,1100);let w=()=>{if(Re)window.setTimeout(fe,900)};if(!ue){window.setTimeout(()=>{U((ce)=>{let $e=[...ce.chat].reverse().find((ua)=>ua.charId===D);if($e?.from==="system"&&$e.text.includes("还没接 API"))return ce;return{...ce,chat:[...ce.chat,{id:te(),charId:D,from:"system",text:"\uD83D\uDD11 还没接 API，他没法亲自回你。去「设置 → API」接上就能自由聊天啦（剧本推进不受影响）",time:we(),ts:Date.now(),read:!0}]}}),w()},700);return}__wechatTypingSince=Date.now(),S(D);let se=Re?`剧本进行到一个选择点，参考走向：${Re.map((ce)=>`如果她说「${ce.text}」，你大概会回「${ce.reply}」`).join("；")}。按她实际说的话自然回应，不要照抄。`:"",Ie=de.chatSettings,Pe=Rm(de,`${Se} ${de.scene.name} ${de.scripts.find((ce)=>ce.id===de.activeScriptId)?.title??""}`,"kkt"),Me=Ie.memoryOn?de.memories.filter((ce)=>ce.charId===D).slice(0,10).map((ce)=>ce.text):[],_e=[{role:"system",content:[`你正在扮演恋爱剧情游戏里的男主「${je.name}」，在 WeChat 里和「${de.me.name}」聊天。`,`你们的关系：${je.relationship}${ji(je)?"（已经在一起）":"（还没有在一起，不要自称男朋友）"}${je.isIdol?"，你还是个明星，有粉丝和舞台行程":""}。你的性格：${je.personality||"温柔"}。人设简介：${je.intro||"无"}。`,window.__storySocial.recentStory(de,D),window.__storySocial.storyBrief(de,D),``,`当前剧本：《${de.scripts.find((ce)=>ce.id===de.activeScriptId)?.title??"日常"}》，当前场景：${de.scene.name||"日常"}。好感度 ${He.affection}/100（${rl(He.affection)}），亲密度 ${He.intimacy}/100，信任度 ${He.trust}/100。`,Pe.length?`世界书设定（背景知识，必须遵守）：
 ${Pe.join(`
-`)}`:"",`世界书是这部剧的准绳：人物、关系、世界规则一律以世界书为准，绝不能写出和世界书冲突的内容；你的人设（性格、关系、简介）如果和世界书对不上，以世界书为准——但说话的风格、语气还是按你的人设来，不被世界书覆盖；世界书没写的才可以合理发挥，发挥了也不要和世界书矛盾。`,Me.length?`你永久记得关于她的事：${Me.join("；")}`:"",`主线时间感知：现在是主线第${(de.mainline||{}).round||1}天 ${(de.mainline||{}).dateLabel||""} ${(de.mainline||{}).timeLabel||""}，按主线剧情里的时间回复，不要用真实时间。`,de.dmNotes.length?`DM 设定（一直保持，必须遵守）：${de.dmNotes.join("；")}`:"",de.me.appearance||de.me.personality?`她的特征：${[de.me.personality,de.me.appearance,de.me.background].filter(Boolean).join("；")}`:"",se,Ie.formatOpt?"格式要求：只输出他发的消息本身，不要加旁白、括号动作或引号包裹整段。":"",`回复要求：像真人发 WeChat 消息一样自然简短，1-3 句，可以分成几行；不要跳出角色，不要提 AI、API 或提示词。${Em[je.language]}。`].filter(Boolean).join(`
+`)}`:"",`世界书是这部剧的准绳：人物、关系、世界规则一律以世界书为准，绝不能写出和世界书冲突的内容；你的人设（性格、关系、简介）如果和世界书对不上，以世界书为准——但说话的风格、语气还是按你的人设来，不被世界书覆盖；世界书没写的才可以合理发挥，发挥了也不要和世界书矛盾。`,Me.length?`你永久记得关于她的事：${Me.join("；")}`:"",`主线时间感知：现在是主线第${(de.mainline||{}).round||1}天 ${(de.mainline||{}).dateLabel||""} ${(de.mainline||{}).timeLabel||""}，按主线剧情里的时间回复，不要用真实时间。`,de.dmNotes.length?`DM 设定（一直保持，必须遵守）：${de.dmNotes.join("；")}`:"",de.me.appearance||de.me.personality?`她的特征：${[de.me.personality,de.me.appearance,de.me.background].filter(Boolean).join("；")}`:"",se,`格式要求：只输出他要说的话本身，不写动作、表情、语气、心理等旁白描写；不要“他看着……”“他冷笑着……”“他顿了顿……”“他没立刻回……”这类句子；不要加旁白、括号动作或引号包裹整段。`,`回复要求：像真人发 WeChat 消息一样自然简短，1-3 句，可以分成几行；不要跳出角色，不要提 AI、API 或提示词。${Em[je.language]}。`].filter(Boolean).join(`
 `)},...Ye.filter((ce)=>(ce.from==="lead"||ce.from==="me")&&ce.kind!=="poke"&&ce.kind!=="sticker").slice(-Math.max(4,de.chatSettings.historyRounds*2)).map((ce)=>({role:ce.from==="lead"?"assistant":"user",content:ce.text})),{role:"user",content:Se}];if(["继续","继续说","继续讲","接着说"].includes(Se.trim())&&__wechatTrunc.charId===D&&__wechatTrunc.text){_e=[..._e.slice(0,-1),{role:"assistant",content:__wechatTrunc.text},{role:"user",content:"请把上面这条没说完的话接着说完，不要重复已经说过的内容，直接续在后面。"}]}try{let ce=await phoneLocal.chatWithOwnApi({baseUrl:L.baseUrl,apiKey:L.apiKey,model:L.model,messages:window.__v106.context(_e,de.activeScriptId,D)});if(ge.current?.activeScriptId!==de.activeScriptId){S("");return}if(Ue(),ce.ok){let $e=ce.text.split(/\n+/).map((ua)=>ua.trim()).filter(Boolean).slice(0,3);let __wait=Math.max(0,700-(Date.now()-__wechatTypingSince));window.setTimeout(()=>{S("");if(N(D,$e.length?$e:[ce.text],{affection:1},"聊天互动"),de.autoVoice&&$e[0])z(je,$e.join(" "));if(ce.truncated){__wechatTrunc={charId:D,text:ce.text};U(($e)=>({...$e,chat:[...$e.chat,{id:te(),charId:D,from:"system",text:"⚠️ 他这条没说完就被截断了，发「继续」让他接着说。",time:we(),ts:Date.now(),read:!0}]}))}else if(__wechatTrunc.charId===D)__wechatTrunc={charId:null,text:""};w()},__wait);return}S(""),U(($e)=>({...$e,chat:[...$e.chat,{id:te(),charId:D,from:"system",text:ce.truncated?"⚠️ 他这条被截断了，什么都没回上来，再发一次让他重说。":`⚠️ API 没回上：${ce.error??"未知错误"}`,time:we(),ts:Date.now(),read:!0}]})),w()}catch{S(""),U((ce)=>({...ce,chat:[...ce.chat,{id:te(),charId:D,from:"system",text:"⚠️ API 请求失败了，去「设置 → API」检查一下。",time:we(),ts:Date.now(),read:!0}]})),w()}},$a=(D,Se,de,je)=>{try{mlSnapClear()}catch(_){}let xe=KA(D),Re={...xe.me,...je?.me??{}},Ye=je?.lead?.name?[je.lead,...(xe.leads||[]).filter(x=>x.name!==je.lead.name&&x.name!==xe.lead?.name)]:(xe.leads||[xe.lead].filter(Boolean)),He="";a((Ue)=>{if(!Ue)return Ue;let w=de||D.studioSetup?[]:[...Ue.characters],se=de||D.studioSetup?{}:{...Ue.statsByChar},Ie=(ce,$e,index)=>{let ua=w.findIndex((la)=>la.name===ce.name);if(ua>=0){let la=w[ua];return w[ua]={...la,role:la.role&&la.role!=="联系人"?la.role:ce.role,relationship:la.relationship||ce.relationship||la.relationship,personality:la.personality||ce.personality,intro:la.intro||ce.intro,job:la.job||ce.job,gender:la.gender||ce.gender,age:la.age||ce.age,appearance:la.appearance||ce.appearance,statusText:la.statusText||ce.statusText,...$e?{together:window.__jqIdentity.relationshipFlag(ce,index===0&&D.together),isIdol:window.__jqIdentity.roleArtist(ce,index===0&&D.idol),target:!0}:{}},la.id}let Bz=w.length,$m={...Nu(),name:ce.name,emoji:Hs[Bz%Hs.length]??"\uD83D\uDC36",color:qi[Bz%qi.length]??"#ffb7d1",role:ce.role,source:"script",scriptId:D.id,relationship:ce.relationship||"",personality:ce.personality||"",intro:ce.intro,job:ce.job,gender:ce.gender||($e?"男":""),age:ce.age,appearance:ce.appearance,statusText:ce.statusText,together:$e&&window.__jqIdentity.relationshipFlag(ce,index===0&&D.together),isIdol:window.__jqIdentity.roleArtist(ce,$e&&index===0&&D.idol),target:$e};return w.push($m),se[$m.id]={affection:20,intimacy:10,trust:15},$m.id};Ye.forEach((ce,index)=>{const id=Ie(ce,!0,index);if(!index)He=id});for(let ce of xe.npcs)Ie(ce,!1);let Pe=He||((de||D.studioSetup)?"":Ue.activeCharId)||w[0]?.id||"",Me=de?[...Ue.scripts,D]:Ue.scripts,Oe={...Ue,me:{...(de?{name:"我",emoji:"🐰",color:"#ffe3ee",handle:"",avatarImg:null}:Ue.me),...Object.fromEntries(Object.entries(Re).filter(([,ce])=>ce!==void 0&&ce!=="")),isIdol:Boolean(D.meIdol)},characters:w,statsByChar:se,activeCharId:Pe,scripts:Me,activeScriptId:D.id,nodes:Se.nodes,scriptProducts:qm(Se.nodes),pointer:0,pendingChoice:null,finished:!1,scene:{name:"",ambience:"none"},xposts:[],igposts:[],wishes:Ue.wishes.filter((ce)=>!ce.fromScript),mainline:{...Ue.mainline,started:!1,round:1,history:[],paragraphs:[],options:[],location:"",bgImg:null,pendingChoice:null,pendingTruncation:null}},_e=Fe(Oe);if(D.studioSetup)return Oe;if(_e){let{next:ce,fx:$e}=Xz(Oe);return window.setTimeout(()=>V($e),0),ce}return Oe}),f(0),m(0),window.setTimeout(()=>{let Ue=ge.current,w=Ue?Fe(Ue):null;if(w)y(w.id);if(!(de&&D.studioSetup)){l("home");J(`《${Se.title}》已载入`)}},60)},G=(D,Se,de,je)=>{let xe={id:te(),title:Se.title,text:D,createdAt:Date.now(),...de};$a(xe,Se,!0,je)},ze=(D)=>{if(D&&D.comingSoon){window.__showSimComingSoon(D);return}$a(D,Mi(D.text),!1)},De=(D,Se,de)=>{let je=ge.current;if(!je)return!1;let xe=[...je.scriptProducts,...Ru],Re=je.cart.map((Ue)=>{let w=xe.find((se)=>se.id===Ue.productId);return w?{name:w.name,emoji:w.emoji,price:w.price,qty:Ue.qty,imgKey:w.imgKey}:null}).filter((Ue)=>Ue!==null),Ye=Re.reduce((Ue,w)=>Ue+w.price*w.qty,0);if(Re.length===0||Ye>je.coins)return!1;let He={id:te(),items:Re,total:Ye,direction:D,charId:Se,note:de,placedAt:Date.now(),deliveredNotified:!1};if(U((Ue)=>({...Ue,coins:Ue.coins-Ye,cart:[],orders:[He,...Ue.orders]})),D==="toLead"){let Ue=je.characters.find((w)=>w.id===Se);J(`下单成功，包裹预计明天送到${Ue?.name??"他"}手上`),window.setTimeout(()=>{N(Se,["看到订单通知啦，你给我买了什么呀？好期待。"])},1200)}else J("下单成功，包裹在路上了");return!0},re=async(opts)=>{let D=ge.current;if(!D)return;
  let ids=opts&&Array.isArray(opts.leadIds)&&opts.leadIds.length?opts.leadIds:null;
  let targets=ids?D.characters.filter((c)=>ids.includes(c.id)&&c.role==="男主"):[Fe(D)].filter(Boolean);
@@ -10294,7 +10336,9 @@ function bindThreads(d){
  on("[data-th-comment]",function(el){
   var id=el.getAttribute("data-th-comment");
   thOpenComments[id]=!thOpenComments[id];renderThreads(true);
-  if(thOpenComments[id]){var inp=panelApp.querySelector('[data-th-comment-input="'+id+'"]');if(inp)inp.focus()}
+  if(thOpenComments[id]){var inp=panelApp.querySelector('[data-th-comment-input="'+id+'"]');if(inp)inp.focus();
+   /* v67：点开评论区就补评论（路人+男主，API 生成） */
+   var _p=thStore().posts.find(function(x){return x.id===id});if(_p)thEnsureComments(_p);}
  });
  on("[data-th-comment-send]",function(el){
   var id=el.getAttribute("data-th-comment-send");
@@ -10334,6 +10378,45 @@ function bindThreads(d){
    }
   });
  });
+}
+/* v67：脆帖子点开评论区要有评论（用户 2026-12-21 要求）：路人评论 + 男主评论，API 生成，没接 API 回退本地。
+   打开评论区时如果评论少于 3 条就补齐：不是男主自己的帖子→ 1 条男主评论 + 其余路人评论；
+   是男主自己的帖子→ 全是路人评论。男主评论只补一次，不重复。 */
+var thCommentsBusy={};
+async function thEnsureComments(post){
+ if(!post||!Array.isArray(post.comments))return;
+ var need=Math.max(0,3-post.comments.length);
+ if(!need)return;
+ if(thCommentsBusy[post.id])return;
+ thCommentsBusy[post.id]=true;
+ try{
+  var c=lead(),isLeadPost=!!post.lead;
+  var hasLead=c&&post.comments.some(function(cm){return cm.lead===true||cm.user===thLeadUser(c)});
+  var wantLead=!!(c&&!isLeadPost&&!hasLead);
+  var fanN=need-(wantLead?1:0);if(fanN<0)fanN=0;
+  var add=[];
+  try{
+   var out=await callApi([{role:"system",content:"你正在给 Threads 帖子写评论。帖子是"+(post.mine?"她（玩家本人）":(post.user||"发帖人"))+"发的：「"+String(post.text||"").slice(0,120)+"」。"
+    +(wantLead&&c?("男主「"+c.name+"」（"+(c.personality||"")+"，"+(c.relationship||"")+ "）也来评一句，按他的人设和当前剧情写，1 句口语。"):"")
+    +"再写 "+fanN+" 条路人粉丝评论：追星口闻、嗑糖碎碎念，像真粉丝随手评的，口语化、句式不一样。只输出 JSON：{\"lead\":\"男主评论，没有就留空\",\"fans\":[\"路人评论\"]}，不要解释。"},
+   {role:"user",content:"写评论。"}]);
+   if(out){var obj=null;try{obj=JSON.parse(String(out).replace(/^[^{]*/,"").replace(/[^}]*$/,""))}catch(e){}
+    if(obj){
+     if(wantLead&&obj.lead)add.push({user:thLeadUser(c),text:String(obj.lead).slice(0,120),ts:Date.now(),lead:true});
+     (obj.fans||[]).slice(0,fanN).forEach(function(t){var u=pick(TH_USERS);add.push({user:u.user,text:String(t).slice(0,120),ts:Date.now()})});
+    }}
+  }catch(e){}
+  if(!add.length){
+   if(wantLead)add.push({user:thLeadUser(c),text:pick(["刷到了，拍得很好。","这条我保存了。","下次带我一起去。","嗯，我看到了。"]),ts:Date.now(),lead:true});
+   var localLines=["好好看！","同感同感","这也太绝了","啊啊啊我也看了十遍","保存了保存了"];
+   while(add.length<need){var u=pick(TH_USERS);add.push({user:u.user,text:pick(localLines),ts:Date.now()})}
+   add=add.slice(0,need);
+  }
+  if(add.length){
+   var d=thStore(),pp=d.posts.find(function(x){return x.id===post.id});
+   if(pp){pp.comments=(pp.comments||[]).concat(add).slice(-8);saveTh(d);if(currentView==="threads")renderThreads(true);}
+  }
+ }finally{thCommentsBusy[post.id]=false}
 }
 function thReplyLater(post){
  setTimeout(async function(){
@@ -20897,16 +20980,16 @@ function localCheck(c,seed){
     {site:"Naver",title:"圣水洞快闪店预约",when:"3 天前",dur:"看了 6 分钟"}
    ],
    missav:[
-    {title:"姐姐说今晚叫她姐姐，不许叫错",when:"昨晚 01:12",dur:"看了 24 分钟",tags:"年上 · 叫姐姐",aboutMe:true},
-    {title:"戴眼镜的姐姐让他叫老公",when:"前天 00:58",dur:"看了 18 分钟",tags:"眼镜 · 叫老公",aboutMe:true},
-    {title:"衬衫姐姐下班后让他乖一点",when:"前天 01:31",dur:"看了 12 分钟",tags:"衬衫 · 乖一点"},
-    {title:"姐姐把领带系在他手腕上",when:"3 天前 00:44",dur:"看了 9 分钟",tags:"年上 · 领带"},
-    {title:"姐姐的哄睡声：今晚不许睡",when:"3 天前 02:05",dur:"看了 31 分钟",tags:"声音 · 哄睡"},
-    {title:"姐姐说今晚都听她的，不许反抗",when:"4 天前 01:20",dur:"看了 21 分钟",tags:"主导感 · 年上",aboutMe:true},
-    {title:"长发姐姐凑近了问他香不香",when:"上周 00:37",dur:"看了 15 分钟",tags:"长发 · 氛围感"},
-     {title:"他收藏的那种：姐姐坐在他腿上哄他",when:"上周 01:40",dur:"看了 27 分钟",tags:"年上 · 哄",aboutMe:true},
+    {title:"姐姐让他跪着叫，一晚上不许停",when:"昨晚 01:12",dur:"看了 24 分钟",tags:"年上 · 叫老公"},
+    {title:"戴眼镜的姐姐按住他的手，不许他自己动",when:"前天 00:58",dur:"看了 18 分钟",tags:"眼镜 · 主导感"},
+    {title:"衬衫姐姐骑在他身上，让他叫出来",when:"前天 01:31",dur:"看了 12 分钟",tags:"衬衫 · 主导感"},
+    {title:"姐姐用领带蒙住他的眼睛，一晚上只听她的",when:"3 天前 00:44",dur:"看了 9 分钟",tags:"年上 · 领带"},
+    {title:"姐姐喘着气在他耳边说今晚别想睡",when:"3 天前 02:05",dur:"看了 31 分钟",tags:"声音 · 喘"},
+    {title:"姐姐说今晚都听她的，敢反抗就绑起来",when:"4 天前 01:20",dur:"看了 21 分钟",tags:"主导感 · 年上"},
+    {title:"长发姐姐含着他的耳朵问他舒不舒服",when:"上周 00:37",dur:"看了 15 分钟",tags:"长发 · 氛围感"},
+     {title:"他收藏的那种：姐姐坐在他腿上自己动",when:"上周 01:40",dur:"看了 27 分钟",tags:"年上 · 骑"},
      {title:"声音很喘的那种助眠，他循环了三晚",when:"4 天前 02:44",dur:"看了 33 分钟",tags:"声音 · 助眠"},
-     {title:"姐姐把他按在沙发上，不许他先动",when:"5 天前 00:12",dur:"看了 19 分钟",tags:"主导感 · 沙发",aboutMe:true},
+     {title:"姐姐把他按在沙发上，扒了他的裤子",when:"5 天前 00:12",dur:"看了 19 分钟",tags:"主导感 · 沙发"},
      {title:"衬衫扣子解到一半的姐姐，他看了两遍",when:"上周 03:05",dur:"看了 22 分钟",tags:"衬衫 · 氛围感"}
    ],
    forum:[
@@ -20954,13 +21037,13 @@ function localCheck(c,seed){
     {site:"Naver",title:scene+"天气",when:"3 天前",dur:"看了 2 分钟"}
    ],
    missav:[
-    {title:"制服学姐放学后把他留在教室",when:"昨晚 00:47",dur:"看了 19 分钟",tags:"制服 · 学姐",aboutMe:true},
-    {title:"白衬衫学姐说裙子不许掀",when:"前天 01:15",dur:"看了 16 分钟",tags:"清纯 · 反差"},
-    {title:"清纯脸蛋的她，夜里叫他老公",when:"前天 01:52",dur:"看了 22 分钟",tags:"清纯反差 · 叫老公",aboutMe:true},
-    {title:"图书馆里她捂住他的嘴说小声点",when:"3 天前 00:39",dur:"看了 11 分钟",tags:"眼镜 · 安静"},
-    {title:"女仆说今晚只服务主人一个",when:"3 天前 01:28",dur:"看了 14 分钟",tags:"女仆 · 主人"},
-    {title:"啦啦队学姐的奖励是亲一下",when:"4 天前 00:56",dur:"看了 10 分钟",tags:"制服 · 元气"},
-    {title:"邻家妹妹穿着睡衣说今晚别走",when:"上周 01:09",dur:"看了 17 分钟",tags:"睡衣 · 邻家感"}
+    {title:"制服学姐放学后在教室里把他弄哭",when:"昨晚 00:47",dur:"看了 19 分钟",tags:"制服 · 学姐"},
+    {title:"白衬衫学姐掀起裙子让他看个够",when:"前天 01:15",dur:"看了 16 分钟",tags:"清纯 · 反差"},
+    {title:"清纯脸的学妹，夜里叫他老公叫到哑",when:"前天 01:52",dur:"看了 22 分钟",tags:"清纯反差 · 叫老公"},
+    {title:"图书馆里学姐捂住他的嘴，让他小声叫",when:"3 天前 00:39",dur:"看了 11 分钟",tags:"眼镜 · 安静"},
+    {title:"女仆说今晚只服务主人一个，让他随便用",when:"3 天前 01:28",dur:"看了 14 分钟",tags:"女仆 · 主人"},
+    {title:"啦啦队学姐的奖励是让他亲个够",when:"4 天前 00:56",dur:"看了 10 分钟",tags:"制服 · 元气"},
+    {title:"邻家妹妹穿着睡衣说今晚别走，陪她睡",when:"上周 01:09",dur:"看了 17 分钟",tags:"睡衣 · 邻家感"}
    ],
    forum:[
     {forum:"인스티즈",title:"썸 타는 사이 손 잡아도 돼?",action:"发帖",when:"昨晚 23:57",likes:41,replies:118,excerpt:"匿名问暧昧期能不能牵手",aboutMe:true},
@@ -21007,13 +21090,13 @@ function localCheck(c,seed){
     {site:"Naver",title:"年糕店评分",when:"昨晚 19:50",dur:"看了 3 分钟"}
    ],
    missav:[
-    {title:"她说今晚只许看她，不许看别人",when:"昨晚 01:26",dur:"看了 26 分钟",tags:"占有欲 · 只看她",aboutMe:true},
-    {title:"女王大人说：今晚叫我主人",when:"前天 00:51",dur:"看了 20 分钟",tags:"女王 · 叫主人"},
-    {title:"被她管着的男朋友：不许顶嘴",when:"前天 01:44",dur:"看了 13 分钟",tags:"管束感 · 听话",aboutMe:true},
-    {title:"吃醋的她深夜查岗：说，你在想谁",when:"3 天前 01:02",dur:"看了 15 分钟",tags:"吃醋 · 查岗"},
-    {title:"她系着围裙说：回来就乖乖听话",when:"3 天前 02:11",dur:"看了 18 分钟",tags:"围裙 · 人妻感"},
-    {title:"只对他凶的姐姐：过来，抱一下",when:"4 天前 00:33",dur:"看了 12 分钟",tags:"年上 · 反差",aboutMe:true},
-    {title:"她的占有欲：你是我的，不许跑",when:"上周 01:37",dur:"看了 23 分钟",tags:"占有欲 · 强势"}
+    {title:"姐姐说今晚只许看她，不许看别人",when:"昨晚 01:26",dur:"看了 26 分钟",tags:"占有欲 · 只看她"},
+    {title:"女王大人说：今晚叫我主人，敢不听就罚",when:"前天 00:51",dur:"看了 20 分钟",tags:"女王 · 叫主人"},
+    {title:"被管着的男朋友：不许顶嘴，只能叫",when:"前天 01:44",dur:"看了 13 分钟",tags:"管束感 · 听话"},
+    {title:"吃醋的姐姐深夜查岗：说，你在想谁",when:"3 天前 01:02",dur:"看了 15 分钟",tags:"吃醋 · 查岗"},
+    {title:"围裙姐姐说：回来就乖乖听话，不然有你受的",when:"3 天前 02:11",dur:"看了 18 分钟",tags:"围裙 · 人妻感"},
+    {title:"只对他凶的姐姐：过来，今晚归我",when:"4 天前 00:33",dur:"看了 12 分钟",tags:"年上 · 反差"},
+    {title:"占有欲强的姐姐：你是我的，不许跑",when:"上周 01:37",dur:"看了 23 分钟",tags:"占有欲 · 强势"}
    ],
    forum:[
     {forum:"네이트판",title:"여자친구 질투가 심한데 솔직히 좋음",action:"收藏",when:"昨晚 23:49",likes:654,replies:231,excerpt:"女朋友占有欲强但其实很喜欢，收藏了",aboutMe:true},
@@ -21093,7 +21176,7 @@ async function genCheck(c,prevData,seed){
   var out=await callApi([
    {role:"system",content:"你负责生成剧情小手机里「查男主手机」看到的内容，这是玩家偷偷翻看的，男主本人完全不知道，也不会因此发消息问她或改变态度。全部与主线剧情和他跟她的聊天有关，藏着他对她的在意，像真的翻到一个人的手机：有日常、有小心思、也有删掉又被恢复的痕迹。"+storyBrief(c)+
     "。只输出 JSON，不要解释。"+
-    "视频记录分两栏：正常视频是他日常看的 YouTube/Bilibili/Netflix 等，贴他的生活和主线；18向视频是成人向的，尺度可以再大一点，用词可以直接用成人向的直白表达，不用绕弯子、不用遮掩：根据他的性格、人设、他跟她的聊天和主线剧情，推断他的性癖偏好（比如年上感、姐姐感、制服、眼镜、声音、主导感、占有欲、清纯反差、查岗管束等，以贴合这个男主为准），标题和标签要明确贴合偏好、可以更直白地暗示场景和关系、甚至暗示他代入了她；只写标题和标签，不写露骨过程细节，不写真实演员名，不直接写女主的名字，所有角色都是成年人且自愿。"+
+    "视频记录分两栏：正常视频是他日常看的 YouTube/Bilibili/Netflix 等，贴他的生活和主线；18向视频是他自己看的成人视频——是他自己深夜会搜、会看、会收藏的东西，按他自己的人设和性癖来写（比如他喜欢的年上感、姐姐感、制服、眼镜、声音、主导感、占有欲、清纯反差、查岗管束等，以贴合这个男主为准），标题和标签要写出他作为男观众的偏好。不要写成关于女主的视频，不要写前女友、不要写女爱豆、不要写女主本人、不要让他看的视频变成关于她的故事；他看的只是他自己喜欢的类型。尺度可以再大一点，用词要直接、大胆，用十八向的直白用词（可以直接写叫老公、求饶、绑、骑、喘、湿、硬这类直白的词，不用绕弯子、不用遮掩、不用含蓄代称）；只写标题和标签，不写露骨过程细节，不写真实演员名，不直接写女主的名字，所有角色都是成年人且自愿。"+
     "软件使用时间像 iOS 屏幕使用时间：每个软件今天用了多少分钟、本周多少分钟、最后打开时间、一句小备注，备注要藏着他偷偷在意她的痕迹（比如在她的帖子停留最久、深夜无痕、聊天框打开好多次）。"+
     "手机里的全部内容（视频、心声、聊天、搜索、购买）严格按剧情模拟器角色卡的人设来写：他的职业、性格、习惯、和每个人的关系都以角色卡为准，不要套 ENHYPEN 成员默认身份。角色卡里没写的习性细节，参考 ENHYPEN 对应成员公开的性格习惯来补（比如作息、爱好、小动作），但不能和角色卡人设冲突。"+
      "他和别人的聊天优先写角色卡里的命名人物，身份和彼此关系严格按角色卡；也可以根据剧情虚拟 NPC 来聊，比如造型师、司机、工作人员、只打过一次交道的人等，但虚拟 NPC 不能冒用命名人物的身份（比如不能把命名人物写成他的队友/家人/经纪人，除非角色卡就是这么写的），名字用韩文名或中文昵称，每组标明和他的关系（relation），关系亲疏不同、说话方式不同，有的只是公事公办、有的半生不熟，不要写成所有人都围着他转。视频、心声、聊天、搜索、论坛都要贴当前主线剧情、当前这一天和人物关系，不要套固定模板。"+
@@ -21104,12 +21187,12 @@ async function genCheck(c,prevData,seed){
     "\"chats\":[{\"who\":\"对方名字（可以是剧情虚拟的 NPC）\",\"relation\":\"和他的关系，命名人物按角色卡写（如 她的经纪人/摄影师·她的粉丝），虚拟 NPC 如 造型师姐姐/司机大叔\",\"when\":\"时间\",\"pinned\":true或false,\"unread\":未读数,\"lines\":[{\"from\":\"him或friend\",\"text\":\"一句话\",\"deleted\":true或false,\"aboutMe\":true或false}]}],"+
     "\"notes\":[{\"title\":\"备忘录标题\",\"text\":\"备忘录内容，1-3 行\",\"when\":\"时间\",\"pinned\":true或false,\"aboutMe\":true或false}],"+
     "\"browsing\":[{\"site\":\"网站名（YouTube/Naver/Instagram 等，不要放 MissAV）\",\"title\":\"标题\",\"when\":\"时间\",\"dur\":\"看了多久\",\"incognito\":true或false,\"aboutMe\":true或false}],"+
-    "\"missav\":[{\"title\":\"成人向视频标题（只写标题，称呼和叫法要更成人、更露骨：比如叫他老公/宝贝、占有欲、撒娇求饶的语气，贴合他的人设）\",\"when\":\"时间，多为深夜\",\"dur\":\"看了多久\",\"tags\":\"偏好标签，如 年上·眼镜·叫老公·主导感\",\"aboutMe\":true或false}],"+
+    "\"missav\":[{\"title\":\"成人向视频标题（他自己看的、按他自己的性癖：标题要直接、大胆，用十八向的直白用词，比如直接写他喜欢的叫法和玩法，不要含蓄；不要写前女友、不要写女爱豆、不要写女主）\",\"when\":\"时间，多为深夜\",\"dur\":\"看了多久\",\"tags\":\"偏好标签，如 年上·眼镜·叫老公·主导感\",\"aboutMe\":false}],"+
     "\"forum\":[{\"forum\":\"论坛名\",\"title\":\"帖子标题\",\"action\":\"发帖/回复/收藏/点赞\",\"when\":\"时间\",\"likes\":点赞数,\"replies\":回复数,\"excerpt\":\"他写的一句话或帖子摘要\",\"aboutMe\":true或false}],"+
     "\"videos\":[{\"platform\":\"YouTube/Bilibili/Netflix 等\",\"title\":\"正常视频标题\",\"when\":\"时间\",\"dur\":\"看了多久\",\"progress\":\"看到百分之多少或循环播放\",\"aboutMe\":true或false}],"+
-    "\"videos18\":[{\"platform\":\"MissAV 等\",\"title\":\"18向成人视频标题（只写标题，称呼更成人露骨：叫老公、乖一点、别动，贴合他的性癖和人设）\",\"when\":\"时间，多为深夜\",\"dur\":\"看了多久\",\"tags\":\"偏好标签，如 年上·眼镜·叫老公·主导感\",\"aboutMe\":true或false}],"+
+    "\"videos18\":[{\"platform\":\"MissAV 等\",\"title\":\"18向成人视频标题（他自己看的：标题要直接、大胆，用十八向的直白用词，贴合他的性癖和人设；不要写前女友、不要写女爱豆、不要写女主）\",\"when\":\"时间，多为深夜\",\"dur\":\"看了多久\",\"tags\":\"偏好标签，如 年上·眼镜·叫老公·主导感\",\"aboutMe\":false}],"+
     "\"appUsage\":[{\"app\":\"软件名\",\"today\":今天分钟数,\"week\":本周分钟数,\"last\":\"最后打开时间\",\"note\":\"一句小备注\",\"aboutMe\":true或false}]}。"+
-    "多写一点，细节具体：purchases 5 条、searches 6 条（其中 1 条 deleted）、chats 4-5 组（优先和角色卡里的命名人物聊，身份关系按角色卡；可加工作人员、虚拟 NPC，不必都互相认识）每组 5-8 句（可含 1 条 deleted 的撤回消息）、diary 3 篇、notes 3 条（1 条 pinned）、browsing 5 条、missav 7 条、forum 7 条、videos 正常视频 6 条、videos18 成人视频 7 条、appUsage 8 个软件（WeChat、Instagram、YouTube、X、Naver、音乐、购物/外卖、浏览器等，分钟数要真实合理）。aboutMe 表示这条和女主有关，大部分应该是 true。内容贴合主线最近发生的事、他跟她的聊天和他对她的心思，不要提 AI。整体往更成人、更暧昧露骨的方向写，标题和称呼要够贴他的人设，但只写标题和标签，不写图形化的露骨描写。"}],65000);
+    "多写一点，细节具体：purchases 5 条、searches 6 条（其中 1 条 deleted）、chats 4-5 组（优先和角色卡里的命名人物聊，身份关系按角色卡；可加工作人员、虚拟 NPC，不必都互相认识）每组 5-8 句（可含 1 条 deleted 的撤回消息）、diary 3 篇、notes 3 条（1 条 pinned）、browsing 5 条、missav 7 条、forum 7 条、videos 正常视频 6 条、videos18 成人视频 7 条、appUsage 8 个软件（WeChat、Instagram、YouTube、X、Naver、音乐、购物/外卖、浏览器等，分钟数要真实合理）。aboutMe 表示这条和女主有关，大部分应该是 true——但 18 向视频（missav/videos18）例外：那是他自己看的，按他自己的性癖写，和女主无关，aboutMe 填 false。内容贴合主线最近发生的事、他跟她的聊天和他对她的心思，不要提 AI。整体往更成人、更暧昧露骨的方向写，标题和称呼要够贴他的人设，但只写标题和标签，不写图形化的露骨描写。"}],65000);
   if(out){
    try{
     var a=out.indexOf("{"),b=out.lastIndexOf("}");
@@ -21275,9 +21358,9 @@ function heartFallback(cat,headline,detail,turn){
    "刚滑过"+h+"又翻回来。我给自己留了几分钟，把最后那点慢慢看完。"
   ],
   missav:[
-   "看完"+h+"，脑子里全是她。要是她也在就好了。",
-   "点开"+h+"之前还想着只看一会儿，结果看到半夜。",
-   "看"+h+"的时候满脑子都是她。有些画面，越不想想越清楚。"
+   "看完"+h+"，有点上头，今晚怕是睡不着了。",
+   "点开"+h+"之前还想着只看一会儿，结果看到半夜，根本停不下来。",
+   "看"+h+"的时候越看越上头，这种他能看好几遍。"
   ],
   usage:[
    "看了"+h+"才知道今天打开了多少次。其实有几回只想看看有没有那条消息。",
@@ -21311,7 +21394,7 @@ async function loadHeart(c,cat,headline,detail,refresh){
  try{
   if(apiOn())reply=await callApi([
    {role:"system",content:"扮演「"+c.name+"」。"+storyBrief(c)+
-    "。写第一人称内心独白，只给玩家看。两到三句，紧扣记录细节，贴合人物当时的处境。语气可以更成人、更直白一点，带一点欲望和占有欲，用词可以直接，不用遮掩，贴合他的人设。只输出独白。"},
+    "。写第一人称内心独白，只给玩家看。两到三句，紧扣记录细节，贴合人物当时的处境。语气可以更成人、更直白一点，带一点欲望和占有欲，用词可以直接，不用遮掩，贴合他的人设。如果是他看的视频，写他看完之后自己的反应和欲望，不要提前女友，也不要把视频写成关于女主的。只输出独白。"},
    {role:"user",content:"记录类型："+(HEART_CAT[cat]||cat)+"\n记录："+headline+
     (detail?"\n细节："+detail:"")+(before?"\n之前的心声："+before.text+"\n从不同细节或情绪切入。":"")}
   ],30000);
@@ -21529,8 +21612,8 @@ function forumHtml(c,data,limit){
  var list=forumList(data);
  if(limit)list=list.slice(0,limit);
  if(!list.length)return emptyCard(onlyMine?"论坛记录里没有和你有关的":"没翻到论坛记录");
- return '<div class="jq16-card">'+list.map(function(p){
-  return '<div class="jq16-frow jq16-tap"'+heartAttrs("forum",p.title,p.forum+" · "+p.action+(p.excerpt?" · "+p.excerpt:""))+'><span class="jq16-ic" style="background:#e5dbff">🗣️</span>'+
+ return '<div class="jq16-card">'+list.map(function(p,idx){
+  return '<div class="jq16-frow jq16-tap" data-forum-idx="'+idx+'"><span class="jq16-ic" style="background:#e5dbff">🗣️</span>'+
    '<span style="flex:1;min-width:0"><b>'+esc(p.title)+
    '<span class="jq16-chip pink">'+esc(p.action)+"</span></b>"+
    (p.excerpt?"<small>"+esc(p.excerpt)+"</small>":"")+
@@ -21538,6 +21621,72 @@ function forumHtml(c,data,limit){
    (p.likes?" · ♥ "+p.likes:"")+(p.replies?" · 💬 "+p.replies:"")+"</small>"+
    "</span></div>"+heartPanel(c,"forum",p.title,p.forum+" · "+p.action+(p.excerpt?" · "+p.excerpt:""));
  }).join("")+"</div>";
+}
+/* v67: 查手机论坛帖子详情——点帖子看全文+评论（API 生成，没接 API 回退本地），心声留在详情里 */
+var forumDetailPanel=null,forumDetailCache={};
+function pickForumLocal(){
+ var pool=["ㅋㅋㅋㅋㅋㅋ","진짜?","楼主说得对","这也太真实了","前排吃瓜","我也这么觉得","ㅇㅈ","哈哈哈哈","等后续","+1"];
+ var out=[],used={};
+ while(out.length<4){var t=pool[Math.floor(Math.random()*pool.length)];if(!used[t]){used[t]=1;out.push(t)}}
+ return out;
+}
+async function genForumDetail(c,post){
+ var key=c.id+"|"+post.title;
+ if(forumDetailCache[key])return forumDetailCache[key];
+ var body=post.excerpt||"",comments=[];
+ if(apiOn()){
+  try{
+   var b=await callApi([
+    {role:"system",content:"你是「"+c.name+"」，在韩国论坛（"+post.forum+"）发帖。按下面的标题和摘要，把帖子写完整：3-6 句，像真人在论坛发帖，口语化，带一点他的说话习惯和语气，贴合他的人设和当前剧情。只输出帖子正文，不要解释。"},
+    {role:"user",content:"标题："+post.title+"\n摘要："+(post.excerpt||"")+"\n动作："+post.action}
+   ],30000);
+   if(b)body=String(b).trim().slice(0,800);
+  }catch(e){}
+  try{
+   var r=await callApi([
+    {role:"system",content:"你是韩国论坛（"+post.forum+"）的网友，在帖子「"+post.title+"」下面回帖。写 4 条不同的回复：有支持的、有阴阳怪气的、有吃瓜的、有认真分析的，像真人随手回的，口语化，句式不一样，有的用韩语、有的用中文。每条一行，只输出 4 行，不要解释。"},
+    {role:"user",content:"帖子内容："+body.slice(0,400)}
+   ],30000);
+   if(r)comments=String(r).split(/\n+/).map(function(x){return x.trim().replace(/^[-•\d.、\s]+/,"")}).filter(Boolean).slice(0,5);
+  }catch(e){}
+ }
+ if(!comments.length)comments=pickForumLocal();
+ var out={body:body||post.title,comments:comments};
+ forumDetailCache[key]=out;
+ return out;
+}
+function closeForumDetail(){if(forumDetailPanel)forumDetailPanel.classList.remove("open")}
+function openForumDetail(c,post){
+ if(!forumDetailPanel){
+  forumDetailPanel=document.createElement("div");
+  forumDetailPanel.className="jq16-panel jq16-forum-detail";
+  forumDetailPanel.setAttribute("role","dialog");
+  forumDetailPanel.setAttribute("aria-modal","true");
+  document.body.appendChild(forumDetailPanel);
+ }
+ var heart=heartFallback("forum",post.title,post.forum+" · "+post.action+(post.excerpt?" · "+post.excerpt:""));
+ forumDetailPanel.innerHTML=
+  '<div class="jq16-head"><div class="row">'+
+  '<button type="button" class="jq16-x" id="jq16-forum-back" aria-label="返回论坛列表">‹</button>'+
+  '<h2 style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(post.forum)+'</h2>'+
+  '<span class="jq16-chip pink">'+esc(post.action)+'</span></div></div>'+
+  '<div class="jq16-body" style="overflow-y:auto;padding:14px 16px 20px">'+
+  '<h3 style="margin:2px 0 8px;font-size:16px;line-height:1.4">'+esc(post.title)+'</h3>'+
+  '<p class="jq16-muted" style="margin:0 0 12px">'+esc(post.when||"")+(post.likes?" · ♥ "+post.likes:"")+(post.replies?" · 💬 "+post.replies:"")+'</p>'+
+  '<div class="jq16-card" style="margin-bottom:12px"><p class="jq16-diary" style="margin:0" id="jq16-forum-body">'+esc(post.excerpt||"正在加载帖子…")+'</p></div>'+
+  '<h3 style="margin:4px 0 8px">💬 评论</h3>'+
+  '<div class="jq16-card" id="jq16-forum-comments"><p class="jq16-muted">正在加载评论…</p></div>'+
+  '<div class="jq16-card" style="margin-top:12px"><p class="jq16-muted" style="margin-bottom:6px">💭 '+esc(c.name)+'的心声</p><p class="jq16-diary" style="margin:0">'+esc(heart)+'</p></div>'+
+  '</div>';
+ forumDetailPanel.classList.add("open");
+ forumDetailPanel.querySelector("#jq16-forum-back").addEventListener("click",closeForumDetail);
+ genForumDetail(c,post).then(function(d){
+  if(!forumDetailPanel||!forumDetailPanel.classList.contains("open"))return;
+  var b=forumDetailPanel.querySelector("#jq16-forum-body");
+  if(b)b.textContent=d.body;
+  var cm=forumDetailPanel.querySelector("#jq16-forum-comments");
+  if(cm)cm.innerHTML=d.comments.map(function(t){return '<div class="jq16-item"><span style="flex:1;min-width:0">'+esc(t)+'</span></div>'}).join("")||'<p class="jq16-muted">暂无评论</p>';
+ });
 }
 function secHead(title,tab){
  return '<div class="jq16-sechead"><h3>'+title+"</h3>"+
@@ -21650,7 +21799,7 @@ function renderBody(c,data){
      heartPanel(c,"usage",p.app+" 今天用了 "+fmtMin(p.today),(p.note||"")+(p.last?" · 最后打开 "+p.last:""));
    }).join(""):'<p class="jq16-muted">没翻到使用时间</p>')+"</div>";
  }else if(checkTab==="forum"){
-  body+='<p class="jq16-muted" style="margin:2px 2px 10px">他在论坛发帖、回复、收藏的痕迹</p>'+
+  body+='<p class="jq16-muted" style="margin:2px 2px 10px">他在论坛发帖、回复、收藏的痕迹 · 点一条看帖子详情和评论</p>'+
    forumHtml(c,data,0);
  }else if(checkTab==="diary"){
   var dl=data.diary.filter(function(d){return keep(d.text,d.aboutMe)});
@@ -21745,6 +21894,14 @@ function renderCheck(keepScroll){
   el.addEventListener("click",go);
   el.addEventListener("keydown",function(ev){
    if(ev.target===el&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();go()}
+  });
+ });
+ checkPanel.querySelectorAll("[data-forum-idx]").forEach(function(el){
+  el.addEventListener("click",function(){
+   var c=lead();if(!c)return;
+   var list=forumList(currentData(c));
+   var post=list[parseInt(el.getAttribute("data-forum-idx"),10)];
+   if(post)openForumDetail(c,post);
   });
  });
  checkPanel.querySelectorAll("[data-refresh-heart]").forEach(function(button){
@@ -21953,10 +22110,10 @@ function slotHtml(post){
    (designer?'<button type="button" class="jq17-slot-change" data-jq17-change="'+esc(key)+'">换照片</button>':"")+
    '</div></div>';
  }
- if(!designer)return "";
- return '<div class="jq17-slot" data-jq17-slot="'+esc(key)+'">'+
-  '<button type="button" class="jq17-slot-empty" data-jq17-generate="'+esc(key)+'" aria-label="选择这张帖子配图">'+
-  '<span style="font-size:30px">📷</span>选择本地图片</button></div>';
+ /* v67：帖子没图就不显示图片区——不要“选择本地图片”空占位框（用户 2026-12-21 要求删掉）。
+   之前设计者模式下没图的帖子会贴一个虚线空框，同一条帖子还可能因为多账号同文案被贴上
+   三个；现在没图直接不渲染，帖子流只显示文字。已有配图的帖子不受影响。 */
+ return "";
 }
 function findPostContainer(text){
  var root=document.querySelector("[data-phone-root]");
@@ -23481,17 +23638,53 @@ function localSocialSync(ctx,ml,people){
  var lead=people.find(p=>p.id===gs()?.activeCharId&&p.isLead)||people.find(p=>p.isLead);
  var loc=window.__storySocial.publicPlace(ml), name=lead?lead.name:"";
  var msg=window.__storySocial.localMessage(ml);
+ /* v67：没接 API 时也别全是套话——用这一回合的话题（localMessage 已从正文里提）和真实地点拼，
+    每个平台换一句，不再是“记下今天这一刻”放谁身上都行。 */
+ var tp=String((msg&&msg.text||"").replace(/，我还记着。$/,"")||"今天发生的事");
+ var where=loc||"今天";
  function post(text){return {authorName:name,text:loc?text:""}}
  return {
-  ig:Object.assign(post(window.__jqLeadCaption14?window.__jqLeadCaption14(loc):(loc+"，留一张今天的记录。")),{imgKey:pick(IMGKEYS)}),
-  xMain:post(loc+"。记下今天这一刻。"),
-  xAlt:post(loc+"，回头还想再看看。"),
-  threadsMain:post(loc+"的今日记录 📷"),
-  threadsAlt:post("今天在"+loc+"。这一刻先记住。"),
+  ig:Object.assign(post(window.__jqLeadCaption14?window.__jqLeadCaption14(loc):(where+" · "+tp)),{imgKey:pick(IMGKEYS)}),
+  xMain:post(where+"，"+tp+"。"),
+  xAlt:post(tp+"，还在想。"),
+  threadsMain:post(where+" · "+tp+" 📷"),
+  threadsAlt:post("今天，"+tp+"。"),
   threads:{text:""},
   wvs:post("오늘의 기록 📸"),
   kkt:msg
  };
+}
+/* v67：从主线回合里抽他亲口说的台词（原话），聊天同步用。只取引号里的原话；说话人是他（或没点名但本段是他的台词）才取；
+   她的台词（引号前后有“你说/你问/你开口”）不要；别人说话的段不要。 */
+function mlSpokenLines(ml,lead,people){
+ var out=[];
+ var verbs="(?:开口|说道|说|道|问|喊|叫|答|应|喃喃|嘟囔|反问|追问|补充|打断|叹|嚷|轻声|低声|小声|冷笑|笑)";
+ var allNames=[];(people||[]).forEach(function(pp){if(pp&&pp.name)allNames.push(pp.name)});
+ (ml&&ml.paragraphs||[]).forEach(function(para){
+  var t=String(para||"");
+  var qs=t.match(/[“「"]([^”」"“]{1,120})[”」"]/g)||[];
+  if(!qs.length)return;
+  var before=t.split(/[“「"]/)[0];
+  var after=t.replace(/^[\s\S]*[”」"]/,"");
+  if(/你[^，。；]{0,8}(说|道|问|喊|叫|答|应|开口|喃喃|轻声|低声|小声)/.test(before))return;
+  if(/你(说|道|问|喊|叫|答|应|开口|喃喃|轻声|低声|小声)/.test(after))return;
+  var speaker=null,spIdx=1e9;
+  allNames.forEach(function(nm){
+   var re=new RegExp(nm.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"[^，。；\"”「」]{0,8}"+verbs,"g");
+   var m;
+   while((m=re.exec(t))!==null){
+    var hit=m[0];
+    if(/听说$/.test(hit)||/知道$/.test(hit))continue;
+    if(m.index<spIdx){speaker=nm;spIdx=m.index;}
+   }
+  });
+  if(speaker&&speaker!==lead.name)return;
+  qs.forEach(function(q){
+   var inner=q.replace(/^[“「"]/,"").replace(/[”」"]$/,"").trim();
+   if(inner&&inner.length>1&&out.indexOf(inner)<0)out.push(inner);
+  });
+ });
+ return out.slice(0,2);
 }
 async function syncSocialWithMainline(ctx,ml,key){
  if(socialSyncBusy){socialSyncQueued={ctx:ctx,ml:ml,key:key};return}
@@ -23501,11 +23694,15 @@ async function syncSocialWithMainline(ctx,ml,key){
   people.forEach(function(p){byName[p.name]=p});
   var lead=people.find(p=>p.id===gs()?.activeCharId&&p.isLead)||people.find(p=>p.isLead);
   if(!lead){socialSyncBusy=false;lastMainlineKey=null;return}
-  var data=null;
-  if(apiOn()){
+   var data=null;
+   /* v67：SNS 必须跟男主当前状态一致（用户 2026-12-21 要求：主线里男主状态更新，SNS 也联动）。
+      把关系阶段/数值/是否在一起/主线时间地点一起喂给生成，帖子才不会和主线各玩各的。 */
+   var __st=(function(){try{var g=gs();return (g&&g.statsByChar&&g.statsByChar[lead.id])||{affection:20,intimacy:10,trust:15}}catch(e){return{affection:20,intimacy:10,trust:15}}})();
+   var __leadStatus="男主当前状态（SNS 必须跟这个一致）："+lead.name+"，关系："+(rl(__st.affection)||"")+(ji(lead)?"（已经在一起）":"（还没在一起）")+"，好感 "+__st.affection+"/100，亲密 "+__st.intimacy+"/100，信任 "+__st.trust+"/100；主线时间：第"+(ml.round||"?")+"回合 "+((ml.dateLabel||"")+" "+(ml.timeLabel||"")).trim()+"，地点："+(ml.location||"日常")+"。";
+   if(apiOn()){
    var out=await callApi([
-    {role:"system",content:"<!--jq19-gen-->主线刚推进了一回合，你负责让各大社交平台跟主线同步更新。只输出一个 JSON 对象，不要解释。格式：{\"ig\":{\"authorName\":\"男主名\",\"text\":\"IG文案，照片分享风\",\"imgKey\":\"sunset/cake/bubble-tea/picnic/ferris/tulips/camera/headphone选一\"},\"xMain\":{\"authorName\":\"男主名\",\"text\":\"推特公开推文\"},\"xAlt\":{\"authorName\":\"男主名\",\"text\":\"推特日常随性碎碎念，藏心思不直白\"},\"threads\":{\"authorName\":\"NPC名\",\"text\":\"脆的吐槽嗑糖帖\"},\"wvs\":{\"authorName\":\"男主名\",\"text\":\"Weverse帖子，明星用韩文\"},\"kkt\":{\"text\":\"他在回合后发给她的WeChat文字，1句口语\"}}。另输出 kkt.voiceText，写一条与文字不同的简短语音，像男主接着说的话。公开帖只写可公开的内容，不透露私聊、住址或未公开恋情。没有合适的公开内容时，对应帖子的 text 留空。另输出 threadsMain 和 threadsAlt，分别为当前男主的 Threads 大号和小号帖子，格式与 xMain 相同。大号公开日常，小号随性碎碎念。内容必须呼应这一回合发生的事和地点，像同一天真实发生的动态，不要复述正文，不要剧透没发生的事。写得像真人随手发的：口语化、碎碎念、带语气词，句式长短不一，每个人说话习惯不一样，不要 AI 味。按世界书里的人设、习惯、性格来写，世界书是准绳。IG 帖子的文案只用英文或韩语写，不要中文。"+(function(){try{var w=Rm(gs(),lead.name+" "+(ml.location||""),"social");return w.length?("世界书设定（按这个来写，不要冲突）："+w.join(" ").slice(0,3000)):""}catch(e){return""}})()+""},
-    {role:"user",content:scriptBrief(ctx)+"\n这一回合（第"+(ml.round||"?")+"回合，地点："+(ml.location||"")+"）：\n"+
+    {role:"system",content:"<!--jq19-gen-->主线刚推进了一回合，你负责让各大社交平台跟主线同步更新。只输出一个 JSON 对象，不要解释。格式：{\"ig\":{\"authorName\":\"男主名\",\"text\":\"IG文案，照片分享风\",\"imgKey\":\"sunset/cake/bubble-tea/picnic/ferris/tulips/camera/headphone选一\"},\"xMain\":{\"authorName\":\"男主名\",\"text\":\"推特公开推文\"},\"xAlt\":{\"authorName\":\"男主名\",\"text\":\"推特日常随性碎碎念，藏心思不直白\"},\"threads\":{\"authorName\":\"NPC名\",\"text\":\"脆的吐槽嗑糖帖\"},\"wvs\":{\"authorName\":\"男主名\",\"text\":\"Weverse帖子，明星用韩文\"},\"kkt\":{\"text\":\"他在回合后发给她的WeChat文字，1句口语\"}}。另输出 kkt.voiceText，写一条与文字不同的简短语音，像男主接着说的话。公开帖只写可公开的内容，不透露私聊、住址或未公开恋情。没有合适的公开内容时，对应帖子的 text 留空。另输出 threadsMain 和 threadsAlt，分别为当前男主的 Threads 大号和小号帖子，格式与 xMain 相同。大号公开日常，小号随性碎碎念。另输出 xNpc：{\"authorName\":\"路人/NPC 名\",\"text\":\"路人/NPC 在 X 上发的帖子，吃瓜/八卦/应援口吻，1 条，呼应这一回合\"}。路人帖子也要走 API 生成，不要默认模板。内容必须呼应这一回合发生的事和地点，像同一天真实发生的动态，不要复述正文，不要剧透没发生的事。先读世界书再写：下面附的世界书设定是第一准绳，帖子必须按世界书里的人设、关系、剧情、世界设定来写，绝不能写出和世界书矛盾、和人设不符的内容；没出场的人不要乱写，没发生的事不要乱编。写得像真人随手发的：口语化、碎碎念、带语气词，句式长短不一，每个人说话习惯不一样，不要 AI 味。不要模板套话：不许用“记下今天这一刻”“留一张今天的记录”“今天也辛苦了”“状态好好”“今晚状态好好”这类放谁身上都行的句子；每条帖子都要有这一回合才有的具体细节（他刚做了什么、去了哪、说了什么、心情怎么样）、他自己的说话习惯和语气、有情绪，像真人刚发完动态一样；不同平台语气不一样，不要写成同一个模子。IG 帖子的文案只用英文或韩语写，不要中文。账号 ID 不要中文：男主的 X ID 用韩文名（종성、재윤、선우、성훈、정원、니키），Threads 男主 ID 用英文；路人/NPC 的所有 ID 都用英文（小写字母、数字、下划线）；帖子正文里的 @ 也不要中文 ID。"+(function(){try{var w=Rm(gs(),lead.name+" "+(ml.location||""),"social");return w.length?("世界书设定（按这个来写，不要冲突）："+w.join(" ").slice(0,3000)):""}catch(e){return""}})()+""},
+    {role:"user",content:scriptBrief(ctx)+"\n"+__leadStatus+"\n这一回合（第"+(ml.round||"?")+"回合，地点："+(ml.location||"")+"）：\n"+
      (ml.paragraphs||[]).join("\n").slice(-1100)}],45000);
    var obj=parseJsonLoose(out);
    if(obj&&typeof obj==="object"&&!Array.isArray(obj))data=obj;
@@ -23513,7 +23710,7 @@ async function syncSocialWithMainline(ctx,ml,key){
   if(!data)data=localSocialSync(ctx,ml,people);
   if(!window.__storySocial.active(gs(),ctx.scriptId)||mainlineKeyOf(gs())!==key)throw new Error("主线已更新");
   if(!window.__storySocial.publicPlace(ml)){
-   data=Object.assign({},data,{ig:null,xMain:null,xAlt:null,threads:null,threadsMain:null,threadsAlt:null,wvs:null});
+   data=Object.assign({},data,{ig:null,xMain:null,xAlt:null,threads:null,threadsMain:null,threadsAlt:null,wvs:null,xNpc:null});
   }
   var round=ml.round||0,now=Date.now();
   var __igCfg={};try{__igCfg=JSON.parse(localStorage.getItem("jq14-social-refresh-v1")||"{}")}catch(e){}
@@ -23566,6 +23763,17 @@ async function syncSocialWithMainline(ctx,ml,key){
      scriptId:ctx.scriptId||"",generatedBy:"jq19-social",platform:cfg[2],
      mainlineRound:round,ctxKey:ctx.key,storyKey:key});
    });
+   /* v67：路人帖子也走 API（用户 2026-12-21 要求：路人的帖子也一样，别用默认设置）。每 3 回合 1 条，由上面 API 返回的 xNpc 写进 X 流。 */
+   if(data.xNpc&&data.xNpc.text&&Math.max(1,round)%3===1&&!already(xPosts,"x-npc")){
+    var npcAuthor=authorOf(data.xNpc,people.find(function(pp){return pp.isNpc})||lead);
+    var npcAcc=npcAuthor?accountOf(npcAuthor,"X"):null;
+    xPosts.push({id:uid(),author:npcAuthor?npcAuthor.id:lead.id,handle:npcAcc?npcAcc.handle:"",
+     accountType:"大号",text:String(data.xNpc.text).slice(0,280),time:"刚刚",
+     likes:40+Math.floor(Math.random()*300),liked:false,views:800+Math.floor(Math.random()*12000),
+     reposts:Math.floor(Math.random()*80),verified:false,
+     comments:[],scriptId:ctx.scriptId||"",generatedBy:"jq19-social",platform:"x-npc",
+     mainlineRound:round,ctxKey:ctx.key,storyKey:key});
+   }
    next.xposts=xPosts.slice(-140);
    var wvsAuthor=authorOf(data.wvs,lead);
    if(!window.__jqIdentity.identity(st).meArtist&&data.wvs&&data.wvs.text&&!already(st.wvsPosts,"wvs")){
@@ -23590,6 +23798,10 @@ async function syncSocialWithMainline(ctx,ml,key){
     var kt=data.kkt||fallback;
     var text=String(kt.text||fallback.text).slice(0,200);
     var voice=String(kt.voiceText||fallback.voiceText).slice(0,120);
+    /* v67：聊天里说主线里的原话（用户 2026-12-21 要求：主线里说了什么话，聊天里就也说同样的话）。
+       优先用本回合他亲口说的台词（原样），没有才用生成的 kkt 文案。 */
+    var __spoken=mlSpokenLines(ml,lead,people);
+    if(__spoken.length)text=__spoken[0];
     if(prefs.text&&Math.max(1,round)%3===2&&!sentVoice(false))chat.push({id:uid(),charId:lead.id,from:"lead",
      text:text,time:timeStr(now),ts:now,read:false,generatedBy:"jq19-social",
      mainlineRound:round,ctxKey:ctx.key,storyKey:key,scriptId:ctx.scriptId});
@@ -23698,6 +23910,22 @@ function watchMainlineSocial(){
  var ctx=script?ctxForScript(script):(lastCtx||currentCtx());
  lastCtx=ctx;
  if(!ctx.scriptId||!peopleOf(ctx).some(function(p){return p.isLead})){lastMainlineKey=null;return}
+ /* v67：通讯录按主线自动加人（用户 2026-12-21 要求：主线里面说联系了，就直接联系了，主线是唯一的判断依据）。
+    主线里已经交换过联系方式的人（本回合正文里提到和他加微信/交换联系方式，或已经有聊天记录），自动进通讯录。 */
+ try{
+  var __ex=/加了微信|加微信|交换联系方式|互加微信|留了微信|加好友|留了电话|给了微信|微信号|加了联系方式|互换联系方式/;
+  var __needAdd=(s.characters||[]).filter(function(person){
+   if(person.kktAdded!==false)return false;
+   if((s.chat||[]).some(function(m){return m.charId===person.id}))return true;
+   return (ml.paragraphs||[]).some(function(pp){var t=String(pp||"");return person.name&&t.indexOf(person.name)>=0&&__ex.test(t);});
+  });
+  if(__needAdd.length)upd(function(st){
+   return Object.assign({},st,{characters:(st.characters||[]).map(function(x){
+    if(x.kktAdded!==false||__needAdd.every(function(pp){return pp.id!==x.id}))return x;
+    return Object.assign({},x,{kktAdded:true,kktStatus:"added",kktReason:"主线里已经联系上了"});
+   })});
+  });
+ }catch(e){}
  /* 等主线正文落稳再同步，避免回合生成一半就发帖 */
  setTimeout(function(){
   var s2=gs();
@@ -26962,14 +27190,15 @@ function injectBgmChip32(){
  if(!root)return;
  var header=root.querySelector("header");if(!header)return;
  var chips=header.querySelector(".jq8-chips");
- if(!chips)return;
- if(chips.querySelector(".jq32-bgm-chip"))return;
+ if(chips){if(chips.querySelector(".jq32-bgm-chip"))return;}
+ else if(header.querySelector(".jq32-bgm-chip"))return;
  var btn=document.createElement("button");
  btn.type="button";btn.className="jq8-chip jq32-bgm-chip";
  btn.setAttribute("aria-label","主线背景音乐，搜歌挂 Apple Music");
  btn.textContent="♪ BGM";
  btn.addEventListener("click",function(ev){ev.stopPropagation();openBgmSheet32()});
- chips.insertBefore(btn,chips.firstChild);
+ if(chips)chips.insertBefore(btn,chips.firstChild);
+ else header.appendChild(btn);
  updateBgmChip32();
 }
 function fmtTime32(sec){
@@ -27019,7 +27248,7 @@ function openBgmSheet32(){
   '<button type="button" class="jq32-tgl'+(p.loop?" on":"")+'" id="jq32-bgm-loop" role="switch" aria-checked="'+p.loop+'" aria-label="循环播放"></button></div>'+
   '<div class="jq32-row"><span class="tx"><span class="t">音量</span></span></div>'+
   '<input type="range" class="jq32-vol" id="jq32-bgm-vol" min="0" max="100" value="'+Math.round(p.volume*100)+'" aria-label="背景音乐音量" style="margin-bottom:12px"></div>'+
-  '<div class="jq32-card"><div class="jq32-row"><span class="tx"><span class="t">粘贴音乐链接</span><span class="d" style="display:block">支持 Apple Music 单曲链接或音频直链</span></span></div>'+
+  '<div class="jq32-card"><div class="jq32-row"><span class="tx"><span class="t">粘贴音乐链接</span><span class="d" style="display:block">支持 Apple Music / QQ音乐单曲链接或音频直链</span></span></div>'+
   '<form class="jq32-bgm-search" id="jq32-link-form"><input id="jq32-link" type="url" placeholder="粘贴链接" aria-label="音乐链接" required><button type="submit">播放</button></form>'+
   '<button type="button" class="jq32-btn ghost" id="jq32-copy-link">复制当前歌曲链接</button></div>'+
   '<div class="jq32-card"><div class="jq32-row"><span class="tx"><span class="t">搜歌换一首</span>'+
@@ -27112,6 +27341,29 @@ function openBgmSheet32(){
    });
   });
  });
+  /* v67：QQ音乐链接支持（用户 2026-12-21 要求）。QQ 接口没有 CORS，只能走 JSONP（script 标签，不受跨域限制）。
+     流程：链接里取 songmid → JSONP 查歌曲信息（歌名/歌手/专辑封面）→ JSONP 调 vkey 拿完整音频地址（免费歌才有；
+     会员歌 vkey 返回 500005）→ 会员歌回退到 iTunes 搜同名歌曲播 30 秒试听（和 Apple Music 链接同一待遇）。 */
+  function qqJsonp(u,timeoutMs){
+   return new Promise(function(res){
+    var cb="__qqcb"+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
+    var done=false,timer=null,sc=document.createElement("script");
+    function cleanup(){try{delete window[cb]}catch(e){window[cb]=undefined}if(sc.parentNode)sc.parentNode.removeChild(sc);if(timer)clearTimeout(timer)}
+    window[cb]=function(d){if(done)return;done=true;cleanup();res(d||null)};
+    sc.onerror=function(){if(done)return;done=true;cleanup();res(null)};
+    timer=setTimeout(function(){if(done)return;done=true;cleanup();res(null)},timeoutMs||12000);
+    sc.src=u+(u.indexOf("?")>=0?"&":"?")+"callback="+cb;
+    document.head.appendChild(sc);
+   });
+  }
+  function qqMidOf(u){
+   var h=String(u.href||""),m;
+   m=h.match(/\/songDetail\/([0-9A-Za-z]{10,20})/);if(m)return m[1];
+   m=h.match(/\/song\/([0-9A-Za-z]{10,20})(?:\.html)?/);if(m)return m[1];
+   m=h.match(/[?&]songmid=([0-9A-Za-z]{10,20})/);if(m)return m[1];
+   m=h.match(/[?&]songid=(\d{6,})/);if(m)return "id:"+m[1];
+   return "";
+  }
  sheet.querySelector("#jq32-link-form").addEventListener("submit",async function(ev){
   ev.preventDefault();
   var input=sheet.querySelector("#jq32-link"),url;
@@ -27130,7 +27382,49 @@ function openBgmSheet32(){
      preview:song.previewUrl,art:song.artworkUrl100||"",url:url.href};
    }catch(e){}
    if(!track){toast("无法读取歌曲试听，请检查网络或使用音频直链");return}
-  }else{toast("此链接不能直接播放，请使用 Apple Music 单曲链接或音频直链");return}
+  }else if(/(^|\.)(y\.qq\.com|i\.y\.qq\.com|m\.y\.qq\.com|c6\.y\.qq\.com)$/i.test(url.hostname)){
+   /* v67：QQ音乐单曲链接。短链接（c6.y.qq.com）解析不出来，要完整歌曲链接。 */
+   if(/(^|\.)c6\.y\.qq\.com$/i.test(url.hostname)){toast("这是 QQ音乐短链接，解析不出来——在 QQ音乐里打开这首歌，点分享，复制完整的歌曲链接（y.qq.com 开头的）再贴过来");return}
+   var mid=qqMidOf(url);
+   if(!mid){toast("请粘贴 QQ音乐单曲链接（在 QQ音乐里点分享，复制歌曲链接）");return}
+   var qmid=mid,info=null;
+   try{
+    if(mid.indexOf("id:")===0){
+     info=await qqJsonp("https://c.y.qq.com/v8/fcg-bin/fcg_play_single_song.fcg?songid="+mid.slice(3)+"&platform=yqq&format=jsonp");
+     var dd0=info&&info.data&&info.data[0];if(dd0&&dd0.mid)qmid=dd0.mid;
+    }else{
+     info=await qqJsonp("https://c.y.qq.com/v8/fcg-bin/fcg_play_single_song.fcg?songmid="+encodeURIComponent(qmid)+"&platform=yqq&format=jsonp");
+    }
+   }catch(e){}
+   var qd=info&&info.data&&info.data[0];
+   if(!qd){toast("QQ音乐链接读不出来，请检查网络或换音频直链");return}
+   var qtitle=qd.title||"QQ音乐",qartist=(qd.singer||[]).map(function(x){return x.name}).filter(Boolean).join(" / ")||"",
+    qalbum=qd.album&&qd.album.name||"",
+    qart=qd.album&&qd.album.mid?("https://y.gtimg.cn/music/photo_new/T002R300x300M000"+qd.album.mid+".jpg"):"";
+   var qfull="";
+   try{
+    var guid=String(Math.floor(Math.random()*1e9)+1e9);
+    var vbody={req:{module:"CDN.SrfCdnDispatchServer",method:"GetCdnDispatch",param:{guid:guid,calltype:0,userip:""}},
+     req_0:{module:"vkey.GetVkeyServer",method:"CdnGetVkey",param:{guid:guid,songtype:[0],songmid:[qmid],uin:"0",loginflag:1,platform:"20"}},
+     comm:{uin:0,format:"json",ct:24,cv:0}};
+    var vk=await qqJsonp("https://u.y.qq.com/cgi-bin/musicu.fcg?format=jsonp&data="+encodeURIComponent(JSON.stringify(vbody)));
+    var mi=vk&&vk.req_0&&vk.req_0.code===0&&vk.req_0.data&&vk.req_0.data.midurlinfo&&vk.req_0.data.midurlinfo[0];
+    if(mi&&mi.purl){
+     var sip=(vk.req_0.data.sip&&vk.req_0.data.sip[0])||"https://ws.stream.qqmusic.qq.com/";
+     qfull=sip.replace(/^http:/,"https:")+mi.purl;
+    }
+   }catch(e){}
+   if(qfull){
+    track={title:qtitle,artist:qartist||"QQ音乐",album:qalbum,preview:qfull,art:qart,url:url.href};
+   }else{
+    try{
+     var sres=await fetch("https://itunes.apple.com/search?term="+encodeURIComponent(qtitle+" "+qartist)+"&entity=song&limit=5");
+     var sjson=await sres.json(),ssong=(sjson.results||[]).find(function(x){return x.previewUrl});
+     if(ssong)track={title:ssong.trackName,artist:ssong.artistName,album:ssong.collectionName||qalbum,preview:ssong.previewUrl,art:ssong.artworkUrl100||qart,url:url.href};
+    }catch(e){}
+    if(!track){toast("这首歌在 QQ音乐要会员才能听完整版，也没找到试听——换一首或贴音频直链");return}
+   }
+  }else{toast("此链接不能直接播放，请使用 Apple Music / QQ音乐单曲链接或音频直链");return}
   var list=(window.__jq39QueueList?.()||[]).filter(t=>t.preview!==track.preview);
   list.push(track);
   if(window.__jq39music){window.__jq39music.setQueue(list,list.length-1);window.__jq39music.playTrack(track)}
@@ -27174,7 +27468,11 @@ pill.classList.add("show");
 }
 setInterval(renderGenPill32,1000);
 function showBanner32(title,body,app){
-var old=document.querySelector(".jq32-banner");if(old)old.remove();
+ /* v67 兜底：生成完成类横幅一律不弹（用户 2026-12-21 要求删掉“日记生成好啦”等提示）。
+    v66 已删掉生成完成时的横幅调用，这里再拦一道——就算以后别的路径误调了带“生成好啦/日记生成”
+    标题的横幅，也不会再弹出来。唯一保留的调用是 DM 续费收据（标题“DM 已续费 ¥28”），不受影响。 */
+ if(/生成好啦|日记生成/.test(String(title||"")+String(body||"")))return;
+ var old=document.querySelector(".jq32-banner");if(old)old.remove();
 var el=document.createElement("button");
 el.type="button";el.className="jq32-banner";
 el.setAttribute("aria-label",title+"，点开查看");
@@ -31748,7 +32046,11 @@ var FLOAT_SEED_TRACKS=[
 {title:"Hope Not",artist:"BLACKPINK",album:"KILL THIS LOVE - EP",preview:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/73/7f/1f/737f1fde-42fc-53f0-f172-d85d7af10620/mzaf_17596549684639664526.plus.aac.p.m4a",art:"https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/d6/2a/db/d62adbe1-6994-581c-b3b2-aeacafa35c1d/19UMGIM30819.rgb.jpg/600x600bb.jpg"},
 {title:"CRY FOR ME",artist:"TWICE",album:"CRY FOR ME - Single",preview:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/9c/f2/a9/9cf2a928-5b40-551e-7006-5b2b97b9ecee/mzaf_10784649084861726892.plus.aac.p.m4a",art:"https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/a5/7f/18/a57f181f-fa95-c7ce-4a62-2f1144d1ae3f/192641621130_Cover.jpg/600x600bb.jpg"},
 {title:"Psycho",artist:"Red Velvet",album:"'The ReVe Festival' Finale - EP",preview:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/01/0d/cb/010dcb95-4d2e-c56d-66b6-aa32d244d604/mzaf_10666588273897692200.plus.aac.p.m4a",art:"https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/92/5d/da/925ddaf9-1108-ddc9-ce9c-34247d6ffce4/D-Cover.jpg/600x600bb.jpg"},
-{title:"STAY",artist:"BLACKPINK",album:"SQUARE TWO - EP",preview:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/86/3b/f2/863bf28c-22ea-1640-0ce2-213791fd5a03/mzaf_4574678869195555853.plus.aac.p.m4a",art:"https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/89/eb/82/89eb82a7-52ec-9e02-87e9-fcc0ac7e0377/BLACKPINK_SQUARE2-1.jpg/600x600bb.jpg"}
+{title:"STAY",artist:"BLACKPINK",album:"SQUARE TWO - EP",preview:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/86/3b/f2/863bf28c-22ea-1640-0ce2-213791fd5a03/mzaf_4574678869195555853.plus.aac.p.m4a",art:"https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/89/eb/82/89eb82a7-52ec-9e02-87e9-fcc0ac7e0377/BLACKPINK_SQUARE2-1.jpg/600x600bb.jpg"},
+{title:"Polaroid Love",artist:"ENHYPEN",album:"DIMENSION : ANSWER",preview:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b3/56/b8/b356b849-f147-87c3-c128-a302f8e5399f/mzaf_3512061673350983873.plus.aac.p.m4a",art:"https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/41/28/1f/41281f48-8dc9-45aa-bc47-1ffaf7eb913a/192641819957_Cover.jpg/600x600bb.jpg"},
+{title:"What is Love?",artist:"TWICE",album:"What is Love? - EP",preview:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/11/29/e2/1129e2b9-2d59-c3bf-9242-982aa012cb95/mzaf_2107069738025586373.plus.aac.p.m4a",art:"https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/7e/41/69/7e4169e8-8358-27ff-66b4-1564ec800abd/00602508875137_Cover.jpg/600x600bb.jpg"},
+{title:"Lovesick Girls",artist:"BLACKPINK",album:"THE ALBUM",preview:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/22/34/85/223485da-cc1c-8bc9-ed49-d50c044685f2/mzaf_3936647775516282553.plus.aac.p.m4a",art:"https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/c3/64/46/c364465f-6271-8aae-93a8-b9979d2befe5/20UMGIM82075.rgb.jpg/600x600bb.jpg"},
+{title:"Blueming",artist:"IU",album:"Love Poem - EP",preview:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/15/08/47/150847d9-2c85-b6b5-a2eb-b61ceb4517e0/mzaf_168895178236497376.plus.aac.p.m4a",art:"https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/b8/b8/18/b8b81899-a984-be85-5656-ec1f2fc10227/5_Love_poem.jpg/600x600bb.jpg"}
 ];
 function ensureQueue(){
  var apple=window.__jqAppleMusic,p=musicPrefs(),current=p&&p.track;
@@ -34810,6 +35112,8 @@ function activePartner48(list){
  return list.find(function(c){return pairKey48(c)===window.__v106.normalizePair(selection)})||
   list.find(function(c){return c.together===true})||list[0];
 }
+/* v67：行踪注入器在另一个 IIFE 里，看不到 activePartner48/leads48——把它挂到 window 上供注入器用。 */
+window.__jqCouplePartnerChar=function(){try{return activePartner48(leads48())}catch(e){return null}};
 function coupleMedia48(pair,field,value){
  if(!coupleMediaDb){
   coupleMediaDb=new Promise(function(resolve,reject){
@@ -41387,7 +41691,7 @@ if(!window.__jq61FetchPatched){
      var all=body.messages.map(function(m){return typeof m.content==="string"?m.content:""}).join("\n");
      if(all.indexOf("jq61-x")<0&&/推特|Twitter|X 帖|X帖|社交平台|社交刷新/.test(all)
         &&all.indexOf("jq37-classify")<0&&all.indexOf("你是聊天翻译")<0){
-      var note="<!--jq61-x-->推特（X）规则：不要强调男主的大小号，账号就是普通账号，名字后面不要加大小号标签，推文和文案里不要提大号小号，不要写小号只说真话之类的话。男主的 X ID 全部是英文 ID，只用小写字母、数字和下划线，不要中文、不要点、不要 private/alt 这类词。";
+      var note="<!--jq61-x-->推特（X）规则：不要强调男主的大小号，账号就是普通账号，名字后面不要加大小号标签，推文和文案里不要提大号小号，不要写小号只说真话之类的话。男主的 X ID 用韩文名（종성、재윤、선우、성훈、정원、니키），不要中文；路人/网友的 X ID 用英文（小写字母、数字、下划线），不要中文 ID，不要 private/alt 这类词。";
       var idx=body.messages.findIndex(function(m){return m.role==="system"});
       body.messages.splice(idx>=0?idx+1:0,0,{role:"system",content:note});
       init=Object.assign({},init,{body:JSON.stringify(body)});
@@ -53958,22 +54262,6 @@ if(score>=20)return "认识";
 if(score>=8)return "知道对方";
 return "陌生人";
 }
-/* v66 恋爱条件：好感>=70、熟悉>=60、暧昧>=55、信任>=60，四项都满足男主才可以表白。
-   显示在角色卡上（女团卡本来就显示数值，这里也写清楚阈值），AI 提示里也写明。 */
-function ggLoveConditions(st){
- st=st||{};
- var list=[
-  {label:"好感70+",met:(Number(st.affection)||0)>=70},
-  {label:"熟悉60+",met:(Number(st.familiarity)||0)>=60},
-  {label:"暧昧55+",met:(Number(st.ambiguity)||0)>=55},
-  {label:"信任60+",met:(Number(st.trust)||0)>=60}
- ];
- return {list:list,all:list.every(function(c){return c.met})};
-}
-function ggLoveConditionsText(st){
- var r=ggLoveConditions(st);
- return "恋爱条件："+r.list.map(function(c){return c.label+(c.met?" ✓":" ○")}).join(" · ")+(r.all?" · 都满足了，他可能会表白":"");
-}
 function statusSummary(s){
 var sim=s&&s.simulator,cfg=syncApi();
 if(!sim)return "";
@@ -54023,7 +54311,7 @@ return '<div class="gg-char"><img src="'+esc(c.img)+'" alt="">'+
 '<div class="gg-char-main"><div class="gg-char-name">'+esc(c.name)+
 ' <span class="gg-char-rel">'+esc(relationLevel(st))+' · '+esc(st.rel||c.rel)+'</span></div>'+
 '<div class="gg-char-stats">好感 '+st.affection+' · 熟悉 '+st.familiarity+' · 暧昧 '+st.ambiguity+
-' · 嫉妒 '+st.jealousy+' · 信任 '+st.trust+'<br>'+esc(st.status||c.status)+(st.confessed?'':'<br>'+esc(ggLoveConditionsText(st)))+'</div></div></div>';
+' · 嫉妒 '+st.jealousy+' · 信任 '+st.trust+'<br>'+esc(st.status||c.status)+'</div></div></div>';
 }).join("");
 var schedule=(sim.schedule||[]).map(function(row){
 return '<span class="gg-chip">'+esc(row[0])+' '+esc(row[1])+'</span>';
@@ -54111,7 +54399,6 @@ recentLog?"最近记录：\n"+recentLog:"",
 recentFeed?"最近SNS：\n"+recentFeed:"",
 "这一回合推进一个具体时间块或一次自由行动。选项要具体，混合工作、生活、社交、感情和SNS；如果自由行动只剩1次，选项里要有结束今天/回宿舍休息；如果已经用完，先自然进入下一天行程。SNS动态、粉丝反应、随机事件和专属事件自然出现，不必每回合强行发生。六个人都有自己的生活、情绪和边界，被冷落会失落，吃醋会表现出来。",
 "不要写恋情曝光、偷拍、站姐围堵、公司调查、媒体爆料或被追问的危机；谈恋爱不用躲、不用怕。没有固定结束日，没有第30天结算，她不结束就一直玩下去。",
-"表白条件：只有当好感≥70、熟悉≥60、暧昧≥55、信任≥60 四项都满足时，男主才可以表白（在 chars 里写 confessed:true）；没满足时不要表白，也不要让男主突然确认关系。",
 "正文、地点、时间、数值和四个选项照主线格式输出。在四个选项之后，额外单独输出一行：[模拟器状态] {JSON}。JSON字段：dayAfter（今天或明天），actionsLeftAfter（0-3），chars（只写本回合真正涉及的人，键用 jay/jake/sunoo/niki/sunghoon/jungwon，值含 affectionDelta/familiarityDelta/ambiguityDelta/jealousyDelta/trustDelta/status/rel/confessed），careerDelta，personalDelta，log（本回合一句话记录），feed（只有正文里真的出现SNS动态时才写数组，元素含 who/platform/text）。数值变化要克制，普通回合每项 -6 到 +8。"
 ].filter(Boolean).join("\n");
 }
@@ -54490,23 +54777,6 @@ function slRelLabel(st){
  if(score>=20)return "点头之交";
  if(score>=8)return "知道对方";
  return "陌生人";
-}
-/* v66 恋爱条件：好感≥70、亲密≥55、暧昧≥50、信任≥60、心动≥50，五项都满足男主才可以告白。
-   界面不显示数字（嫂子模拟器 7 个隐藏数值只显示关系标签+状态文案），只显示条件名 + 是否满足（✓/○）。 */
-function slLoveConditions(st){
- st=st||{};
- var list=[
-  {label:"好感",met:(Number(st.affection)||0)>=70},
-  {label:"亲密",met:(Number(st.intimacy)||0)>=55},
-  {label:"暧昧",met:(Number(st.ambiguity)||0)>=50},
-  {label:"信任",met:(Number(st.trust)||0)>=60},
-  {label:"心动",met:(Number(st.flutter)||0)>=50}
- ];
- return {list:list,all:list.every(function(c){return c.met})};
-}
-function slLoveConditionsText(st){
- var r=slLoveConditions(st);
- return "恋爱条件："+r.list.map(function(c){return c.label+(c.met?" ✓":" ○")}).join(" · ")+(r.all?" · 都满足了，他可能会告白":"");
 }
 function slStatusLine(st){
  if(!st)return "";
@@ -55582,7 +55852,7 @@ function slOpenStatusSheet(){
   return '<div class="sl-char"><img src="'+slEsc(c.img)+'" alt="">'+
   '<div class="sl-char-main"><div class="sl-char-name">'+slEsc(c.name)+
   ' <span class="sl-char-rel">'+slEsc(slRelLabel(st))+(targeted?" · 攻略中":"")+'</span></div>'+
-  '<div class="sl-char-stats">'+slEsc(slStatusLine(st))+(st.confessed?'':'<br>'+slEsc(slLoveConditionsText(st)))+'</div></div></div>';
+  '<div class="sl-char-stats">'+slEsc(slStatusLine(st))+'</div></div></div>';
  }).join("");
  var schedule=(sim.schedule||[]).map(function(row){
   return '<span class="sl-chip">'+slEsc(row[0])+' '+slEsc(row[1])+'</span>';
@@ -55679,7 +55949,7 @@ function slSimulatorContext(s){
   "随机事件自然出现（偶遇、行程撞上、朋友助攻、误会、SNS 风波等），不必每回合强行发生。",
   "社交媒体：他们的发帖只在主线推进、他们出场、玩家刷新时才发；文字跟着主线剧情走、第一人称、符合人设；图片从他们的图片库里调，没有图片就不发。",
   "记住之前发生过的事（约定、误会、吃醋、表白、吵架），不要失忆。感情可以下降：冷落、误会、踩到雷点会让数值下降，下降要有原因。",
-  "告白系统：只有当好感≥70、亲密≥55、暧昧≥50、信任≥60、心动≥50 五项都满足时，男主才可以告白（在 chars 里写 confessed:true）；没满足时不要告白。玩家可以接受或拒绝；拒绝后关系会变，要写出来。",
+  "告白系统：数值到了，男主可能会告白；玩家可以接受或拒绝；拒绝后关系会变，要写出来。",
   "结局（恋爱/婚姻/错过/朋友/单身/修罗场/隐藏）条件到了再提，不要一上来就结算；没有固定结束日，没有第30天结算，她不结束就一直玩下去。",
   "不要写恋情曝光、偷拍、站姐围堵、公司调查、媒体爆料或被追问的危机；谈恋爱不用躲、不用怕。",
   "正文、地点、时间、数值和四个选项照主线格式输出。在四个选项之后，额外单独输出一行：[模拟器状态] {JSON}。JSON字段：dayAfter（今天或明天），actionsLeftAfter（0-3），chars（只写本回合真正涉及的人，键用 jungwon/jay/jake/sunghoon/sunoo/niki，值含 affectionDelta/intimacyDelta/ambiguityDelta/trustDelta/flutterDelta/jealousyDelta/dependenceDelta/status/rel/confessed），personalDelta，log（本回合一句话记录），feed（只有正文里真的出现SNS动态时才写数组，元素含 who/platform/text）。数值变化要克制，普通回合每项 -6 到 +8。"
@@ -57612,12 +57882,23 @@ body:has([data-app-view="mainline"],[data-app-view="wvs"],.msk-panel.open) .jq28
  }
  function inject(){
   var body=document.querySelector(".jq48-panel.open .jq48-body");
-  if(!body||body.querySelector(".jq-where-card"))return;
+  if(!body)return;
   var b=window.__juqing;if(!b||!b.getState)return;
   var st=b.getState();if(!st)return;
   var chars=st.characters||[];
-  var c=chars.find(function(x){return x.role==="男主"})||chars[0];
+  /* v67：行踪跟切换对象走（用户 2026-12-21 要求）：选了谁，行踪就是谁的，不再固定取第一个男主。 */
+  var c=null;
+  try{
+   if(typeof window.__jqCouplePartnerChar==="function")c=window.__jqCouplePartnerChar();
+   if(!c&&typeof leads48==="function"&&typeof activePartner48==="function")c=activePartner48(leads48());
+  }catch(e){}
+  if(!c)c=chars.find(function(x){return x.role==="男主"})||chars[0];
   if(!c)return;
+  var oldCard=body.querySelector(".jq-where-card");
+  if(oldCard){
+   if(oldCard.getAttribute("aria-label")===c.name+"的行踪")return;
+   oldCard.remove();
+  }
   var hour=new Date().getHours()+new Date().getMinutes()/60;
   var rows=plan(c,st);
   var nowIdx=-1;
@@ -57946,14 +58227,54 @@ function fanComments74(s,post,n,usedTexts){
  }
  return out;
 }
-function ensureComments74(post,source){
+/* v67：路人/粉丝评论走 API（用户 2026-12-21 要求：别再用本地几句轮着用，要按帖子内容实时生成）。
+   apiFanComments74：接上 API 时按帖子内容生成 n 条粉丝评论；没接 API 或 API 没回上时返回 []，调用方回退本地池。 */
+var apiCommentsBusy74={};
+async function apiFanComments74(s,post,n){
+ var b=B();if(!b||!b.apiOn||!b.apiOn())return [];
+ if(apiCommentsBusy74[post.id])return [];
+ apiCommentsBusy74[post.id]=true;
+ try{
+  var a=authorName74(s,post);
+  var r=await b.callApi([{role:"system",content:"你是追星粉丝，在 X 上刷到爱豆「"+a.name+"」的帖子「"+String(post.text||"").slice(0,120)+"」。用第一人称写 "+n+" 条粉丝评论：追星口吻、小号碎碎念、饭圈八卦都可以，多聊八卦、现场反应、嗑糖那种真实碎碎念，要像真粉丝在评论区聊八卦、嗑糖、发疯，不要像发帖人自己。口语化一点，像真粉丝随手发的，可以带语气词、错别字、省略，句式别都一样。每条一行，只输出 "+n+" 行评论，不要解释。"},
+   {role:"user",content:"写 "+n+" 条粉丝评论。"}]);
+  if(r&&r.ok&&r.text){var lines=String(r.text).split(/\n+/).map(function(x){return x.trim().replace(/^[-•\d.、\s]+/,"")}).filter(Boolean).slice(0,n);
+   if(lines.length){var fans=pick74(FANS74,lines.length);return lines.map(function(t,i){var f=fans[i%fans.length];return{id:"jq74-"+Date.now()+"-"+i,from:f.name,handle:f.handle,emoji:f.emoji,color:f.color,text:t,time:"刚刚"}})}}
+ }catch(e){}
+ finally{apiCommentsBusy74[post.id]=false}
+ return [];
+}
+/* v67：男主的 X 评论走 API（用户 2026-12-21 要求）：按帖子内容和男主人设实时生成，没接 API 返回空，调用方回退本地。 */
+async function apiLeadComment74(s,post,leadC){
+ var b=B();if(!b||!b.apiOn||!b.apiOn())return "";
+ try{
+  var r=await b.callApi([{role:"system",content:"你扮演男主「"+leadC.name+"」（"+(leadC.personality||"")+"，"+(leadC.relationship||"")+ "）。在 X 上刷到这条帖子「"+String(post.text||"").slice(0,120)+"」。用他的口吻评论 1 句，像真人随手评的，带他的说话习惯和语气，不要提 AI。只输出评论本身，1 句。"},
+  {role:"user",content:"评论这条帖子。"}]);
+  if(r&&r.ok&&r.text)return String(r.text).split(/\n+/).map(function(x){return x.trim()}).filter(Boolean)[0]||"";
+ }catch(e){}
+ return "";
+}
+async function ensureComments74(post,source){
  var s=gs74();if(!s||!post||!Array.isArray(post.comments))return 0;
  var kept=post.comments.filter(function(cm){return !isSelfComment74(s,post,cm)});
  var fans=kept.filter(function(cm){return cm.from!==post.author});
  var need=Math.max(0,3-fans.length);
- if(!need&&kept.length===(post.comments||[]).length)return 0;
- var add=need?fanComments74(s,post,need):[];
+ /* v67：男主也能在帖子下面评论（用户 2026-12-21 要求）：不是他自己的帖子、还没有他的评论时，补 1 条他的评论，API 生成，没接 API 回退本地。 */
+ var isLeadChar74=function(c){return c&&(c.isLead===true||c.role==="男主"||c.target===true||c.lead===true)};
+ var leadC=(s.characters||[]).find(function(c){return c.id===s.activeCharId&&isLeadChar74(c)})||(s.characters||[]).find(isLeadChar74);
+ var leadRef=leadC?authorName74(s,{author:leadC.id}):null;
+ var isLeadPost=!!(leadC&&post.author===leadC.id);
+ var hasLead=!!(leadC&&kept.some(function(cm){return cm.from===leadC.name||(leadRef&&leadRef.handle&&cm.handle===leadRef.handle)}));
+ var needLead=!!(leadC&&!isLeadPost&&!hasLead);
+ if(!need&&!needLead&&kept.length===(post.comments||[]).length)return 0;
+ var add=[];
+ if(need){add=await apiFanComments74(s,post,need);if(add.length)source="api";else add=fanComments74(s,post,need);}
  var next=kept.concat(add);
+ if(needLead){
+  var lt=await apiLeadComment74(s,post,leadC);
+  if(lt)source="api";else lt=pick74(["刷到了。","这条不错。","嗯，我看到了。","下次一起去。"],1)[0];
+  next=next.concat([{id:"jq74-"+Date.now()+"-lead",from:leadC.name,handle:leadRef?leadRef.handle:"",emoji:leadRef?leadRef.emoji:"🙂",color:leadRef?leadRef.color:"#333",text:lt,time:"刚刚"}]);
+ }
  B().update(function(st){return Object.assign({},st,{xposts:(st.xposts||[]).map(function(p){return p.id===post.id?Object.assign({},p,{comments:next}):p})})});
  try{sessionStorage.setItem("jq74-src-"+post.id,source||"local")}catch(e){}
  return add.length;
@@ -57962,16 +58283,7 @@ async function refreshComments74(post){
  var s=gs74();if(!s||!post)return;
  var kept=(post.comments||[]).filter(function(cm){return !isSelfComment74(s,post,cm)});
  var fresh=[],source="local";
- try{
-  var b=B();
-  if(b&&b.apiOn&&b.apiOn()){
-   var a=authorName74(s,post);
-   var r=await b.callApi([{role:"system",content:"你是追星粉丝，在 X 上刷到爱豆「"+a.name+"」的帖子「"+String(post.text||"").slice(0,120)+"」。用第一人称写 3 条粉丝评论：追星口吻、小号碎碎念、饭圈八卦都可以，多聊八卦、现场反应、嗑糖那种真实碎碎念，要像真粉丝在评论区聊八卦、嗑糖、发疯，不要像发帖人自己。口语化一点，像真粉丝随手发的，可以带语气词、错别字、省略，句式别都一样。每条一行，只输出 3 行评论，不要解释。"},
-    {role:"user",content:"写 3 条粉丝评论。"}]);
-   if(r&&r.ok&&r.text){var lines=String(r.text).split(/\n+/).map(function(x){return x.trim().replace(/^[-•\d.、\s]+/,"")}).filter(Boolean).slice(0,3);
-    if(lines.length){var fans=pick74(FANS74,lines.length);fresh=lines.map(function(t,i){var f=fans[i%fans.length];return{id:"jq74-"+Date.now()+"-"+i,from:f.name,handle:f.handle,emoji:f.emoji,color:f.color,text:t,time:"刚刚"}});source="api"}}
-  }
- }catch(e){}
+ fresh=await apiFanComments74(s,post,3);if(fresh.length)source="api";
  if(!fresh.length)fresh=fanComments74(s,post,3);
  var next=kept.concat(fresh).slice(-8);
  B().update(function(st){return Object.assign({},st,{xposts:(st.xposts||[]).map(function(p){return p.id===post.id?Object.assign({},p,{comments:next}):p})})});
