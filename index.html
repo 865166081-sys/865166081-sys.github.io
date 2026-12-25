@@ -87,7 +87,7 @@ function scene(location,context,round){
  if(choices.length>1){
   if(typeof round==="number"&&isFinite(round))n=(((round-1)%choices.length)+choices.length)%choices.length;
   else if(isNight)n=choices.length-1;
-  try{var nx=new Image();nx.src=choices[(n+1)%choices.length]}catch(e){}
+  try{var preSrc=choices[(n+1)%choices.length];if(scene._pre!==preSrc){scene._pre=preSrc;var nx=new Image();nx.src=preSrc}}catch(e){}
  }
  return {src:choices[n],name:rule[0]};
 }
@@ -3218,7 +3218,7 @@ function mlApiState70(){
  }catch(e){return {ok:false,sub:"还没填 AI 接口",label:"未填接口"};}
  return {ok:true,sub:"",label:""};
 }
-function pH({gs:e,h:t}){let lead=window.__jqIdentity.identity(e).lead,a=lead||{id:"",name:"",relationship:"",personality:"",intro:""},[i,l]=ra.useState(""),[p,y]=ra.useState(""),[k,h]=ra.useState(!1),[rk,rh]=ra.useState(!1),[E,S]=ra.useState(!1),[R,C]=ra.useState(!1),[g,f]=ra.useState(!1),[I,m]=ra.useState(!1),[b,v]=ra.useState(""),[L,O]=ra.useState(null),[editOpen,setEditOpen]=ra.useState(!1),[sumOpen,setSumOpen]=ra.useState(!1),[sumText,setSumText]=ra.useState(""),[sumBusy,setSumBusy]=ra.useState(!1),[editText,setEditText]=ra.useState(""),Z=ra.useRef(null),[mlPara,mlSetPara]=ra.useState(0),[mlTyped,mlSetTyped]=ra.useState(""),[mlPort,mlSetPort]=ra.useState(-1),[mlAlpha,mlSetAlpha]=ra.useState(4),[mlSize,mlSetSize]=ra.useState(15),[mlShowOpts,mlSetShowOpts]=ra.useState(!1),[mlBoxOpen,mlSetBoxOpen]=ra.useState(!1),[mlFullOpen,mlSetFullOpen]=ra.useState(!1),[mlNoQuota,mlSetNoQuota]=ra.useState(null),[mlWidgetOpen,mlSetWidgetOpen]=ra.useState(!1),[mlBgOpen,mlSetBgOpen]=ra.useState(!1),[mlPortOpen,mlSetPortOpen]=ra.useState(!1),[mlSpeaking,mlSetSpeaking]=ra.useState(!1),[mlDlgH,mlSetDlgH]=ra.useState(220),[mlDockH,mlSetDockH]=ra.useState(78),mlTypingRef=ra.useRef(null),mlOptsTimerRef=ra.useRef(null),mlVoiceTokenRef=ra.useRef(0),mlPortRef=ra.useRef(-1),mlParaRef=ra.useRef(0),mlShowOptsRef=ra.useRef(!1),mlRoundRef=ra.useRef(1),mlSkipTypeRef=ra.useRef(-1),mlPosKeyRef=ra.useRef(""),K=e.mainline,B=e.scripts.find((V)=>V.id===e.activeScriptId)?.title??"主线",X=jm(K.location||e.scene.name),ve=a?aa(e,a.id):null,mlDhMemo=ra.useMemo(function(){return dH(e)},[e.nodes,e.pointer,e.activeScriptId,e.me,e.scene]),/* 系统兜底文不是正文：旧存档里若已写进 paragraphs，展示与生成都当作还没生成，不再露出来 */mlCleanParas70=function(ps){return (ps||[]).filter(function(p){var t=String(p||"").trim();return t&&t.indexOf("这个剧本还没有开场正文")!==0&&t.indexOf("故事还没有开始。去「剧本」")!==0})},le=()=>{if(K.started)return {...K,paragraphs:mlCleanParas70(K.paragraphs)};let V=dH(e),U={...K,...V,round:((K.round||0)>1?K.round:1),started:!0,history:(K.history||[]),pendingChoice:null,pendingTruncation:null};return t.update((pe)=>({...pe,mainline:U})),U},ge=(function(){var g=K.started?K:{...K,...mlDhMemo,round:((K.round||0)>1?K.round:1)};return {...g,paragraphs:mlCleanParas70(g.paragraphs)}})(),mlQuotaSub70=function(s){var t=String(s||"");if(/402|余额不足|额度(不足|用完|已用完)|insufficient[_ ]?(quota|balance|credits?)|quota (exceeded|exhausted)|exceeded your current quota/i.test(t))return "额度用完了，去服务商后台充值，或在 AI 接口里换一个配置";if(/429|限流|too many requests|rate[_ ]?limit/i.test(t))return "请求太频繁被限流了，等一会儿再试";if(/401|403|密钥/i.test(t))return "密钥可能不对，去 AI 接口检查一下";if(t)return t.slice(0,60);return "去 AI 接口检查一下";},mlFreezeNoQuota70=function(sub){S(!1);t.update(function(ie){return {...ie,mainlineWriting:!1,mainline:{...ie.mainline,pendingChoice:null}}});try{mlSnapClearChoice70()}catch(_){}mlSetNoQuota({sub:sub||"去 AI 接口检查一下",at:Date.now()});t.showToast("没额度了");},Ae=async(V,cont)=>{if(E)return;try{mlStopVoice()}catch(_){}let U=le(),__pc={choice:V,round:U.round,at:Date.now()};if(!U.fansignResume){var __api70=mlApiState70();var __apiOn70=(typeof t.apiOn==="function"?t.apiOn():t.apiOn);if(!__apiOn70){mlFreezeNoQuota70(__api70.ok?"AI 接口还没接通，去 AI 接口检查一下":__api70.sub);return;}}mlSetNoQuota(null);S(!0),t.update((ie)=>({...ie,mainlineWriting:!0,mainline:{...ie.mainline,pendingChoice:__pc,pendingTruncation:(U.pendingTruncation||null)}})),O(null);try{mlSnapSave({...e,mainline:{...U,pendingChoice:__pc,pendingTruncation:(U.pendingTruncation||null)}})}catch(_){};let pe={round:U.round,dateLabel:U.dateLabel,timeLabel:U.timeLabel,location:U.location,paragraphs:U.paragraphs,options:U.options,scriptCursor:U.scriptCursor,speakers:U.speakers,chosen:V},N=(ie,W,fe,be,Ce,cursor,speakers,keepOnce51,leadName)=>{if(U.lastStatsDelta)pe.lastStatsDelta=U.lastStatsDelta;
+function pH({gs:e,h:t}){let lead=window.__jqIdentity.identity(e).lead,a=lead||{id:"",name:"",relationship:"",personality:"",intro:""},[i,l]=ra.useState(""),[p,y]=ra.useState(""),[k,h]=ra.useState(!1),[rk,rh]=ra.useState(!1),[E,S]=ra.useState(!1),[R,C]=ra.useState(!1),[g,f]=ra.useState(!1),[I,m]=ra.useState(!1),[b,v]=ra.useState(""),[L,O]=ra.useState(null),[editOpen,setEditOpen]=ra.useState(!1),[sumOpen,setSumOpen]=ra.useState(!1),[sumText,setSumText]=ra.useState(""),[sumBusy,setSumBusy]=ra.useState(!1),[editText,setEditText]=ra.useState(""),Z=ra.useRef(null),[mlPara,mlSetPara]=ra.useState(0),[mlTyped,mlSetTyped]=ra.useState(""),[mlPort,mlSetPort]=ra.useState(-1),[mlAlpha,mlSetAlpha]=ra.useState(4),[mlSize,mlSetSize]=ra.useState(15),[mlShowOpts,mlSetShowOpts]=ra.useState(!1),[mlBoxOpen,mlSetBoxOpen]=ra.useState(!1),[mlFullOpen,mlSetFullOpen]=ra.useState(!1),[mlNoQuota,mlSetNoQuota]=ra.useState(null),[mlWidgetOpen,mlSetWidgetOpen]=ra.useState(!1),[mlBgOpen,mlSetBgOpen]=ra.useState(!1),[mlPortOpen,mlSetPortOpen]=ra.useState(!1),[mlSpeaking,mlSetSpeaking]=ra.useState(!1),[mlDlgH,mlSetDlgH]=ra.useState(220),[mlDockH,mlSetDockH]=ra.useState(78),mlTypingRef=ra.useRef(null),mlOptsTimerRef=ra.useRef(null),mlVoiceTokenRef=ra.useRef(0),mlPortRef=ra.useRef(-1),mlParaRef=ra.useRef(0),mlShowOptsRef=ra.useRef(!1),mlRoundRef=ra.useRef(1),mlSkipTypeRef=ra.useRef(-1),mlPosKeyRef=ra.useRef(""),mlRestoreKeyRef=ra.useRef(""),mlTypeDoneRef=ra.useRef(""),K=e.mainline,B=e.scripts.find((V)=>V.id===e.activeScriptId)?.title??"主线",X=jm(K.location||e.scene.name),ve=a?aa(e,a.id):null,mlDhMemo=ra.useMemo(function(){return dH(e)},[e.nodes,e.pointer,e.activeScriptId,e.me,e.scene]),/* 系统兜底文不是正文：旧存档里若已写进 paragraphs，展示与生成都当作还没生成，不再露出来 */mlCleanParas70=function(ps){return (ps||[]).filter(function(p){var t=String(p||"").trim();return t&&t.indexOf("这个剧本还没有开场正文")!==0&&t.indexOf("故事还没有开始。去「剧本」")!==0})},le=()=>{if(K.started)return {...K,paragraphs:mlCleanParas70(K.paragraphs)};let V=dH(e),U={...K,...V,round:((K.round||0)>1?K.round:1),started:!0,history:(K.history||[]),pendingChoice:null,pendingTruncation:null};return t.update((pe)=>({...pe,mainline:U})),U},ge=ra.useMemo(function(){var g=K.started?K:{...K,...mlDhMemo,round:((K.round||0)>1?K.round:1)};return {...g,paragraphs:mlCleanParas70(g.paragraphs)}},[K,mlDhMemo])/* v72 防闪屏：ge 必须缓存，否则 paragraphs 每帧是新数组，恢复位置的 effect 每帧把打字清空重来，画面就闪 */,mlQuotaSub70=function(s){var t=String(s||"");if(/402|余额不足|额度(不足|用完|已用完)|insufficient[_ ]?(quota|balance|credits?)|quota (exceeded|exhausted)|exceeded your current quota/i.test(t))return "额度用完了，去服务商后台充值，或在 AI 接口里换一个配置";if(/429|限流|too many requests|rate[_ ]?limit/i.test(t))return "请求太频繁被限流了，等一会儿再试";if(/401|403|密钥/i.test(t))return "密钥可能不对，去 AI 接口检查一下";if(t)return t.slice(0,60);return "去 AI 接口检查一下";},mlFreezeNoQuota70=function(sub){S(!1);t.update(function(ie){return {...ie,mainlineWriting:!1,mainline:{...ie.mainline,pendingChoice:null}}});try{mlSnapClearChoice70()}catch(_){}mlSetNoQuota({sub:sub||"去 AI 接口检查一下",at:Date.now()});t.showToast("没额度了");},Ae=async(V,cont)=>{if(E)return;try{mlStopVoice()}catch(_){}let U=le(),__pc={choice:V,round:U.round,at:Date.now()};if(!U.fansignResume){var __api70=mlApiState70();var __apiOn70=(typeof t.apiOn==="function"?t.apiOn():t.apiOn);if(!__apiOn70){mlFreezeNoQuota70(__api70.ok?"AI 接口还没接通，去 AI 接口检查一下":__api70.sub);return;}}mlSetNoQuota(null);S(!0),t.update((ie)=>({...ie,mainlineWriting:!0,mainline:{...ie.mainline,pendingChoice:__pc,pendingTruncation:(U.pendingTruncation||null)}})),O(null);try{mlSnapSave({...e,mainline:{...U,pendingChoice:__pc,pendingTruncation:(U.pendingTruncation||null)}})}catch(_){};let pe={round:U.round,dateLabel:U.dateLabel,timeLabel:U.timeLabel,location:U.location,paragraphs:U.paragraphs,options:U.options,scriptCursor:U.scriptCursor,speakers:U.speakers,chosen:V},N=(ie,W,fe,be,Ce,cursor,speakers,keepOnce51,leadName)=>{if(U.lastStatsDelta)pe.lastStatsDelta=U.lastStatsDelta;
  /* v66 根因修复：每回合记下“场景男主”leadName。之前主线没有按回合记男主，名字牌和照片都只能回退到全局互动对象 a（activeCharId 或第一个男主），AI 写了梁祯元的场景、a 却是朴综星时，两者就一起错成朴综星。现在 API 在 [主角] 里声明场景男主，记到 mainline.leadName；名字牌和照片都以 leadName 为准，不再默认成某一个人。 */
  var __lead=leadName?mlCastByName(leadName):null;/* 本回合还没有正文（开场没生成出来）时，生成结果就写回这一回合，不推进回合、不记历史 */var __stay70=mlCleanParas70(U.paragraphs).length===0;var __round70=__stay70?U.round:U.round+1;
  /* v57 第 31 项：换回合先把新场景图预加载进缓存，背景切换不卡顿 */
@@ -3471,10 +3471,12 @@ var mlRevealOpts=function(){
 var mlTypePara=function(idx){
  var txt=mlParas[idx]||"";
  if(mlTypingRef.current&&mlTypingParaRef.current===idx)return;
+ var doneKey=idx+"|"+mlFingerprint([txt]);
+ if(txt&&mlTypeDoneRef.current===doneKey)return;/* v72 防闪屏：这段已经打完了，不因数组引用变化重打一遍 */
  try{mlStopVoice()}catch(_){}
  if(mlTypingRef.current)clearInterval(mlTypingRef.current);
  mlTypingRef.current=null;mlTypingParaRef.current=idx;
- if(mlSkipTypeRef.current===idx||mlShowOptsRef.current){mlSkipTypeRef.current=-1;mlSetTyped(txt);if(idx>=mlParas.length-1&&!mlShowOptsRef.current)mlRevealOpts();else if(!mlShowOptsRef.current)mlSpeakCurrent(idx);return;}
+ if(mlSkipTypeRef.current===idx||mlShowOptsRef.current){mlSkipTypeRef.current=-1;mlTypeDoneRef.current=doneKey;mlSetTyped(txt);if(idx>=mlParas.length-1&&!mlShowOptsRef.current)mlRevealOpts();else if(!mlShowOptsRef.current)mlSpeakCurrent(idx);return;}
  mlSetTyped("");
  if(!txt){if(idx>=mlParas.length-1)mlRevealOpts();return;}
  /* v57 第 31 项：一行一行打字机——按约一行（23 字）的节奏出字，行尾停一拍再出下一行；
@@ -3483,16 +3485,16 @@ var mlTypePara=function(idx){
  lines.forEach(function(ln){acc+=ln.length;cuts.push(acc)});
  mlTypingRef.current=setInterval(function(){
   if(pause>0){pause--;return;}
-  n+=3;
+  n+=9;
   if(n>=txt.length){
-   clearInterval(mlTypingRef.current);mlTypingRef.current=null;mlTypingParaRef.current=-1;
+   clearInterval(mlTypingRef.current);mlTypingRef.current=null;mlTypingParaRef.current=-1;mlTypeDoneRef.current=doneKey;
    mlSetTyped(txt);
    if(idx>=mlParas.length-1)mlRevealOpts();else if(!mlShowOptsRef.current)mlSpeakCurrent(idx);
    return;
   }
   mlSetTyped(txt.slice(0,n));
-  if(ci<cuts.length&&n>=cuts[ci]){ci++;pause=6;}
- },14);
+  if(ci<cuts.length&&n>=cuts[ci]){ci++;pause=2;}
+ },42);
 };
 var mlApiOn=function(){try{var b=t.apiOn;return typeof b==="function"?!!b():!!b}catch(_){return!!(t&&t.callApi)}};
 var doMlSummary=function(){
@@ -3541,7 +3543,7 @@ var saveMlEdit=function(){
  })}catch(_){}
  try{localStorage.removeItem("juqing-mainline-pos-v1")}catch(_){}
  if(mlTypingRef.current){clearInterval(mlTypingRef.current);mlTypingRef.current=null}
- mlParaRef.current=0;mlShowOptsRef.current=false;mlSkipTypeRef.current=-1;
+ mlParaRef.current=0;mlShowOptsRef.current=false;mlSkipTypeRef.current=-1;mlTypeDoneRef.current="";mlRestoreKeyRef.current="";
  mlSetPara(0);mlSetTyped(lines[0]||"");mlSetShowOpts(false);
  setEditOpen(!1);
  if(t.showToast)t.showToast("剧情改好啦，正在重新讲这回合");
@@ -3556,6 +3558,9 @@ ra.useEffect(function(){return function(){if(mlTypingRef.current)clearInterval(m
 ra.useEffect(function(){var stop=function(){try{mlStopVoice()}catch(_){}};var onVis=function(){if(document.hidden)stop()};document.addEventListener("visibilitychange",onVis);window.addEventListener("pagehide",stop);return function(){document.removeEventListener("visibilitychange",onVis);window.removeEventListener("pagehide",stop);stop()}},[]);
 ra.useEffect(function(){
  var fp=mlFingerprint(mlParas);
+ var restoreKey=fp+"|"+ge.round+"|"+(e.activeScriptId||"");
+ if(mlRestoreKeyRef.current===restoreKey)return;/* v72 防闪屏：同一回合正文没变就不再恢复，免得打字中途被清掉重打 */
+ mlRestoreKeyRef.current=restoreKey;mlTypeDoneRef.current="";
  mlRoundRef.current=ge.round;mlPosKeyRef.current=fp;
  var pos=null;
  try{pos=JSON.parse(localStorage.getItem("juqing-mainline-pos-v1")||"null")}catch(_){}
@@ -13788,9 +13793,9 @@ function applyMainline(){
  var root=mainlineRoot();
  if(!root)return;
  root.setAttribute("data-jq8-mainline","1");
- if(root.querySelector('[aria-label="继续剧情"]')){
+ if(root.querySelector('[aria-label="继续剧情"],.ml-scene,.ml-topbar')){
   /* 新版对话框主线自带场景背景，不再叠一层模糊背景图，免得卡顿和遮挡 */
-  var stale=root.querySelector(".jq8-bgwrap");if(stale)stale.remove();
+  var stale=root.querySelector(".jq8-bgwrap");if(stale)stale.remove();var staleWarm=root.querySelector(".jq8-warm");if(staleWarm)staleWarm.remove();
   autosaveCheck();return;
  }
  root.style.setProperty("--jq8-fs",prefs.fontSize+"px");
@@ -51252,7 +51257,7 @@ function ensureDom(){
  if(!view){refs=null;return null}
  var paper=view.querySelector(".story-paper");
  if(!paper){refs=null;return null}
- if(paper.querySelector('[aria-label="继续剧情"]')){
+ if(paper.querySelector('[aria-label="继续剧情"],.ml-scene,.ml-topbar')){
   /* 新版对话框主线自带人物图/对话框/菜单，这一层旧的图文流不再叠加，
      免得重复正文、遮挡对话框、每句都全量重渲染。
      v70：不管 refs 是否还在，都按 DOM 直接清理——refs 被重置时旧节点会泄漏并一直显示（截图根因）。 */
@@ -51652,7 +51657,7 @@ document.addEventListener("click",function(ev){
 var t=ev.target;
 if(!t||!t.closest)return;
 var menuBtn=t.closest('[data-app-view="mainline"] button[aria-label="主线菜单"]');
-if(menuBtn&&document.querySelector('[data-app-view="mainline"] [aria-label="继续剧情"]'))return;
+if(menuBtn&&document.querySelector('[data-app-view="mainline"] [aria-label="继续剧情"],[data-app-view="mainline"] .ml-topbar'))return;
 if(menuBtn){
 ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
 openMenu();return;
